@@ -9,17 +9,20 @@ default:
     @just --list
 
 # Lint, format, types, and generated files up to date
-check: web-install
+check: web-install tf-init
     uv run ruff check .
     uv run ruff format --check .
     uv run mypy app flags data/src stubs/src evals/scorers evals/aml_evals
     uv run python flags/render.py --check
     npm --prefix {{web}} run typecheck
+    terraform fmt -check -recursive infra
+    terraform -chdir=infra validate -no-color
 
-# Unit, contract and integration tests
-test: web-install
+# Unit, contract and integration tests, and Terraform tests with mocked providers
+test: web-install tf-init
     uv run pytest
     npm --prefix {{web}} test
+    terraform -chdir=infra test -no-color
 
 # Score the agents against the golden set (exits non-zero on any missed bar)
 eval:
@@ -41,3 +44,7 @@ stubs: web-install
 [private]
 web-install:
     [ -d {{web}}/node_modules ] || npm --prefix {{web}} ci --no-audit --no-fund
+
+[private]
+tf-init:
+    [ -d infra/.terraform ] || CHECKPOINT_DISABLE=1 terraform -chdir=infra init -backend=false -input=false -no-color >/dev/null

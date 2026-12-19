@@ -1,0 +1,140 @@
+# What the landing zone vends into each account (spec Overview 4.1, Platform 11; decision 0040), found by name.
+# With standalone on (sandbox only) it builds stand-ins with the same names instead. Never both.
+
+terraform {
+  required_providers {
+    aws = { source = "hashicorp/aws" }
+  }
+}
+
+locals {
+  lz = !var.standalone
+  names = {
+    roles      = { for a in var.agents : a => "${var.name}-agent-${a}" }
+    identities = { for a in var.agents : a => "${var.name}-${a}" }
+    gateway    = "${var.name}-syd-tools"
+    profile    = "${var.name}-syd"
+    memory     = replace("${var.name}_syd_memory", "-", "_")
+    kms_alias  = "alias/${var.name}"
+  }
+}
+
+# Landing zone -------------------------------------------------------------------------------------------------
+data "aws_iam_role" "agent" {
+  for_each = local.lz ? local.names.roles : {}
+  name     = each.value
+}
+
+data "aws_kms_alias" "workload" {
+  count = local.lz ? 1 : 0
+  name  = local.names.kms_alias
+}
+
+# Application profiles have generated IDs, so the profile is found by name in the account's list.
+data "aws_bedrock_inference_profiles" "app" {
+  count = local.lz ? 1 : 0
+  type  = "APPLICATION"
+}
+
+locals {
+  vended_profile = local.lz ? one([
+    for p in data.aws_bedrock_inference_profiles.app[0].inference_profile_summaries : p
+    if p.inference_profile_name == local.names.profile
+  ]) : null
+}
+
+# The provider has no data source for AgentCore gateways or memories, so the pipeline looks their IDs up by name
+# with the AWS CLI and passes them in (decision 0060). The root module checks it did.
+
+# Standalone stand-ins (sandbox only) ----------------------------------------------------------------------------
+locals {
+  trust = jsonencode({
+    Version = "2012-10-17"
+    Statement = [{
+      Effect    = "Allow"
+      Principal = { Service = "bedrock-agentcore.amazonaws.com" }
+      Action    = "sts:AssumeRole"
+      Condition = { StringEquals = { "aws:SourceAccount" = var.account_id } }
+    }]
+  })
+}
+
+resource "aws_iam_role" "agent" {
+  for_each             = var.standalone ? local.names.roles : {}
+  name                 = each.value
+  assume_role_policy   = local.trust
+  max_session_duration = 3600
+}
+
+resource "aws_iam_role_policy" "agent" {
+  for_each = aws_iam_role.agent
+  name     = "invoke-approved-models"
+  role     = each.value.name
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Sid      = "InvokeOwnProfile"
+        Effect   = "Allow"
+        Action   = ["bedrock:InvokeModel", "bedrock:InvokeModelWithResponseStream", "bedrock:Converse", "bedrock:ConverseStream"]
+        Resource = ["arn:aws:bedrock:*:${var.account_id}:application-inference-profile/*", "arn:aws:bedrock:*::foundation-model/*", "arn:aws:bedrock:*:*:inference-profile/au.*"]
+      },
+      {
+        Sid      = "Tools"
+        Effect   = "Allow"
+        Action   = "bedrock-agentcore:InvokeGateway"
+        Resource = "arn:aws:bedrock-agentcore:*:${var.account_id}:gateway/*"
+      },
+    ]
+  })
+}
+
+resource "aws_iam_role" "gateway" {
+  count              = var.standalone ? 1 : 0
+  name               = "${var.name}-agent-gateway"
+  assume_role_policy = local.trust
+}
+
+resource "aws_kms_key" "workload" {
+  count               = var.standalone ? 1 : 0
+  description         = "Stand-in for the landing zone's workload key (sandbox only)"
+  enable_key_rotation = true
+}
+
+resource "aws_kms_alias" "workload" {
+  count         = var.standalone ? 1 : 0
+  name          = local.names.kms_alias
+  target_key_id = aws_kms_key.workload[0].key_id
+}
+
+resource "aws_bedrock_inference_profile" "app" {
+  count       = var.standalone ? 1 : 0
+  name        = local.names.profile
+  description = "Stand-in for the landing zone's application inference profile (sandbox only)"
+  model_source {
+    copy_from = "arn:aws:bedrock:${var.region}:${var.account_id}:inference-profile/${var.model_profile}"
+  }
+}
+
+resource "aws_bedrockagentcore_gateway" "tools" {
+  count           = var.standalone ? 1 : 0
+  name            = local.names.gateway
+  description     = "Stand-in for the landing zone's tool gateway (sandbox only)"
+  authorizer_type = "AWS_IAM"
+  protocol_type   = "MCP"
+  role_arn        = aws_iam_role.gateway[0].arn
+  kms_key_arn     = aws_kms_key.workload[0].arn
+}
+
+resource "aws_bedrockagentcore_memory" "this" {
+  count                 = var.standalone ? 1 : 0
+  name                  = local.names.memory
+  description           = "Stand-in for the landing zone's short-term memory (sandbox only)"
+  event_expiry_duration = 30
+  encryption_key_arn    = aws_kms_key.workload[0].arn
+}
+
+resource "aws_bedrockagentcore_workload_identity" "agent" {
+  for_each = var.standalone ? local.names.identities : {}
+  name     = each.value
+}

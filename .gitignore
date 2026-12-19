@@ -57,3 +57,4 @@ stubs/case-system/web/dist/
 
 # Eval reports
 evals/out/
+.terraform.lock.hcl

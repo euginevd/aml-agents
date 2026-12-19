@@ -1,0 +1,11 @@
+# sbx: the parked sandbox (decision 0032). One standalone account with stand-ins for the landing zone and Cognito.
+# No environment deploys it yet.
+stubs: true
+sandbox: true
+standalone: true
+log_retention_days: 7
+trace_retention_days: 7
+audit_retention_years: 1
+audit_lock_mode: GOVERNANCE
+agent_concurrency: 5
+page_on_call: false

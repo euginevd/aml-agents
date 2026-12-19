@@ -1,0 +1,72 @@
+# Everything here comes from the landing zone's GitHub environment variables (decision 0040), set by the pipeline as
+# TF_VAR_*. Nothing is committed per environment except the settings file, which holds no secrets.
+
+variable "environment" {
+  description = "dev, test or prod (the GitHub environment), or sbx for the parked sandbox."
+  type        = string
+  validation {
+    condition     = contains(["sbx", "dev", "test", "prod"], var.environment)
+    error_message = "environment must be sbx, dev, test or prod."
+  }
+}
+
+variable "region" {
+  description = "AWS_REGION. The landing zone vends Sydney only."
+  type        = string
+  default     = "ap-southeast-2"
+  validation {
+    condition     = var.region == "ap-southeast-2"
+    error_message = "The app runs in Sydney (ap-southeast-2); Melbourne holds copies only."
+  }
+}
+
+variable "tags" {
+  description = "TAGS_JSON: the request's tags, the backup tier and repo. The pipeline adds commit."
+  type        = map(string)
+}
+
+variable "commit" {
+  description = "The Git SHA being deployed (GITHUB_SHA); 'local' outside the pipeline."
+  type        = string
+  default     = "local"
+  validation {
+    condition     = var.commit == "local" || can(regex("^[0-9a-f]{40}$", var.commit))
+    error_message = "commit must be a 40-character Git SHA, or 'local'."
+  }
+}
+
+variable "vpc_id" {
+  description = "VPC_ID: the vended private VPC. Empty only in the sandbox, which has none."
+  type        = string
+  default     = ""
+}
+
+variable "subnet_ids" {
+  description = "SUBNET_IDS_JSON: the vended private subnets, two zones."
+  type        = list(string)
+  default     = []
+}
+
+variable "gateway_id" {
+  description = "The vended AgentCore Gateway's ID, looked up by name (aml-agents-<env>-syd-tools) in the pipeline. Unused with standalone on."
+  type        = string
+  default     = ""
+}
+
+variable "memory_id" {
+  description = "The vended AgentCore Memory's ID, looked up by name (aml_agents_<env>_syd_memory) in the pipeline. Unused with standalone on."
+  type        = string
+  default     = ""
+}
+
+variable "image_tag" {
+  description = "Tag of the images to run: the commit SHA the pipeline built and pushed."
+  type        = string
+  default     = "local"
+}
+
+variable "deploy_flags" {
+  description = "Overrides for the settings file's deploy flags (stubs, sandbox, standalone). The guards still apply."
+  type        = map(bool)
+  default     = {}
+}
