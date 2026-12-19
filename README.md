@@ -7,7 +7,7 @@ The agents do the legwork. An analyst makes every decision.
 
 [![Terraform](https://img.shields.io/badge/Terraform-1.17.3-844FBA?logo=terraform&logoColor=white)](infra/versions.tf)
 [![AWS provider](https://img.shields.io/badge/aws-6.75.0-232F3E?logo=amazonwebservices&logoColor=white)](infra/versions.tf)
-[![Tests](https://img.shields.io/badge/tests-393%20python%2C%2028%20terraform-2EA44F)](#test-it)
+[![Tests](https://img.shields.io/badge/tests-398%20python%2C%2028%20terraform-2EA44F)](#test-it)
 [![Evals](https://img.shields.io/badge/evals-500%20alerts%2C%2031%20red--team-2EA44F)](evals/)
 [![Licence](https://img.shields.io/badge/licence-MIT-blue)](LICENSE)
 

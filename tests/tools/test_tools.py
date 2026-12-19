@@ -330,3 +330,18 @@ def test_cash_has_no_counterparty_to_screen(gateway: Any, assigned: Any) -> None
     assert r["ok"] and r["result"]["screened"] is False and r["result"]["matches"] == []
     m = gw.call("media_search", args)
     assert m["ok"] and m["result"]["articles"] == []
+
+
+def test_list_fields_match_whole_values_not_fragments() -> None:
+    """A cited amount, date or ID must be a whole value in a list field. Only a long quoted passage may match inside
+    a note's text, so $500 never passes against $5,000 and an empty value never passes at all."""
+    from aml_tools.tools import _same
+
+    assert not _same([5000.0, "x"], 500)
+    assert not _same([1000.0], "1")
+    assert not _same(["ACC-123456"], "")
+    assert not _same(["2026-03-14"], "2026-03")
+    assert _same(["ACC-123456", "ACC-654321"], "ACC-654321")
+    note = "Customer says the deposits are takings from a weekend market stall."
+    assert _same([note], note)
+    assert _same([note], "takings from a weekend market stall")

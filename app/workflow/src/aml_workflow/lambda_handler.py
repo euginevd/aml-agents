@@ -29,6 +29,9 @@ def deps() -> Deps:  # pragma: no cover - needs AWS
         def put(self, grant_id: str, grant: dict[str, Any]) -> None:
             table.put_item(Item={"grant_id": grant_id, "grant": json.dumps(grant), "ttl": int(grant["expires_at"])})
 
+        def delete(self, grant_id: str) -> None:
+            table.delete_item(Key={"grant_id": grant_id})
+
     def tools(scope: Scope) -> ToolGateway:
         from datetime import UTC, datetime
 

@@ -2,6 +2,16 @@
 
 One entry per build phase, newest first. The build order is in [docs/decisions/0038-build-order.md](docs/decisions/0038-build-order.md).
 
+## Unreleased
+
+### Fixed
+
+- The source record check matches amounts, dates and IDs in list fields as whole values, so $500 no longer passes against $5,000.
+- Leads must be IDs a tool returned that round; any other lead is dropped and shown as an open question.
+- Per-alert-type switches are read at every agent step, so they reach runs already going.
+- Findings past 60 and checks not done past 10 are counted in the findings document instead of dropped.
+- Run grants are deleted when the round ends.
+
 ## Phase 9: hand-over, 19 December 2026
 
 Done:

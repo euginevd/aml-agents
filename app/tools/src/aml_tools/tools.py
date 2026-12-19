@@ -316,14 +316,26 @@ def _field(record: Any, path: str) -> Any:
     return _plain(record)
 
 
+QUOTE_MIN = 20
+
+
 def _same(found: Any, cited: Any) -> bool:
     if isinstance(found, bool) or isinstance(cited, bool):
         return found is cited
     if isinstance(found, int | float) and isinstance(cited, int | float):
         return abs(float(found) - float(cited)) < 0.005
     if isinstance(found, list):
-        return any(_same(x, cited) or str(cited).casefold() in str(x).casefold() for x in found)
+        return any(_same(x, cited) or _quoted_in(x, cited) for x in found)
     return str(found).strip().casefold() == str(cited).strip().casefold()
+
+
+def _quoted_in(item: Any, cited: Any) -> bool:
+    """A passage quoted from a note or article in a list. Short values (amounts, dates, IDs) must match exactly, so
+    500 never matches 5000 and an empty string never matches anything."""
+    if not (isinstance(item, str) and isinstance(cited, str)):
+        return False
+    c = cited.strip().casefold()
+    return len(c) >= QUOTE_MIN and c in item.casefold()
 
 
 def _values(x: Any, out: list[Any]) -> list[Any]:
