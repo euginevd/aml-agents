@@ -2,6 +2,9 @@
 
 set shell := ["bash", "-euo", "pipefail", "-c"]
 
+# Terraform never phones home for version checks.
+export CHECKPOINT_DISABLE := "1"
+
 web := "stubs/case-system/web"
 
 # List the recipes
@@ -14,6 +17,7 @@ check: web-install tf-init
     uv run ruff format --check .
     uv run mypy app flags data/src stubs/src evals/scorers evals/aml_evals
     uv run python flags/render.py --check
+    uv run python -m aml_tools.gateway_schema --check
     npm --prefix {{web}} run typecheck
     terraform fmt -check -recursive infra
     terraform -chdir=infra validate -no-color
@@ -28,9 +32,10 @@ test: web-install tf-init
 eval:
     evals/run.sh
 
-# Rebuild generated files (flags)
+# Rebuild generated files (flags, the Gateway's tool schema)
 generate:
     uv run python flags/render.py
+    uv run python -m aml_tools.gateway_schema
 
 # Write the synthetic bank to data/out (same seed, same bank)
 data seed="2026":
@@ -47,4 +52,4 @@ web-install:
 
 [private]
 tf-init:
-    [ -d infra/.terraform ] || CHECKPOINT_DISABLE=1 terraform -chdir=infra init -backend=false -input=false -no-color >/dev/null
+    [ -d infra/.terraform ] || terraform -chdir=infra init -backend=false -input=false -no-color >/dev/null

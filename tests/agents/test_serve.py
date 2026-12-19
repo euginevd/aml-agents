@@ -33,13 +33,27 @@ def test_gateway_port_signs_and_adds_the_grant() -> None:
         if doc["method"] == "tools/list":
             return {
                 "result": {
-                    "tools": [{"name": "tools___account_lookup", "description": "d", "inputSchema": {"type": "object"}}]
+                    "tools": [
+                        {
+                            "name": "tools___account_lookup",
+                            "description": "d",
+                            "inputSchema": {
+                                "type": "object",
+                                "properties": {"account_id": {"type": "string"}, "_run": {"type": "string"}},
+                                "required": ["account_id", "_run"],
+                            },
+                        }
+                    ]
                 }
             }
         return {"result": {"content": [{"type": "text", "text": json.dumps({"ok": True, "result": {"x": 1}})}]}}
 
     port = GatewayToolPort("grant-1", "https://gw.example.com/mcp", Session(), http)
-    assert [t["name"] for t in port.tool_specs()] == ["account_lookup"]
+    specs = port.tool_specs()
+    assert [t["name"] for t in specs] == ["account_lookup"]
+    assert specs[0]["inputSchema"]["properties"].keys() == {"account_id"} and specs[0]["inputSchema"]["required"] == [
+        "account_id"
+    ], "the model never sees the grant ID"
     assert port.call("account_lookup", {"account_id": "ACC-000001"}) == {"ok": True, "result": {"x": 1}}
     headers, doc = sent[-1]
     assert headers["Authorization"].startswith("AWS4-HMAC-SHA256") and "bedrock-agentcore" in headers["Authorization"]

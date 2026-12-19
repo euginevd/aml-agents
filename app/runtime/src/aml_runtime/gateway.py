@@ -1,7 +1,8 @@
 """Investigators reach their tools through AgentCore Gateway over MCP, signed with the agent's own IAM role.
 
 Each call carries the run grant ID (decision 0049) as `_run`, added here, outside the model. The Gateway lists only
-the tools its Cedar policy lets this agent call, and the Lambda target checks the grant again.
+every agent tool; the harness offers an agent only those in its agent.yaml, and the Lambda target checks Cedar and the
+grant on every call.
 """
 
 import json
@@ -51,11 +52,16 @@ class GatewayToolPort:
 
     def tool_specs(self) -> list[dict[str, Any]]:
         tools = self._rpc("tools/list", {})["tools"]
-        # Gateway names targets as <target>___<tool>; the agent sees plain tool names.
-        return [t | {"name": t["name"].split("___")[-1]} for t in tools]
+        # Gateway names targets as <target>___<tool>; the agent sees plain tool names, and never the grant ID.
+        return [t | {"name": t["name"].split("___")[-1], "inputSchema": _without_run(t["inputSchema"])} for t in tools]
 
     def call(self, name: str, args: dict[str, Any]) -> dict[str, Any]:
         result = self._rpc("tools/call", {"name": f"tools___{name}", "arguments": args | {"_run": self.grant_id}})
         text = next((c["text"] for c in result.get("content", []) if c.get("type") == "text"), "{}")
         out: dict[str, Any] = json.loads(text)
         return out
+
+
+def _without_run(schema: dict[str, Any]) -> dict[str, Any]:
+    props = {k: v for k, v in schema.get("properties", {}).items() if k != "_run"}
+    return schema | {"properties": props, "required": [r for r in schema.get("required", []) if r != "_run"]}

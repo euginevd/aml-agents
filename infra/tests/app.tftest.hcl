@@ -1,0 +1,245 @@
+# Phase 8 app: agents on AgentCore Runtime, the Gateway target, guardrails, models, prompts, knowledge, the workflow
+# and the stubs. Mocked providers only.
+
+mock_provider "aws" {
+  source = "./tests/mocks"
+}
+
+mock_provider "aws" {
+  alias  = "melbourne"
+  source = "./tests/mocks"
+}
+
+override_data {
+  target = module.vended.data.aws_bedrock_inference_profiles.app[0]
+  values = {
+    inference_profile_summaries = [{
+      inference_profile_name = "aml-agents-dev-syd"
+      inference_profile_arn  = "arn:aws:bedrock:ap-southeast-2:222222222222:application-inference-profile/mockdev"
+      inference_profile_id   = "mockdev"
+      created_at             = "", description = "", status = "ACTIVE", type = "APPLICATION", updated_at = "", models = []
+    }]
+  }
+}
+
+override_data {
+  target = module.vended.data.aws_iam_role.agent
+  values = {
+    arn = "arn:aws:iam::222222222222:role/aml-agents-dev-agent-vended"
+  }
+}
+
+override_resource {
+  target = aws_bedrock_inference_profile.own["haiku"]
+  values = { arn = "arn:aws:bedrock:ap-southeast-2:222222222222:application-inference-profile/haiku" }
+}
+
+override_resource {
+  target = aws_bedrock_inference_profile.own["opus"]
+  values = { arn = "arn:aws:bedrock:ap-southeast-2:222222222222:application-inference-profile/opus" }
+}
+
+variables {
+  environment = "dev"
+  commit      = "0123456789abcdef0123456789abcdef01234567"
+  image_tag   = "0123456789abcdef0123456789abcdef01234567"
+  vpc_id      = "vpc-0mock000000000001"
+  subnet_ids  = ["subnet-0mock00000000000a", "subnet-0mock00000000000b"]
+  gateway_id  = "aml-agents-dev-syd-tools-abc123def4"
+  memory_id   = "aml_agents_dev_syd_memory-AbC123dEf4"
+  tags = {
+    app        = "aml-agents", owner = "aml-agents", cost-centre = "cc-4521", environment = "dev"
+    data-class = "restricted", criticality = "important", repo = "aml-agents", backup = "tier-important"
+  }
+}
+
+run "six_runtimes_on_vended_roles_in_the_vended_subnets" {
+  command = apply
+
+  assert {
+    condition     = length(aws_bedrockagentcore_agent_runtime.agent) == 6
+    error_message = "One runtime per agent."
+  }
+  assert {
+    condition     = alltrue([for r in aws_bedrockagentcore_agent_runtime.agent : r.role_arn == "arn:aws:iam::222222222222:role/aml-agents-dev-agent-vended"])
+    error_message = "Runtimes run as the vended agent roles, never roles built here."
+  }
+  assert {
+    condition = alltrue([for r in aws_bedrockagentcore_agent_runtime.agent :
+      one(r.network_configuration).network_mode == "VPC" &&
+    one(one(r.network_configuration).network_mode_config).subnets == toset(["subnet-0mock00000000000a", "subnet-0mock00000000000b"])])
+    error_message = "Runtimes attach to SUBNET_IDS_JSON (decision 0041)."
+  }
+  assert {
+    condition     = one(one(aws_bedrockagentcore_agent_runtime.agent["drafter"].agent_runtime_artifact).container_configuration).container_uri == "222222222222.dkr.ecr.ap-southeast-2.amazonaws.com/aml-agents-dev/mock:0123456789abcdef0123456789abcdef01234567"
+    error_message = "Each runtime runs its own image at the released commit."
+  }
+}
+
+run "models_and_tools_per_agent" {
+  command = apply
+
+  assert {
+    condition     = aws_bedrockagentcore_agent_runtime.agent["triage"].environment_variables["AML_MODEL_PROFILE_ARN_TRIAGE"] == "arn:aws:bedrock:ap-southeast-2:222222222222:application-inference-profile/haiku"
+    error_message = "Triage runs on the Haiku profile."
+  }
+  assert {
+    condition     = aws_bedrockagentcore_agent_runtime.agent["checker"].environment_variables["AML_MODEL_PROFILE_ARN_CHECKER"] == "arn:aws:bedrock:ap-southeast-2:222222222222:application-inference-profile/opus"
+    error_message = "The Checker runs on the Opus profile."
+  }
+  assert {
+    condition     = aws_bedrockagentcore_agent_runtime.agent["drafter"].environment_variables["AML_MODEL_PROFILE_ARN_DRAFTER"] == "arn:aws:bedrock:ap-southeast-2:222222222222:application-inference-profile/mockdev"
+    error_message = "Sonnet agents use the vended profile."
+  }
+  assert {
+    condition     = aws_bedrock_inference_profile.own["haiku"].name == "aml-agents-dev-syd-haiku" && length(aws_bedrock_inference_profile.own) == 2
+    error_message = "Only the Haiku and Opus profiles are built here (decision 0052)."
+  }
+  assert {
+    condition = alltrue([for a in ["diligence", "transactions", "screening"] :
+    aws_bedrockagentcore_agent_runtime.agent[a].environment_variables["AML_GATEWAY_URL"] == "https://aml-agents-dev-syd-tools-abc123def4.gateway.bedrock-agentcore.ap-southeast-2.amazonaws.com/mcp"])
+    error_message = "Investigators call the vended Gateway."
+  }
+  assert {
+    condition     = !contains(keys(aws_bedrockagentcore_agent_runtime.agent["drafter"].environment_variables), "AML_GATEWAY_URL")
+    error_message = "Agents without tools get no Gateway."
+  }
+  assert {
+    condition     = alltrue([for a, r in aws_bedrockagentcore_agent_runtime.agent : r.environment_variables["AML_MODEL"] == "bedrock"])
+    error_message = "Deployed agents never run on the model double."
+  }
+}
+
+run "guardrail_per_agent_from_the_yaml" {
+  command = apply
+
+  assert {
+    condition     = length(aws_bedrock_guardrail.agent) == 6 && aws_bedrock_guardrail.agent["checker"].name == "aml-agents-dev-checker"
+    error_message = "Six guardrails, one per agent."
+  }
+  assert {
+    condition     = length(aws_bedrock_guardrail.agent["drafter"].contextual_grounding_policy_config) == 1 && length(aws_bedrock_guardrail.agent["triage"].contextual_grounding_policy_config) == 0
+    error_message = "Only the Drafter's guardrail checks grounding."
+  }
+  assert {
+    condition     = alltrue([for g in aws_bedrock_guardrail.agent : contains([for w in one(g.word_policy_config).words_config : w.text], "tell the customer")])
+    error_message = "Every guardrail blocks tipping-off phrases."
+  }
+  assert {
+    condition     = alltrue([for g in aws_bedrock_guardrail.agent : contains([for f in one(g.content_policy_config).filters_config : f.type], "PROMPT_ATTACK")])
+    error_message = "Every guardrail filters prompt attacks."
+  }
+}
+
+run "tools_sit_behind_the_vended_gateway" {
+  command = apply
+
+  assert {
+    condition     = aws_bedrockagentcore_gateway_target.tools.gateway_identifier == "aml-agents-dev-syd-tools-abc123def4" && aws_bedrockagentcore_gateway_target.tools.name == "tools"
+    error_message = "The target goes on the vended gateway, named so the harness's tools___<tool> calls resolve."
+  }
+  assert {
+    condition     = aws_lambda_permission.gateway.principal == "arn:aws:iam::222222222222:role/aml-agents-dev-agent-gateway"
+    error_message = "Only the vended gateway role invokes the tools."
+  }
+  assert {
+    condition     = length(aws_lambda_function.tools.vpc_config) == 1 && aws_lambda_function.tools.environment[0].variables["BANK_CORE_BANKING_URL"] == "https://mockapi.execute-api.ap-southeast-2.amazonaws.com/stubs/core-banking"
+    error_message = "In dev the tools reach the stubs from inside the VPC."
+  }
+}
+
+run "workflow_wired_to_its_steps" {
+  command = apply
+
+  assert {
+    condition     = length(aws_lambda_function.step) == 11 && alltrue([for f in aws_lambda_function.step : tolist(f.architectures) == tolist(["arm64"]) && length(f.vpc_config) == 1])
+    error_message = "Eleven ARM64 step functions in the VPC."
+  }
+  assert {
+    condition     = !strcontains(aws_sfn_state_machine.workflow.definition, "$${step_")
+    error_message = "Every step placeholder is filled."
+  }
+  assert {
+    condition     = jsondecode(aws_cloudwatch_event_rule.assigned.event_pattern)["detail-type"] == ["alert.assigned"]
+    error_message = "Runs start from alert.assigned (spec Platform 11)."
+  }
+  assert {
+    condition     = length(jsondecode(aws_cloudwatch_event_rule.assigned.event_pattern).detail.alert_type) == 4
+    error_message = "The intake rule takes the four alert types."
+  }
+  assert {
+    condition     = one(aws_sfn_state_machine.workflow.logging_configuration).include_execution_data == false
+    error_message = "Execution data stays out of the logs; the run documents are the record."
+  }
+  assert {
+    condition     = aws_lambda_function.step["investigate"].environment[0].variables["AML_STEP"] == "investigate" && aws_lambda_function.step["investigate"].environment[0].variables["AML_RUN_BUCKET"] == "aml-agents-dev-audit-syd-222222222222"
+    error_message = "Steps know which step they are, and keep their documents in the audit bucket."
+  }
+}
+
+run "stubs_in_dev_are_private" {
+  command = apply
+
+  assert {
+    condition     = length(aws_lambda_function.stub) == 4 && one(aws_api_gateway_rest_api.stubs[0].endpoint_configuration).types == tolist(["PRIVATE"])
+    error_message = "Four stub systems behind a private API."
+  }
+  assert {
+    condition     = aws_lambda_function.stub["case-system"].reserved_concurrent_executions == 1
+    error_message = "The case system stub runs one at a time (its state is in memory)."
+  }
+  assert {
+    condition     = strcontains(aws_api_gateway_rest_api_policy.stubs[0].policy, "vpc-0mock000000000001")
+    error_message = "Only the app's VPC can reach the stubs."
+  }
+}
+
+run "knowledge_and_prompts_are_published" {
+  command = apply
+
+  assert {
+    condition     = length(aws_s3_object.knowledge) == 7 && !contains(keys(aws_s3_object.knowledge), "README.md")
+    error_message = "Every knowledge file but the README is published."
+  }
+  assert {
+    condition     = one(aws_bedrockagent_knowledge_base.policy.storage_configuration).type == "S3_VECTORS"
+    error_message = "Vectors in S3 Vectors."
+  }
+  assert {
+    condition     = length(aws_bedrockagent_prompt.agent) == 6 && aws_bedrockagent_prompt.agent["checker"].default_variant == "v1"
+    error_message = "Each prompt is published under agent.yaml's version."
+  }
+}
+
+run "prod_reaches_the_bank_not_the_stubs" {
+  command = apply
+  variables {
+    environment = "prod"
+    gateway_id  = "aml-agents-prod-syd-tools-abc123def4"
+    memory_id   = "aml_agents_prod_syd_memory-AbC123dEf4"
+    tags = {
+      app        = "aml-agents", owner = "aml-agents", cost-centre = "cc-4521", environment = "prod"
+      data-class = "restricted", criticality = "important", repo = "aml-agents"
+    }
+  }
+  override_data {
+    target = module.vended.data.aws_bedrock_inference_profiles.app[0]
+    values = {
+      inference_profile_summaries = [{
+        inference_profile_name = "aml-agents-prod-syd"
+        inference_profile_arn  = "arn:aws:bedrock:ap-southeast-2:222222222222:application-inference-profile/mockprod"
+        inference_profile_id   = "mockprod"
+        created_at             = "", description = "", status = "ACTIVE", type = "APPLICATION", updated_at = "", models = []
+      }]
+    }
+  }
+
+  assert {
+    condition     = length(aws_lambda_function.stub) == 0 && length(aws_api_gateway_rest_api.stubs) == 0
+    error_message = "No stubs in prod."
+  }
+  assert {
+    condition     = aws_lambda_function.tools.environment[0].variables["BANK_CORE_BANKING_URL"] == "https://core-banking.bank.internal/api"
+    error_message = "Prod tools reach the bank's own systems."
+  }
+}
