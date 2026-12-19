@@ -8,17 +8,9 @@ locals {
   )
 }
 
-resource "aws_iam_role" "audit_delivery" {
-  name = "${local.name}-audit-delivery"
-  assume_role_policy = jsonencode({
-    Version   = "2012-10-17"
-    Statement = [{ Effect = "Allow", Principal = { Service = "firehose.amazonaws.com" }, Action = "sts:AssumeRole", Condition = { StringEquals = { "aws:SourceAccount" = local.account_id } } }]
-  })
-}
-
 resource "aws_iam_role_policy" "audit_delivery" {
   name = "write-audit-log"
-  role = aws_iam_role.audit_delivery.name
+  role = module.role["audit_delivery"].name
   policy = jsonencode({
     Version = "2012-10-17"
     Statement = [
@@ -39,7 +31,7 @@ resource "aws_kinesis_firehose_delivery_stream" "audit" {
   }
 
   extended_s3_configuration {
-    role_arn            = aws_iam_role.audit_delivery.arn
+    role_arn            = module.role["audit_delivery"].arn
     bucket_arn          = aws_s3_bucket.this["audit"].arn
     prefix              = "audit-log/!{timestamp:yyyy/MM/dd}/"
     error_output_prefix = "audit-log-errors/!{firehose:error-output-type}/!{timestamp:yyyy/MM/dd}/"
@@ -50,17 +42,9 @@ resource "aws_kinesis_firehose_delivery_stream" "audit" {
   }
 }
 
-resource "aws_iam_role" "logs_to_firehose" {
-  name = "${local.name}-logs-to-firehose"
-  assume_role_policy = jsonencode({
-    Version   = "2012-10-17"
-    Statement = [{ Effect = "Allow", Principal = { Service = "logs.amazonaws.com" }, Action = "sts:AssumeRole", Condition = { StringLike = { "aws:SourceArn" = "arn:aws:logs:${var.region}:${local.account_id}:*" } } }]
-  })
-}
-
 resource "aws_iam_role_policy" "logs_to_firehose" {
   name = "put-audit-records"
-  role = aws_iam_role.logs_to_firehose.name
+  role = module.role["logs_to_firehose"].name
   policy = jsonencode({
     Version   = "2012-10-17"
     Statement = [{ Effect = "Allow", Action = ["firehose:PutRecord", "firehose:PutRecordBatch"], Resource = aws_kinesis_firehose_delivery_stream.audit.arn }]
@@ -74,5 +58,5 @@ resource "aws_cloudwatch_log_subscription_filter" "audit" {
   log_group_name  = each.value
   filter_pattern  = "{ $.tool = * }"
   destination_arn = aws_kinesis_firehose_delivery_stream.audit.arn
-  role_arn        = aws_iam_role.logs_to_firehose.arn
+  role_arn        = module.role["logs_to_firehose"].arn
 }

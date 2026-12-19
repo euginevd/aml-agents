@@ -3,10 +3,6 @@ variable "name" {
   type        = string
 }
 
-variable "agents" {
-  type = list(string)
-}
-
 variable "standalone" {
   type = bool
 }
@@ -17,6 +13,11 @@ variable "account_id" {
 
 variable "region" {
   type = string
+}
+
+variable "permissions_boundary_arn" {
+  type    = string
+  default = ""
 }
 
 variable "gateway_id" {

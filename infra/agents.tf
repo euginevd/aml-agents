@@ -1,5 +1,55 @@
-# Six agents on AgentCore Runtime (decision 0056), each its own container, running as its vended role in the vended
+# Six agents on AgentCore Runtime (decision 0056), each its own container, running as its own role in the vended
 # subnets. Each gets its model profile, guardrail version and, for investigators, the Gateway URL.
+
+# One role and one workload identity per agent (decisions 0005 and 0080). The role is made inside the vended boundary,
+# so CloudTrail names the agent and no agent can reach beyond the account.
+module "agent_role" {
+  for_each                 = toset(local.agents)
+  source                   = "git::https://github.com/euginevd/landing-zones.git//modules/aws/app-role?ref=fa91f4b2a509d80a039ea0feb16403025091a1a4"
+  prefix                   = local.name
+  name                     = "agent-${each.key}"
+  description              = "The ${each.key} agent's runtime"
+  permissions_boundary_arn = module.vended.permissions_boundary_arn
+  assume_role_policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [{
+      Effect    = "Allow"
+      Principal = { Service = "bedrock-agentcore.amazonaws.com" }
+      Action    = "sts:AssumeRole"
+      Condition = { StringEquals = { "aws:SourceAccount" = local.account_id } }
+    }]
+  })
+  inline_policies = {
+    invoke-approved-models = jsonencode({
+      Version = "2012-10-17"
+      Statement = [
+        {
+          Sid      = "InvokeOwnProfile"
+          Effect   = "Allow"
+          Action   = ["bedrock:InvokeModel", "bedrock:InvokeModelWithResponseStream", "bedrock:Converse", "bedrock:ConverseStream"]
+          Resource = ["arn:aws:bedrock:*:${local.account_id}:application-inference-profile/*", "arn:aws:bedrock:*::foundation-model/*", "arn:aws:bedrock:*:*:inference-profile/au.*"]
+        },
+        {
+          Sid      = "Memory"
+          Effect   = "Allow"
+          Action   = ["bedrock-agentcore:CreateEvent", "bedrock-agentcore:GetEvent", "bedrock-agentcore:ListEvents", "bedrock-agentcore:RetrieveMemoryRecords"]
+          Resource = "arn:aws:bedrock-agentcore:*:${local.account_id}:memory/*"
+        },
+        {
+          Sid      = "Tools"
+          Effect   = "Allow"
+          Action   = "bedrock-agentcore:InvokeGateway"
+          Resource = "arn:aws:bedrock-agentcore:*:${local.account_id}:gateway/*"
+        },
+      ]
+    })
+  }
+}
+
+resource "aws_bedrockagentcore_workload_identity" "agent" {
+  for_each = toset(local.agents)
+  name     = "${local.name}-${each.key}"
+}
 
 locals {
   investigators = ["diligence", "transactions", "screening"]
@@ -14,7 +64,7 @@ locals {
         "AML_GUARDRAIL_ID_${upper(a)}"      = aws_bedrock_guardrail.agent[a].guardrail_id
         "AML_GUARDRAIL_VERSION_${upper(a)}" = aws_bedrock_guardrail_version.agent[a].version
         AML_MEMORY_ID                       = module.vended.memory_id
-        AML_WORKLOAD_IDENTITY               = module.vended.workload_identities[a]
+        AML_WORKLOAD_IDENTITY               = aws_bedrockagentcore_workload_identity.agent[a].name
         AML_PROMPT_ARN                      = aws_bedrockagent_prompt.agent[a].arn
       },
       contains(local.investigators, a) ? { AML_GATEWAY_URL = module.vended.gateway_url } : {},
@@ -22,12 +72,12 @@ locals {
   }
 }
 
-# What a runtime needs beyond the landing zone's policy on the vended role: its image, its logs and traces, its
+# What a runtime needs beyond its role's model, memory and tool policy: its image, its logs and traces, its
 # guardrail, the app's own Haiku and Opus profiles, and the key.
 resource "aws_iam_role_policy" "agent_runtime" {
   for_each = toset(local.agents)
   name     = "${local.name}-runtime"
-  role     = module.vended.agent_role_names[each.key]
+  role     = module.agent_role[each.key].name
   policy = jsonencode({
     Version = "2012-10-17"
     Statement = [
@@ -47,7 +97,7 @@ resource "aws_bedrockagentcore_agent_runtime" "agent" {
   for_each              = toset(local.agents)
   agent_runtime_name    = replace("${local.name}-${each.key}", "-", "_")
   description           = local.agent_config[each.key].name
-  role_arn              = module.vended.agent_role_arns[each.key]
+  role_arn              = module.agent_role[each.key].arn
   environment_variables = local.runtime_env[each.key]
 
   agent_runtime_artifact {

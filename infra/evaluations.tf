@@ -32,15 +32,10 @@ data "aws_iam_policy_document" "evaluations_trust" {
   }
 }
 
-resource "aws_iam_role" "evaluations" {
-  name               = "${local.name}-evaluations"
-  assume_role_policy = data.aws_iam_policy_document.evaluations_trust.json
-}
-
 # Read the traces, write the scores, and call the Opus judge in Australia only.
 resource "aws_iam_role_policy" "evaluations" {
   name = "evaluations"
-  role = aws_iam_role.evaluations.name
+  role = module.role["evaluations"].name
   policy = jsonencode({
     Version = "2012-10-17"
     Statement = [
@@ -107,7 +102,7 @@ resource "aws_bedrockagentcore_evaluator" "custom" {
 resource "aws_bedrockagentcore_online_evaluation_config" "agents" {
   online_evaluation_config_name = replace("${local.name}_agents", "-", "_")
   description                   = "Scores a sample of the six agents' live traces (decision 0074)"
-  evaluation_execution_role_arn = aws_iam_role.evaluations.arn
+  evaluation_execution_role_arn = module.role["evaluations"].arn
   enable_on_create              = local.settings.online_evals
 
   data_source_config {

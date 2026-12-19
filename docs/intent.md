@@ -171,7 +171,7 @@ What the landing zone vends into each account, from its ai-agent blueprint. This
 | People | Entra read-only group, through Identity Center |
 | Pipeline | OIDC plan and deploy roles trusting only this repo; a GitHub environment per account holding AWS\_DEPLOY\_ROLE\_ARN, AWS\_PLAN\_ROLE\_ARN, AWS\_REGION, STATE\_BUCKET, FIRST\_ENVIRONMENT, ENVIRONMENTS\_JSON and TAGS\_JSON |
 | State and keys | State bucket, KMS key, S3 and EBS encryption defaults, backup vault for the tier |
-| Agent identities | One IAM role (aml-agents-\<env>-agent-\<name>) and one AgentCore workload identity per agent named in the request |
+| Permissions boundary | amla-\<env>-boundary, the most any role this repo makes may do, as PERMISSIONS\_BOUNDARY\_ARN; this repo makes each agent's IAM role and workload identity inside it (decision 0080) |
 | Tool gateway | AgentCore Gateway aml-agents-\<env>-syd-tools (MCP, IAM auth) and its role; this repo adds the targets |
 | Models | Application inference profile aml-agents-\<env>-syd, copied from the au. profile; invocation logs to the log archive |
 | Memory | AgentCore Memory with a 30-day expiry and the account's key; this app keeps one session per case |

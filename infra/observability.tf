@@ -236,19 +236,14 @@ resource "aws_cloudwatch_metric_alarm" "deadline" {
 }
 
 # SMR deadline watch: hourly, from the workflow image --------------------------------------------------------------
-resource "aws_iam_role" "deadline" {
-  name               = "${local.name}-deadline-watch"
-  assume_role_policy = data.aws_iam_policy_document.lambda_trust.json
-}
-
 resource "aws_iam_role_policy_attachment" "deadline_vpc" {
-  role       = aws_iam_role.deadline.name
+  role       = module.role["deadline"].name
   policy_arn = "arn:aws:iam::aws:policy/service-role/AWSLambdaVPCAccessExecutionRole"
 }
 
 resource "aws_iam_role_policy" "deadline" {
   name = "deadline-watch"
-  role = aws_iam_role.deadline.name
+  role = module.role["deadline"].name
   policy = jsonencode({
     Version = "2012-10-17"
     Statement = [
@@ -263,7 +258,7 @@ resource "aws_iam_role_policy" "deadline" {
 resource "aws_lambda_function" "deadline" {
   function_name = "${local.name}-deadline-watch"
   description   = "Counts alerts near their SMR deadline without a decision"
-  role          = aws_iam_role.deadline.arn
+  role          = module.role["deadline"].arn
   package_type  = "Image"
   image_uri     = "${aws_ecr_repository.this["workflow"].repository_url}:${var.image_tag}"
   architectures = ["arm64"]
@@ -351,8 +346,8 @@ resource "aws_cloudwatch_dashboard" "this" {
 # Every Lambda here traces to X-Ray (spec Platform 9), which needs write access on its role. -------------------------
 locals {
   lambda_roles = merge(
-    { steps = aws_iam_role.steps.name, tools = aws_iam_role.tools.name, deadline = aws_iam_role.deadline.name },
-    local.stubs ? { stubs = aws_iam_role.stubs[0].name } : {},
+    { steps = module.role["steps"].name, tools = module.role["tools"].name, deadline = module.role["deadline"].name },
+    local.stubs ? { stubs = module.role["stubs"].name } : {},
   )
 }
 

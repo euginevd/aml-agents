@@ -23,12 +23,13 @@ override_data {
 }
 
 variables {
-  environment = "prod"
-  commit      = "0123456789abcdef0123456789abcdef01234567"
-  vpc_id      = "vpc-0mock000000000001"
-  subnet_ids  = ["subnet-0mock00000000000a", "subnet-0mock00000000000b"]
-  gateway_id  = "amla-prod-syd-tools-abc123def4"
-  memory_id   = "amla_prod_syd_memory-AbC123dEf4"
+  environment              = "prod"
+  commit                   = "0123456789abcdef0123456789abcdef01234567"
+  vpc_id                   = "vpc-0mock000000000001"
+  subnet_ids               = ["subnet-0mock00000000000a", "subnet-0mock00000000000b"]
+  gateway_id               = "amla-prod-syd-tools-abc123def4"
+  permissions_boundary_arn = "arn:aws:iam::222222222222:policy/amla-prod-boundary"
+  memory_id                = "amla_prod_syd_memory-AbC123dEf4"
   tags = {
     app-code            = "amla", owner = "amla-owners", cost-centre = "cc-4521", environment = "prod"
     data-classification = "restricted", criticality = "important", repo = "amla"

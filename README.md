@@ -34,7 +34,7 @@ This is how I'd build agents to take on that legwork: gather the evidence, draft
 
 ## Quick start
 
-You need Python 3.12 with [uv](https://docs.astral.sh/uv/), [just](https://just.systems), Node 22 and Terraform 1.17.3. No AWS account is needed: the agents run on a model double, the bank's systems are stubs over synthetic data, and Terraform is tested against mocked providers.
+You need Python 3.12 with [uv](https://docs.astral.sh/uv/), [just](https://just.systems), Node 22 and Terraform 1.17.3. `just` is a small command runner: the `justfile` at the root holds every command this repo uses, so you don't need to remember the long forms. Install it with `uv tool install rust-just`, `brew install just` or `winget install Casey.Just`, then run `just` on its own to list the recipes. No AWS account is needed: the agents run on a model double, the bank's systems are stubs over synthetic data, and Terraform is tested against mocked providers.
 
 ```sh
 git clone https://github.com/euginevd/aml-agents.git && cd aml-agents
@@ -44,6 +44,20 @@ just stubs   # the stub bank and case system web app on http://127.0.0.1:8100
 ```
 
 `just demo scenario=rpt_fp_business decision=close` runs a false positive instead.
+
+Every recipe:
+
+| Recipe | What it does |
+| --- | --- |
+| `just check` | Lint, format, types, generated files, `terraform fmt` and `validate`, and the role check |
+| `just test` | pytest, the web app's tests and `terraform test` on mocked providers |
+| `just eval` | Scores the agents against 500 golden alerts and 31 red-team cases |
+| `just generate` | Rebuilds the flag files and the Gateway's tool schema |
+| `just data` | Writes the synthetic bank to `data/out` (`seed=` to change it) |
+| `just demo` | Runs one synthetic alert through the real workflow and agents on this machine |
+| `just stubs` | The stub bank and case system web app on http://127.0.0.1:8100 |
+| `just new-role <name> <service>` | Scaffolds an IAM role in `infra/role-<name>.tf`, inside the vended boundary ([Adding an IAM role](infra/README.md#adding-an-iam-role)) |
+| `just plan` | Pipeline only: plans an environment with the vended plan role |
 
 ## How it works
 
@@ -64,10 +78,10 @@ Every tool call is checked against a run grant (which customer, which accounts, 
 ## What it builds
 
 <p align="center">
-  <img src="docs/images/architecture.svg" alt="What it builds: one AWS account per environment, amla-dev, amla-test and amla-prod in Sydney. The landing zone vends agent roles, workload identities, a private VPC, AgentCore Gateway, memory, the inference profile and the KMS key; this repo builds the six agents, tools, workflow, intake, run grants, guardrails and prompts, knowledge, flags, records and operations, with Melbourne copies of the records and images" width="100%">
+  <img src="docs/images/architecture.svg" alt="What it builds: one AWS account per environment, amla-dev, amla-test and amla-prod in Sydney. The landing zone vends the permissions boundary, a private VPC, AgentCore Gateway, memory, the inference profile, the KMS key and the state bucket; this repo builds the six agents with their roles and workload identities, tools, workflow, intake, run grants, guardrails and prompts, knowledge, flags, records and operations, with Melbourne copies of the records and images" width="100%">
 </p>
 
-The accounts, network, agent roles, workload identities, gateway, memory, KMS key and state bucket come from the landing zone, looked up by name. This repo builds the app on top, in Sydney, with copies in Melbourne.
+The accounts, network, permissions boundary, gateway, memory, KMS key and state bucket come from the landing zone, looked up by name. This repo builds the app on top, in Sydney, with copies in Melbourne, including every IAM role and each agent's workload identity, all inside the vended boundary (decision 0080).
 
 | Part | AWS |
 | --- | --- |

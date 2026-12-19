@@ -47,6 +47,12 @@ variable "subnet_ids" {
   default     = []
 }
 
+variable "permissions_boundary_arn" {
+  description = "PERMISSIONS_BOUNDARY_ARN: the vended boundary every app role carries (decision 0080). Unused with standalone on."
+  type        = string
+  default     = ""
+}
+
 variable "gateway_id" {
   description = "The vended AgentCore Gateway's ID, looked up by name (amla-<env>-syd-tools) in the pipeline. Unused with standalone on."
   type        = string

@@ -3,16 +3,9 @@ output "names" {
   value       = local.names
 }
 
-output "agent_role_arns" {
-  value = var.standalone ? { for k, r in aws_iam_role.agent : k => r.arn } : { for k, r in data.aws_iam_role.agent : k => r.arn }
-}
-
-output "agent_role_names" {
-  value = local.names.roles
-}
-
-output "workload_identities" {
-  value = local.names.identities
+output "permissions_boundary_arn" {
+  description = "The boundary every app role carries: vended (PERMISSIONS_BOUNDARY_ARN), or the sandbox stand-in."
+  value       = var.standalone ? "arn:aws:iam::${var.account_id}:policy/${aws_iam_policy.boundary[0].name}" : var.permissions_boundary_arn
 }
 
 output "kms_key_arn" {
@@ -56,17 +49,16 @@ output "profile_found" {
 output "stand_ins" {
   description = "What this module built in place of the landing zone. Empty outside the sandbox."
   value = {
-    roles      = [for r in aws_iam_role.agent : r.name]
-    gateway    = [for g in aws_bedrockagentcore_gateway.tools : g.name]
-    engine     = [for e in aws_bedrockagentcore_policy_engine.tools : e.name]
-    memory     = [for m in aws_bedrockagentcore_memory.this : m.name]
-    profile    = [for p in aws_bedrock_inference_profile.app : p.name]
-    kms_alias  = [for a in aws_kms_alias.workload : a.name]
-    identities = [for i in aws_bedrockagentcore_workload_identity.agent : i.name]
+    boundary  = [for b in aws_iam_policy.boundary : b.name]
+    gateway   = [for g in aws_bedrockagentcore_gateway.tools : g.name]
+    engine    = [for e in aws_bedrockagentcore_policy_engine.tools : e.name]
+    memory    = [for m in aws_bedrockagentcore_memory.this : m.name]
+    profile   = [for p in aws_bedrock_inference_profile.app : p.name]
+    kms_alias = [for a in aws_kms_alias.workload : a.name]
   }
 }
 
 output "lookups" {
   description = "How many vended pieces were looked up rather than built."
-  value       = length(data.aws_iam_role.agent) + length(data.aws_kms_alias.workload) + length(data.aws_bedrock_inference_profiles.app)
+  value       = length(data.aws_kms_alias.workload) + length(data.aws_bedrock_inference_profiles.app)
 }

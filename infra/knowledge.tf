@@ -32,22 +32,9 @@ resource "aws_s3vectors_index" "knowledge" {
   distance_metric    = "cosine"
 }
 
-resource "aws_iam_role" "knowledge" {
-  name = "${local.name}-knowledge"
-  assume_role_policy = jsonencode({
-    Version = "2012-10-17"
-    Statement = [{
-      Effect    = "Allow"
-      Principal = { Service = "bedrock.amazonaws.com" }
-      Action    = "sts:AssumeRole"
-      Condition = { StringEquals = { "aws:SourceAccount" = local.account_id } }
-    }]
-  })
-}
-
 resource "aws_iam_role_policy" "knowledge" {
   name = "knowledge"
-  role = aws_iam_role.knowledge.name
+  role = module.role["knowledge"].name
   policy = jsonencode({
     Version = "2012-10-17"
     Statement = [
@@ -63,7 +50,7 @@ resource "aws_iam_role_policy" "knowledge" {
 resource "aws_bedrockagent_knowledge_base" "policy" {
   name        = "${local.name}-policy"
   description = "AML program, typology guides and AUSTRAC guidance only; no customer data"
-  role_arn    = aws_iam_role.knowledge.arn
+  role_arn    = module.role["knowledge"].arn
 
   knowledge_base_configuration {
     type = "VECTOR"

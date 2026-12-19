@@ -77,6 +77,7 @@ jobs:
           TAGS_JSON: ${{ vars.TAGS_JSON }}
           VPC_ID: ${{ vars.VPC_ID }}
           SUBNET_IDS_JSON: ${{ vars.SUBNET_IDS_JSON }}
+          PERMISSIONS_BOUNDARY_ARN: ${{ vars.PERMISSIONS_BOUNDARY_ARN }}
       - name: OPA guardrails
         run: cd .lz && scripts/pipeline/plan-policy.sh "$GITHUB_WORKSPACE/infra/plan.json"
       - name: Checkov on the plan

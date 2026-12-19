@@ -2,6 +2,10 @@
 
 Things that went wrong or surprised us, so the next person or agent doesn't repeat them. Newest first. Each fix adds a line here in the same pull request, and a test that catches it where one can.
 
+## 2026-12-19: app roles
+
+- Mocked providers can't tell you a role can't be created. The app made eleven IAM roles, but the vended deploy role had PowerUserAccess, which leaves out IAM, so the first real apply would have failed on every one. Check what the deploy role may do whenever the Terraform adds a resource type; `infra/scripts/check_roles.py` now holds every role to the app-role module.
+
 ## 2026-12-19: AgentCore blocks
 
 - A record that says "the platform enforces it" needs a resource behind it. The Cedar policy's comments said AgentCore Policy enforced it at the Gateway, but no engine was ever attached. Check each named service against the Terraform before trusting the docs.

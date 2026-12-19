@@ -31,12 +31,13 @@ override_data {
 }
 
 variables {
-  environment = "dev"
-  commit      = "0123456789abcdef0123456789abcdef01234567"
-  vpc_id      = "vpc-0mock000000000001"
-  subnet_ids  = ["subnet-0mock00000000000a", "subnet-0mock00000000000b"]
-  gateway_id  = "amla-dev-syd-tools-abc123def4"
-  memory_id   = "amla_dev_syd_memory-AbC123dEf4"
+  environment              = "dev"
+  commit                   = "0123456789abcdef0123456789abcdef01234567"
+  vpc_id                   = "vpc-0mock000000000001"
+  subnet_ids               = ["subnet-0mock00000000000a", "subnet-0mock00000000000b"]
+  gateway_id               = "amla-dev-syd-tools-abc123def4"
+  permissions_boundary_arn = "arn:aws:iam::222222222222:policy/amla-dev-boundary"
+  memory_id                = "amla_dev_syd_memory-AbC123dEf4"
   tags = {
     app-code            = "amla", owner = "amla-owners", cost-centre = "cc-4521", environment = "dev"
     data-classification = "restricted", criticality = "important", repo = "amla", backup = "tier-important"
@@ -55,8 +56,8 @@ run "dev_finds_vended_pieces_by_name" {
     error_message = "Memory and KMS names must follow the landing zone."
   }
   assert {
-    condition     = module.vended.names.roles["checker"] == "amla-dev-agent-checker" && module.vended.workload_identities["triage"] == "amla-dev-triage"
-    error_message = "Agent roles and identities must follow the landing zone."
+    condition     = module.vended.permissions_boundary_arn == "arn:aws:iam::222222222222:policy/amla-dev-boundary"
+    error_message = "App roles take the vended boundary from PERMISSIONS_BOUNDARY_ARN."
   }
   assert {
     condition     = module.vended.inference_profile_arn == "arn:aws:bedrock:ap-southeast-2:222222222222:application-inference-profile/mockdev"
@@ -66,17 +67,36 @@ run "dev_finds_vended_pieces_by_name" {
     condition     = module.vended.gateway_url == "https://amla-dev-syd-tools-abc123def4.gateway.bedrock-agentcore.ap-southeast-2.amazonaws.com/mcp"
     error_message = "The investigators need the vended gateway's MCP URL."
   }
+}
+
+# Decision 0080: the app makes each agent's role and workload identity, inside the vended boundary.
+run "each_agent_gets_its_own_role_and_identity" {
+  command = plan
+
   assert {
-    condition     = length(module.vended.agent_role_arns) == 6
-    error_message = "Six agents, six vended roles."
+    condition     = length(module.agent_role) == 6 && module.agent_role["checker"].name == "amla-dev-agent-checker"
+    error_message = "Six agents, six roles named amla-<env>-agent-<name>."
+  }
+  assert {
+    condition     = length(aws_bedrockagentcore_workload_identity.agent) == 6 && aws_bedrockagentcore_workload_identity.agent["triage"].name == "amla-dev-triage"
+    error_message = "Six agents, six workload identities named amla-<env>-<name>."
+  }
+  assert {
+    condition     = aws_bedrockagentcore_agent_runtime.agent["triage"].environment_variables["AML_WORKLOAD_IDENTITY"] == "amla-dev-triage"
+    error_message = "Each runtime gets its own workload identity's name."
+  }
+  assert {
+    condition     = alltrue([for k, r in module.role : startswith(r.name, "amla-dev-")]) && length(module.role) >= 9
+    error_message = "Every app role is named amla-<env>-<name>."
   }
 }
+
 
 run "dev_builds_nothing_the_landing_zone_vends" {
   command = plan
 
   assert {
-    condition     = alltrue([for k, v in module.vended.stand_ins : length(v) == 0]) && module.vended.lookups == 8
+    condition     = alltrue([for k, v in module.vended.stand_ins : length(v) == 0]) && module.vended.lookups == 2
     error_message = "With standalone off, nothing vended is recreated."
   }
 }
@@ -176,9 +196,10 @@ run "grants_expire_and_flags_are_validated" {
 run "prod_has_no_stubs_and_a_compliance_lock" {
   command = plan
   variables {
-    environment = "prod"
-    gateway_id  = "amla-prod-syd-tools-abc123def4"
-    memory_id   = "amla_prod_syd_memory-AbC123dEf4"
+    environment              = "prod"
+    gateway_id               = "amla-prod-syd-tools-abc123def4"
+    permissions_boundary_arn = "arn:aws:iam::222222222222:policy/amla-prod-boundary"
+    memory_id                = "amla_prod_syd_memory-AbC123dEf4"
     tags = {
       app-code            = "amla", owner = "amla-owners", cost-centre = "cc-4521", environment = "prod"
       data-classification = "restricted", criticality = "important", repo = "amla"
@@ -213,10 +234,11 @@ run "prod_has_no_stubs_and_a_compliance_lock" {
 run "stubs_blocked_in_prod" {
   command = plan
   variables {
-    environment  = "prod"
-    deploy_flags = { stubs = true }
-    gateway_id   = "amla-prod-syd-tools-abc123def4"
-    memory_id    = "amla_prod_syd_memory-AbC123dEf4"
+    environment              = "prod"
+    deploy_flags             = { stubs = true }
+    gateway_id               = "amla-prod-syd-tools-abc123def4"
+    permissions_boundary_arn = "arn:aws:iam::222222222222:policy/amla-prod-boundary"
+    memory_id                = "amla_prod_syd_memory-AbC123dEf4"
     tags = {
       app-code            = "amla", owner = "amla-owners", cost-centre = "cc-4521", environment = "prod"
       data-classification = "restricted", criticality = "important", repo = "amla"
@@ -263,9 +285,10 @@ run "vended_network_required" {
 run "tags_must_match_environment" {
   command = plan
   variables {
-    environment = "test"
-    gateway_id  = "amla-test-syd-tools-abc123def4"
-    memory_id   = "amla_test_syd_memory-AbC123dEf4"
+    environment              = "test"
+    gateway_id               = "amla-test-syd-tools-abc123def4"
+    permissions_boundary_arn = "arn:aws:iam::222222222222:policy/amla-test-boundary"
+    memory_id                = "amla_test_syd_memory-AbC123dEf4"
   }
   override_data {
     target = module.vended.data.aws_bedrock_inference_profiles.app[0]
@@ -317,8 +340,8 @@ run "sandbox_builds_stand_ins_with_the_same_names" {
     error_message = "The stand-in gateway takes the vended name."
   }
   assert {
-    condition     = module.vended.stand_ins.profile == ["amla-sbx-syd"] && length(module.vended.stand_ins.roles) == 6 && contains(module.vended.stand_ins.roles, "amla-sbx-agent-drafter")
-    error_message = "Stand-ins for the profile and six agent roles."
+    condition     = module.vended.stand_ins.profile == ["amla-sbx-syd"] && module.vended.stand_ins.boundary == ["amla-sbx-boundary"] && module.agent_role["drafter"].name == "amla-sbx-agent-drafter"
+    error_message = "Stand-ins for the profile and the boundary; the app's own agent roles as usual."
   }
   assert {
     condition     = module.vended.lookups == 0

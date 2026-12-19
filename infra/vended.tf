@@ -1,7 +1,6 @@
 module "vended" {
   source     = "./modules/vended"
   name       = local.name
-  agents     = local.agents
   standalone = local.standalone
   account_id = local.account_id
   region     = var.region
@@ -9,6 +8,8 @@ module "vended" {
   memory_id  = var.memory_id
 
   policy_engine_id = var.policy_engine_id
+
+  permissions_boundary_arn = var.permissions_boundary_arn
 }
 
 locals {
@@ -19,7 +20,7 @@ locals {
 # with the AWS CLI before plan (decision 0060). These checks make sure it did, and that the profile exists.
 resource "terraform_data" "vended_ids" {
   count = local.standalone ? 0 : 1
-  input = { gateway = var.gateway_id, memory = var.memory_id }
+  input = { gateway = var.gateway_id, memory = var.memory_id, boundary = var.permissions_boundary_arn }
   lifecycle {
     precondition {
       condition     = can(regex("^[a-z0-9-]+$", var.gateway_id))
@@ -32,6 +33,10 @@ resource "terraform_data" "vended_ids" {
     precondition {
       condition     = var.policy_engine_id == "" || can(regex("^[A-Za-z][A-Za-z0-9_]*-[a-z0-9_]{10}$", var.policy_engine_id))
       error_message = "policy_engine_id isn't a policy engine ID: the pipeline looks up amla_<env>_syd_tools_policy by name."
+    }
+    precondition {
+      condition     = can(regex("^arn:aws:iam::[0-9]{12}:policy/${local.name}-boundary$", var.permissions_boundary_arn))
+      error_message = "permissions_boundary_arn is empty or not ${local.name}-boundary: the pipeline passes PERMISSIONS_BOUNDARY_ARN."
     }
     precondition {
       condition     = module.vended.profile_found
