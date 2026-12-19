@@ -64,3 +64,6 @@ Each has five headings: Context, Decision, Why, Consequences and Status.
 | 0056 | [Agents on AgentCore Runtime](0056-agent-runtime.md) | Workflow | Accepted |
 | 0057 | [Eval runner and bars](0057-eval-runner.md) | Assurance | Accepted |
 | 0058 | [Red-team library](0058-red-team-library.md) | Assurance | Accepted |
+| 0059 | [Terraform layout and settings](0059-infra-layout.md) | Platform | Accepted |
+| 0060 | [Looking up the gateway and memory](0060-vended-ids.md) | Platform | Accepted |
+| 0061 | [Audit and artefact buckets](0061-audit-buckets.md) | Platform | Accepted |

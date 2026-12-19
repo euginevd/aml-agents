@@ -1,0 +1,10 @@
+# test: synthetic data behind the stubs. Lower limits and short log retention (spec Platform 8).
+stubs: true
+sandbox: false
+standalone: false
+log_retention_days: 30
+trace_retention_days: 90
+audit_retention_years: 7
+audit_lock_mode: GOVERNANCE
+agent_concurrency: 10
+page_on_call: false

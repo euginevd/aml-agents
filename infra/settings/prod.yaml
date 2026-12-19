@@ -1,0 +1,11 @@
+# prod: real bank systems, never applied from this repo (the deploy job is disabled). Seven-year audit lock in
+# compliance mode and alarms that page on-call (spec Platform 8, decision 0027).
+stubs: false
+sandbox: false
+standalone: false
+log_retention_days: 90
+trace_retention_days: 90
+audit_retention_years: 7
+audit_lock_mode: COMPLIANCE
+agent_concurrency: 50
+page_on_call: true
