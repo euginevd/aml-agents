@@ -178,3 +178,17 @@ mock_resource "aws_cloudwatch_event_rule" {
     arn = "arn:aws:events:ap-southeast-2:222222222222:rule/mock"
   }
 }
+
+mock_resource "aws_bedrockagentcore_evaluator" {
+  defaults = {
+    evaluator_id  = "amla_dev_tipping_off-abc123def4"
+    evaluator_arn = "arn:aws:bedrock-agentcore:ap-southeast-2:222222222222:evaluator/amla_dev_tipping_off-abc123def4"
+  }
+}
+
+mock_resource "aws_bedrockagentcore_policy_engine" {
+  defaults = {
+    policy_engine_id  = "amla_sbx_syd_tools_policy-abc123def4"
+    policy_engine_arn = "arn:aws:bedrock-agentcore:ap-southeast-2:222222222222:policy-engine/amla_sbx_syd_tools_policy-abc123def4"
+  }
+}

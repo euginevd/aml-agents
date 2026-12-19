@@ -27,6 +27,15 @@ output "gateway_id" {
   value = var.standalone ? aws_bedrockagentcore_gateway.tools[0].gateway_id : var.gateway_id
 }
 
+output "gateway_arn" {
+  value = var.standalone ? aws_bedrockagentcore_gateway.tools[0].gateway_arn : "arn:aws:bedrock-agentcore:${var.region}:${var.account_id}:gateway/${var.gateway_id}"
+}
+
+output "policy_engine_id" {
+  description = "The policy engine on the gateway, or empty until the landing zone vends one (decision 0073)."
+  value       = var.standalone ? aws_bedrockagentcore_policy_engine.tools[0].policy_engine_id : var.policy_engine_id
+}
+
 output "gateway_url" {
   description = "The MCP endpoint the investigators call (AML_GATEWAY_URL)."
   value       = var.standalone ? aws_bedrockagentcore_gateway.tools[0].gateway_url : "https://${var.gateway_id}.gateway.bedrock-agentcore.${var.region}.amazonaws.com/mcp"
@@ -49,6 +58,7 @@ output "stand_ins" {
   value = {
     roles      = [for r in aws_iam_role.agent : r.name]
     gateway    = [for g in aws_bedrockagentcore_gateway.tools : g.name]
+    engine     = [for e in aws_bedrockagentcore_policy_engine.tools : e.name]
     memory     = [for m in aws_bedrockagentcore_memory.this : m.name]
     profile    = [for p in aws_bedrock_inference_profile.app : p.name]
     kms_alias  = [for a in aws_kms_alias.workload : a.name]

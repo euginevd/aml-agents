@@ -1,4 +1,4 @@
-// Cedar schema for AgentCore Policy on the aml-agents tool gateway.
+// Cedar schema for the tools Lambda's policy check (the second layer; the Gateway's own is infra/gateway-policies.json).
 // Principals are the six agents and the workflow; actions are tools; the resource is the alert being worked.
 
 entity Agent;

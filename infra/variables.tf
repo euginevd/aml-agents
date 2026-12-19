@@ -59,6 +59,12 @@ variable "memory_id" {
   default     = ""
 }
 
+variable "policy_engine_id" {
+  description = "The policy engine the landing zone attaches to the gateway, looked up by name (amla_<env>_syd_tools_policy) in the pipeline. Empty until it's vended (decision 0073); unused with standalone on."
+  type        = string
+  default     = ""
+}
+
 variable "image_tag" {
   description = "Tag of the images to run: the commit SHA the pipeline built and pushed."
   type        = string

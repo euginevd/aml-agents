@@ -1,4 +1,5 @@
-// Which agent may call which tool, checked by AgentCore Policy outside the model (spec Agents 7, Security 1).
+// Which agent may call which tool, checked in the tools Lambda on every call (spec Agents 7, Security 1). AgentCore
+// Policy checks a first layer at the Gateway itself, generated into infra/gateway-policies.json (decision 0073).
 // Default deny: anything not permitted here is refused, and every refusal raises an alarm (Operations 2).
 
 // Diligence: customer and KYC records, read only.

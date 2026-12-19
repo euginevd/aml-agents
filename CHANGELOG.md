@@ -7,6 +7,10 @@ One line per user-facing change, in [Keep a Changelog](https://keepachangelog.co
 ### Added
 - Draw.io diagrams of how an alert flows and what the repo builds, in the landing zone's design system.
 - Pull request and issue templates, `.claude/settings.json` deny rules and `docs/lessons.md`, on the landing-zones pattern.
+- Cedar at the Gateway through AgentCore Policy, generated from the tool registry, in front of the check in the tools Lambda. Written once the landing zone vends the policy engine (decision 0073).
+- Online evaluation with AgentCore Evaluations: built-in judges and a tipping-off judge score live dev and test traces; prod samples 10% once the model owner signs off (decision 0074).
+- Agent spans exported through OpenTelemetry to AgentCore Observability (decision 0075).
+- Decision records for every AgentCore building block, including the ones not used: Code Interpreter, Browser, Harness and the token vault (decisions 0076 to 0079).
 
 ### Changed
 - The app code is `amla`, so every vended name and resource starts `amla-<env>`, and the mandatory tags are the landing zone's six (decision 0071).

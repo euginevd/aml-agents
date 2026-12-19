@@ -148,6 +148,59 @@ run "tools_sit_behind_the_vended_gateway" {
   }
 }
 
+run "no_gateway_policies_until_the_engine_is_vended" {
+  command = apply
+
+  assert {
+    condition     = length(aws_bedrockagentcore_policy.gateway) == 0
+    error_message = "With no vended policy engine, Cedar is checked in the tools Lambda only (decision 0073)."
+  }
+}
+
+run "gateway_policies_name_the_agent_roles_and_the_vended_gateway" {
+  command = apply
+  variables {
+    policy_engine_id = "amla_dev_syd_tools_policy-abc123def4"
+  }
+
+  assert {
+    condition     = toset(keys(aws_bedrockagentcore_policy.gateway)) == toset(["diligence_tools", "screening_tools", "transactions_tools"])
+    error_message = "One policy per agent with tools; agents without tools get none, so they're denied."
+  }
+  assert {
+    condition     = aws_bedrockagentcore_policy.gateway["diligence_tools"].name == "amla_dev_diligence_tools" && aws_bedrockagentcore_policy.gateway["diligence_tools"].policy_engine_id == "amla_dev_syd_tools_policy-abc123def4"
+    error_message = "Policies go into the vended engine."
+  }
+  assert {
+    condition = alltrue([for p in aws_bedrockagentcore_policy.gateway :
+      strcontains(one(one(p.definition).cedar).statement, "AgentCore::Gateway::\"arn:aws:bedrock-agentcore:ap-southeast-2:222222222222:gateway/amla-dev-syd-tools-abc123def4\"") &&
+      strcontains(one(one(p.definition).cedar).statement, "assumed-role/amla-dev-agent-") &&
+    !strcontains(one(one(p.definition).cedar).statement, "{{")])
+    error_message = "Every placeholder is filled with the vended gateway ARN and agent roles."
+  }
+}
+
+run "online_evals_score_every_runtime" {
+  command = apply
+
+  assert {
+    condition     = aws_bedrockagentcore_online_evaluation_config.agents.enable_on_create && one(one(aws_bedrockagentcore_online_evaluation_config.agents.rule).sampling_config).sampling_percentage == 100
+    error_message = "Dev scores every trace (decision 0074)."
+  }
+  assert {
+    condition     = length(one(one(aws_bedrockagentcore_online_evaluation_config.agents.data_source_config).cloudwatch_logs).service_names) == 6 && contains(one(one(aws_bedrockagentcore_online_evaluation_config.agents.data_source_config).cloudwatch_logs).service_names, "amla_dev_drafter.DEFAULT")
+    error_message = "All six runtimes are sources."
+  }
+  assert {
+    condition     = length(aws_bedrockagentcore_online_evaluation_config.agents.evaluator) == 5 && aws_bedrockagentcore_evaluator.custom["tipping_off"].evaluator_name == "amla_dev_tipping_off"
+    error_message = "Four built-in judges and the tipping-off judge."
+  }
+  assert {
+    condition     = one(one(one(one(aws_bedrockagentcore_evaluator.custom["tipping_off"].evaluator_config).llm_as_a_judge).model_config).bedrock_evaluator_model_config).model_id == "au.anthropic.claude-opus-5-5-v1:0"
+    error_message = "The judge runs on Opus in Australia, never the model it scores."
+  }
+}
+
 run "workflow_wired_to_its_steps" {
   command = apply
 
@@ -237,6 +290,10 @@ run "prod_reaches_the_bank_not_the_stubs" {
   assert {
     condition     = length(aws_lambda_function.stub) == 0 && length(aws_api_gateway_rest_api.stubs) == 0
     error_message = "No stubs in prod."
+  }
+  assert {
+    condition     = !aws_bedrockagentcore_online_evaluation_config.agents.enable_on_create && one(one(aws_bedrockagentcore_online_evaluation_config.agents.rule).sampling_config).sampling_percentage == 10
+    error_message = "Prod samples 10% and starts off until the model owner signs off the judges."
   }
   assert {
     condition     = aws_lambda_function.tools.environment[0].variables["BANK_CORE_BANKING_URL"] == "https://core-banking.bank.internal/api"

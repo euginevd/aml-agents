@@ -18,6 +18,7 @@ check: web-install tf-init
     uv run mypy app flags data/src stubs/src evals/scorers evals/aml_evals
     uv run python flags/render.py --check
     uv run python -m aml_tools.gateway_schema --check
+    uv run python -m aml_tools.gateway_policy --check
     npm --prefix {{web}} run typecheck
     terraform fmt -check -recursive infra
     terraform -chdir=infra validate -no-color
@@ -32,10 +33,11 @@ test: web-install tf-init
 eval:
     evals/run.sh
 
-# Rebuild generated files (flags, the Gateway's tool schema)
+# Rebuild generated files (flags, the Gateway's tool schema and policies)
 generate:
     uv run python flags/render.py
     uv run python -m aml_tools.gateway_schema
+    uv run python -m aml_tools.gateway_policy
 
 # Write the synthetic bank to data/out (same seed, same bank)
 data seed="2026":

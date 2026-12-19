@@ -15,3 +15,6 @@ bank_urls:
   core-banking: https://core-banking.bank.internal/api
   customer-kyc: https://customer-kyc.bank.internal/api
   screening: https://screening.bank.internal/api
+# Online evaluation (decision 0074): a sample of live traces, off until the model owner signs off the judges.
+online_evals: false
+online_eval_sample_percent: 10
