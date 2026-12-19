@@ -2,6 +2,18 @@
 
 One entry per build phase, newest first. The build order is in [docs/decisions/0038-build-order.md](docs/decisions/0038-build-order.md).
 
+## Phase 9: hand-over, 19 December 2026
+
+Done:
+
+- [The README](README.md) in the landing-zones layout: how it works, with a diagram of the workflow; what it builds in AWS and what comes from the landing zone; the folder layout; and the commands to test it with no AWS account.
+- [The production guide](docs/guides/production.md): the asks to the landing zone, switching on the checks one at a time, what to prove in dev and test, connecting the bank's real systems, and switching on prod in shadow.
+- `just demo`: the money mule proof case from assignment to an SMR file on this machine, or any other scenario with `scenario=` and `decision=`. The justfile now has check, test, eval, plan, demo, data, stubs and generate. Decision record 0070.
+
+All nine phases are built and tested locally: 393 Python, 4 web app and 28 Terraform tests, and every eval bar met on 500 golden alerts with 31 of 31 red-team cases held. Nothing has been deployed.
+
+Next: an independent review (phase 9's exit test), then the landing zone's asks in the production guide, and a first deploy to dev through the pipeline once the environments are vended.
+
 ## Phase 8: infrastructure and operations, 19 December 2026
 
 Done:
