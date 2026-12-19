@@ -172,22 +172,9 @@ resource "aws_s3_bucket_object_lock_configuration" "replica_audit" {
 }
 
 # Replication -----------------------------------------------------------------------------------------------------
-resource "aws_iam_role" "replication" {
-  name = "${local.name}-s3-replication"
-  assume_role_policy = jsonencode({
-    Version = "2012-10-17"
-    Statement = [{
-      Effect    = "Allow"
-      Principal = { Service = "s3.amazonaws.com" }
-      Action    = "sts:AssumeRole"
-      Condition = { StringEquals = { "aws:SourceAccount" = local.account_id } }
-    }]
-  })
-}
-
 resource "aws_iam_role_policy" "replication" {
   name = "replicate-to-melbourne"
-  role = aws_iam_role.replication.name
+  role = module.role["replication"].name
   policy = jsonencode({
     Version = "2012-10-17"
     Statement = [
@@ -223,7 +210,7 @@ resource "aws_iam_role_policy" "replication" {
 resource "aws_s3_bucket_replication_configuration" "this" {
   for_each = aws_s3_bucket.this
   bucket   = each.value.id
-  role     = aws_iam_role.replication.arn
+  role     = module.role["replication"].arn
   rule {
     id     = "to-melbourne"
     status = "Enabled"

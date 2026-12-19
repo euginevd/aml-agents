@@ -10,22 +10,16 @@ terraform {
 locals {
   lz = !var.standalone
   names = {
-    roles      = { for a in var.agents : a => "${var.name}-agent-${a}" }
-    identities = { for a in var.agents : a => "${var.name}-${a}" }
-    gateway    = "${var.name}-syd-tools"
-    profile    = "${var.name}-syd"
-    memory     = replace("${var.name}_syd_memory", "-", "_")
-    engine     = replace("${var.name}_syd_tools_policy", "-", "_")
-    kms_alias  = "alias/${var.name}"
+    boundary  = "${var.name}-boundary"
+    gateway   = "${var.name}-syd-tools"
+    profile   = "${var.name}-syd"
+    memory    = replace("${var.name}_syd_memory", "-", "_")
+    engine    = replace("${var.name}_syd_tools_policy", "-", "_")
+    kms_alias = "alias/${var.name}"
   }
 }
 
 # Landing zone -------------------------------------------------------------------------------------------------
-data "aws_iam_role" "agent" {
-  for_each = local.lz ? local.names.roles : {}
-  name     = each.value
-}
-
 data "aws_kms_alias" "workload" {
   count = local.lz ? 1 : 0
   name  = local.names.kms_alias
@@ -60,37 +54,46 @@ locals {
   })
 }
 
-resource "aws_iam_role" "agent" {
-  for_each             = var.standalone ? local.names.roles : {}
-  name                 = each.value
-  assume_role_policy   = local.trust
-  max_session_duration = 3600
-}
-
-resource "aws_iam_role_policy" "agent" {
-  for_each = aws_iam_role.agent
-  name     = "invoke-approved-models"
-  role     = each.value.name
+# Same statements as the landing zone's boundary (landing-zones blueprints/ai-agent/aws/workload/boundary.tf).
+resource "aws_iam_policy" "boundary" {
+  count       = var.standalone ? 1 : 0
+  name        = local.names.boundary
+  description = "Stand-in for the landing zone's permissions boundary (sandbox only)"
   policy = jsonencode({
     Version = "2012-10-17"
     Statement = [
       {
-        Sid      = "InvokeOwnProfile"
-        Effect   = "Allow"
-        Action   = ["bedrock:InvokeModel", "bedrock:InvokeModelWithResponseStream", "bedrock:Converse", "bedrock:ConverseStream"]
-        Resource = ["arn:aws:bedrock:*:${var.account_id}:application-inference-profile/*", "arn:aws:bedrock:*::foundation-model/*", "arn:aws:bedrock:*:*:inference-profile/au.*"]
+        Sid    = "AgentWorkloadServicesInThisAccount"
+        Effect = "Allow"
+        Action = [
+          "bedrock:*", "bedrock-agentcore:*", "s3:*", "s3vectors:*", "dynamodb:*", "states:*", "lambda:*", "events:*",
+          "logs:*", "xray:*", "cloudwatch:*", "ecr:*", "appconfig:*", "firehose:*", "sqs:*", "sns:*", "execute-api:*",
+          "ssm:GetParameter*", "secretsmanager:GetSecretValue", "kms:Decrypt", "kms:Encrypt", "kms:GenerateDataKey*",
+          "kms:ReEncrypt*", "kms:DescribeKey", "ec2:CreateNetworkInterface", "ec2:DeleteNetworkInterface",
+          "ec2:DescribeNetworkInterfaces", "ec2:DescribeSubnets", "ec2:DescribeSecurityGroups", "ec2:DescribeVpcs",
+          "ec2:AssignPrivateIpAddresses", "ec2:UnassignPrivateIpAddresses",
+        ]
+        Resource  = "*"
+        Condition = { StringEqualsIfExists = { "aws:ResourceAccount" = var.account_id } }
       },
       {
-        Sid      = "Tools"
+        Sid      = "ApprovedModels"
         Effect   = "Allow"
-        Action   = "bedrock-agentcore:InvokeGateway"
-        Resource = "arn:aws:bedrock-agentcore:*:${var.account_id}:gateway/*"
+        Action   = ["bedrock:InvokeModel", "bedrock:InvokeModelWithResponseStream", "bedrock:Converse", "bedrock:ConverseStream"]
+        Resource = ["arn:aws:bedrock:*::foundation-model/*", "arn:aws:bedrock:*:*:inference-profile/au.*"]
+      },
+      {
+        Sid      = "PassOwnAppRoles"
+        Effect   = "Allow"
+        Action   = "iam:PassRole"
+        Resource = "arn:aws:iam::${var.account_id}:role/${var.name}-*"
       },
     ]
   })
 }
 
 resource "aws_iam_role" "gateway" {
+  #checkov:skip=CKV_LZ_5: stand-in for the landing zone's own gateway role, sandbox only
   count              = var.standalone ? 1 : 0
   name               = "${var.name}-agent-gateway"
   assume_role_policy = local.trust
@@ -166,9 +169,4 @@ resource "aws_bedrockagentcore_memory" "this" {
   description           = "Stand-in for the landing zone's short-term memory (sandbox only)"
   event_expiry_duration = 30
   encryption_key_arn    = aws_kms_key.workload[0].arn
-}
-
-resource "aws_bedrockagentcore_workload_identity" "agent" {
-  for_each = var.standalone ? local.names.identities : {}
-  name     = each.value
 }

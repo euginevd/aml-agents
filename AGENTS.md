@@ -6,7 +6,7 @@ Rules for the AI coding agents and the people who work in this repo. Both follow
 
 ## 1. Scope
 
-1. This repo owns the aml-agents app: the six agents, their tools, the workflow, the evals, and the Terraform that builds them on what [landing-zones](https://github.com/euginevd/landing-zones) vends. It doesn't own the accounts, network, agent roles, gateway, memory or KMS key. Ask for those there, and never build them here.
+1. This repo owns the aml-agents app: the six agents, their tools, the workflow, the evals, and the Terraform that builds them on what [landing-zones](https://github.com/euginevd/landing-zones) vends. It doesn't own the accounts, network, permissions boundary, gateway, memory or KMS key. Ask for those there, and never build them here. It does own its IAM roles, agent roles included, and the agents' workload identities, always inside the vended boundary.
 2. Code owners per path are in [.github/CODEOWNERS](.github/CODEOWNERS).
 3. Read before you start: [docs/intent.md](docs/intent.md), the spec tab for the area in [docs/spec/](docs/spec/), any [decision record](docs/decisions/README.md) on it, and [docs/lessons.md](docs/lessons.md).
 
@@ -25,6 +25,7 @@ just check   # lint, format, types, generated files, terraform fmt and validate
 just test    # pytest, the web app's tests and terraform test on mocked providers
 just eval    # 500 golden alerts and the red-team library through the real workflow
 just generate  # rebuild the flag files, the Gateway's tool schema and its Cedar policies
+just new-role <name> <service>  # scaffold an IAM role inside the vended boundary
 ```
 
 9. Test what a change touches. Don't rerun a check that passed if nothing it covers has changed. Docs-only changes need no runs beyond the docs tests.
@@ -45,7 +46,7 @@ just generate  # rebuild the flag files, the Gateway's tool schema and its Cedar
 
 ## 5. Conventions
 
-21. Infrastructure goes in `infra/`, app code in `app/`. Every resource carries the six mandatory tags through `default_tags`, and names start with the app code `amla`. Use what the landing zone vends, looked up by name; don't create networks, IAM users or public endpoints.
+21. Infrastructure goes in `infra/`, app code in `app/`. Every resource carries the six mandatory tags through `default_tags`, and names start with the app code `amla`. Use what the landing zone vends, looked up by name; don't create networks, IAM users or public endpoints. Make IAM roles only through the landing zone's app-role module (`just new-role`), never with admin policies or `*` on `*`.
 22. Prompts are the repo's master copy and only change by pull request.
 23. Handoffs are fixed JSON schemas in `schemas/`. Change the schema, its examples and its tests together.
 24. Comments are one line, and only where the code can't say it.

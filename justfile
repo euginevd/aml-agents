@@ -22,6 +22,7 @@ check: web-install tf-init
     npm --prefix {{web}} run typecheck
     terraform fmt -check -recursive infra
     terraform -chdir=infra validate -no-color
+    uv run python infra/scripts/check_roles.py
 
 # Unit, contract and integration tests, and Terraform tests with mocked providers
 test: web-install tf-init
@@ -64,3 +65,35 @@ tf-init:
 # Plan one environment against its account
 plan env="dev":
     TARGET_ENVIRONMENT={{env}} infra/scripts/plan.sh
+
+# Scaffold an IAM role through the landing zone's app-role module: infra/role-<name>.tf (decision 0080)
+new-role name service:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    [[ "{{name}}" =~ ^[a-z0-9]+(-[a-z0-9]+)*$ ]] || { echo "name is lowercase words with dashes, like report-export" >&2; exit 1; }
+    [[ "{{service}}" =~ ^[a-z0-9.-]+$ ]] || { echo "service is the AWS service that assumes the role, like lambda or states" >&2; exit 1; }
+    file="infra/role-{{name}}.tf"
+    [ ! -e "$file" ] || { echo "$file already exists" >&2; exit 1; }
+    ref=$(grep -o 'modules/aws/app-role?ref=[0-9a-f]*' infra/roles.tf | head -1)
+    key=$(echo "{{name}}" | tr '-' '_')
+    {
+      echo "# The {{name}} role: amla-<env>-{{name}}, inside the vended boundary. Add only the actions it needs."
+      echo "module \"role_${key}\" {"
+      echo "  source                   = \"git::https://github.com/euginevd/landing-zones.git//${ref}\""
+      echo "  prefix                   = local.name"
+      echo "  name                     = \"{{name}}\""
+      echo "  permissions_boundary_arn = module.vended.permissions_boundary_arn"
+      echo "  assume_role_policy = jsonencode({"
+      echo "    Version   = \"2012-10-17\""
+      echo "    Statement = [{ Effect = \"Allow\", Principal = { Service = \"{{service}}.amazonaws.com\" }, Action = \"sts:AssumeRole\", Condition = { StringEquals = { \"aws:SourceAccount\" = local.account_id } } }]"
+      echo "  })"
+      echo "  inline_policies = {"
+      echo "    {{name}} = jsonencode({"
+      echo "      Version   = \"2012-10-17\""
+      echo "      Statement = [{ Effect = \"Allow\", Action = [\"s3:GetObject\"], Resource = [\"\${aws_s3_bucket.artefacts.arn}/*\"] }]"
+      echo "    })"
+      echo "  }"
+      echo "}"
+    } > "$file"
+    terraform fmt "$file" >/dev/null
+    echo "Wrote $file. Replace the example policy with what the role needs, use module.role_${key}.arn, then run just check."

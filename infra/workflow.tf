@@ -17,19 +17,14 @@ locals {
   })
 }
 
-resource "aws_iam_role" "steps" {
-  name               = "${local.name}-workflow-steps"
-  assume_role_policy = data.aws_iam_policy_document.lambda_trust.json
-}
-
 resource "aws_iam_role_policy_attachment" "steps_vpc" {
-  role       = aws_iam_role.steps.name
+  role       = module.role["steps"].name
   policy_arn = "arn:aws:iam::aws:policy/service-role/AWSLambdaVPCAccessExecutionRole"
 }
 
 resource "aws_iam_role_policy" "steps" {
   name = "workflow-steps"
-  role = aws_iam_role.steps.name
+  role = module.role["steps"].name
   policy = jsonencode({
     Version = "2012-10-17"
     Statement = [
@@ -49,7 +44,7 @@ resource "aws_lambda_function" "step" {
   for_each      = toset(local.steps)
   function_name = "${local.name}-step-${each.key}"
   description   = "Workflow step: ${each.key}"
-  role          = aws_iam_role.steps.arn
+  role          = module.role["steps"].arn
   package_type  = "Image"
   image_uri     = "${aws_ecr_repository.this["workflow"].repository_url}:${var.image_tag}"
   architectures = ["arm64"]
@@ -100,14 +95,9 @@ data "aws_iam_policy_document" "states_trust" {
   }
 }
 
-resource "aws_iam_role" "workflow" {
-  name               = "${local.name}-workflow"
-  assume_role_policy = data.aws_iam_policy_document.states_trust.json
-}
-
 resource "aws_iam_role_policy" "workflow" {
   name = "workflow"
-  role = aws_iam_role.workflow.name
+  role = module.role["workflow"].name
   policy = jsonencode({
     Version = "2012-10-17"
     Statement = [
@@ -121,7 +111,7 @@ resource "aws_iam_role_policy" "workflow" {
 
 resource "aws_sfn_state_machine" "workflow" {
   name     = "${local.name}-workflow"
-  role_arn = aws_iam_role.workflow.arn
+  role_arn = module.role["workflow"].arn
   type     = "STANDARD"
   definition = templatefile("${path.module}/../app/workflow/statemachine.asl.json", {
     for s in local.steps : "step_${s}" => aws_lambda_function.step[s].arn
@@ -161,17 +151,9 @@ resource "aws_cloudwatch_event_rule" "assigned" {
   })
 }
 
-resource "aws_iam_role" "intake" {
-  name = "${local.name}-intake"
-  assume_role_policy = jsonencode({
-    Version   = "2012-10-17"
-    Statement = [{ Effect = "Allow", Principal = { Service = "events.amazonaws.com" }, Action = "sts:AssumeRole", Condition = { StringEquals = { "aws:SourceAccount" = local.account_id } } }]
-  })
-}
-
 resource "aws_iam_role_policy" "intake" {
   name = "start-workflow"
-  role = aws_iam_role.intake.name
+  role = module.role["intake"].name
   policy = jsonencode({
     Version   = "2012-10-17"
     Statement = [{ Effect = "Allow", Action = "states:StartExecution", Resource = aws_sfn_state_machine.workflow.arn }]
@@ -182,7 +164,7 @@ resource "aws_cloudwatch_event_target" "workflow" {
   rule           = aws_cloudwatch_event_rule.assigned.name
   event_bus_name = aws_cloudwatch_event_bus.intake.name
   arn            = aws_sfn_state_machine.workflow.arn
-  role_arn       = aws_iam_role.intake.arn
+  role_arn       = module.role["intake"].arn
   retry_policy {
     maximum_event_age_in_seconds = 3600
     maximum_retry_attempts       = 10

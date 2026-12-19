@@ -7,22 +7,16 @@ locals {
   stub_systems = local.bank_systems
 }
 
-resource "aws_iam_role" "stubs" {
-  count              = local.stubs ? 1 : 0
-  name               = "${local.name}-stubs"
-  assume_role_policy = data.aws_iam_policy_document.lambda_trust.json
-}
-
 resource "aws_iam_role_policy_attachment" "stubs_vpc" {
   count      = local.stubs ? 1 : 0
-  role       = aws_iam_role.stubs[0].name
+  role       = module.role["stubs"].name
   policy_arn = "arn:aws:iam::aws:policy/service-role/AWSLambdaVPCAccessExecutionRole"
 }
 
 resource "aws_iam_role_policy" "stubs" {
   count = local.stubs ? 1 : 0
   name  = "stubs"
-  role  = aws_iam_role.stubs[0].name
+  role  = module.role["stubs"].name
   policy = jsonencode({
     Version = "2012-10-17"
     Statement = [
@@ -38,7 +32,7 @@ resource "aws_lambda_function" "stub" {
   for_each      = local.stubs ? toset(local.stub_systems) : toset([])
   function_name = "${local.name}-stub-${each.key}"
   description   = "Stub ${each.key} over synthetic data"
-  role          = aws_iam_role.stubs[0].arn
+  role          = module.role["stubs"].arn
   package_type  = "Image"
   image_uri     = "${aws_ecr_repository.this["stubs"].repository_url}:${var.image_tag}"
   architectures = ["arm64"]

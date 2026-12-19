@@ -20,19 +20,14 @@ data "aws_iam_policy_document" "lambda_trust" {
   }
 }
 
-resource "aws_iam_role" "tools" {
-  name               = "${local.name}-tools"
-  assume_role_policy = data.aws_iam_policy_document.lambda_trust.json
-}
-
 resource "aws_iam_role_policy_attachment" "tools_vpc" {
-  role       = aws_iam_role.tools.name
+  role       = module.role["tools"].name
   policy_arn = "arn:aws:iam::aws:policy/service-role/AWSLambdaVPCAccessExecutionRole"
 }
 
 resource "aws_iam_role_policy" "tools" {
   name = "tools"
-  role = aws_iam_role.tools.name
+  role = module.role["tools"].name
   policy = jsonencode({
     Version = "2012-10-17"
     Statement = [
@@ -47,7 +42,7 @@ resource "aws_iam_role_policy" "tools" {
 resource "aws_lambda_function" "tools" {
   function_name = "${local.name}-tools"
   description   = "Gateway target for every agent tool"
-  role          = aws_iam_role.tools.arn
+  role          = module.role["tools"].arn
   package_type  = "Image"
   image_uri     = "${aws_ecr_repository.this["tools"].repository_url}:${var.image_tag}"
   architectures = ["arm64"]

@@ -22,13 +22,6 @@ override_data {
   }
 }
 
-override_data {
-  target = module.vended.data.aws_iam_role.agent
-  values = {
-    arn = "arn:aws:iam::222222222222:role/amla-dev-agent-vended"
-  }
-}
-
 override_resource {
   target = aws_bedrock_inference_profile.own["haiku"]
   values = { arn = "arn:aws:bedrock:ap-southeast-2:222222222222:application-inference-profile/haiku" }
@@ -40,20 +33,21 @@ override_resource {
 }
 
 variables {
-  environment = "dev"
-  commit      = "0123456789abcdef0123456789abcdef01234567"
-  image_tag   = "0123456789abcdef0123456789abcdef01234567"
-  vpc_id      = "vpc-0mock000000000001"
-  subnet_ids  = ["subnet-0mock00000000000a", "subnet-0mock00000000000b"]
-  gateway_id  = "amla-dev-syd-tools-abc123def4"
-  memory_id   = "amla_dev_syd_memory-AbC123dEf4"
+  environment              = "dev"
+  commit                   = "0123456789abcdef0123456789abcdef01234567"
+  image_tag                = "0123456789abcdef0123456789abcdef01234567"
+  vpc_id                   = "vpc-0mock000000000001"
+  subnet_ids               = ["subnet-0mock00000000000a", "subnet-0mock00000000000b"]
+  gateway_id               = "amla-dev-syd-tools-abc123def4"
+  permissions_boundary_arn = "arn:aws:iam::222222222222:policy/amla-dev-boundary"
+  memory_id                = "amla_dev_syd_memory-AbC123dEf4"
   tags = {
     app-code            = "amla", owner = "amla-owners", cost-centre = "cc-4521", environment = "dev"
     data-classification = "restricted", criticality = "important", repo = "amla", backup = "tier-important"
   }
 }
 
-run "six_runtimes_on_vended_roles_in_the_vended_subnets" {
+run "six_runtimes_on_their_own_roles_in_the_vended_subnets" {
   command = apply
 
   assert {
@@ -61,8 +55,8 @@ run "six_runtimes_on_vended_roles_in_the_vended_subnets" {
     error_message = "One runtime per agent."
   }
   assert {
-    condition     = alltrue([for r in aws_bedrockagentcore_agent_runtime.agent : r.role_arn == "arn:aws:iam::222222222222:role/amla-dev-agent-vended"])
-    error_message = "Runtimes run as the vended agent roles, never roles built here."
+    condition     = alltrue([for k, r in aws_bedrockagentcore_agent_runtime.agent : r.role_arn == module.agent_role[k].arn])
+    error_message = "Each runtime runs as its own agent role."
   }
   assert {
     condition = alltrue([for r in aws_bedrockagentcore_agent_runtime.agent :
@@ -267,9 +261,10 @@ run "knowledge_and_prompts_are_published" {
 run "prod_reaches_the_bank_not_the_stubs" {
   command = apply
   variables {
-    environment = "prod"
-    gateway_id  = "amla-prod-syd-tools-abc123def4"
-    memory_id   = "amla_prod_syd_memory-AbC123dEf4"
+    environment              = "prod"
+    gateway_id               = "amla-prod-syd-tools-abc123def4"
+    permissions_boundary_arn = "arn:aws:iam::222222222222:policy/amla-prod-boundary"
+    memory_id                = "amla_prod_syd_memory-AbC123dEf4"
     tags = {
       app-code            = "amla", owner = "amla-owners", cost-centre = "cc-4521", environment = "prod"
       data-classification = "restricted", criticality = "important", repo = "amla"

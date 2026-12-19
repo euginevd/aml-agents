@@ -12,6 +12,7 @@ set -euo pipefail
 : "${TAGS_JSON:?vended TAGS_JSON}"
 : "${VPC_ID:?vended VPC_ID}"
 : "${SUBNET_IDS_JSON:?vended SUBNET_IDS_JSON}"
+: "${PERMISSIONS_BOUNDARY_ARN:?vended PERMISSIONS_BOUNDARY_ARN}"
 
 INFRA="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 export TF_IN_AUTOMATION=1 CHECKPOINT_DISABLE=1
@@ -24,6 +25,7 @@ export TF_VAR_commit="$GITHUB_SHA"
 export TF_VAR_image_tag="$GITHUB_SHA"
 export TF_VAR_vpc_id="$VPC_ID"
 export TF_VAR_subnet_ids="$SUBNET_IDS_JSON"
+export TF_VAR_permissions_boundary_arn="$PERMISSIONS_BOUNDARY_ARN"
 
 # The landing zone names the gateway and memory but doesn't publish their IDs yet (asked for in decision 0060).
 gateway_name="amla-${TARGET_ENVIRONMENT}-syd-tools"
