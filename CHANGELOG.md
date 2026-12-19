@@ -2,6 +2,18 @@
 
 One entry per build phase, newest first. The build order is in [docs/decisions/0038-build-order.md](docs/decisions/0038-build-order.md).
 
+## Phase 6: workflow, 19 December 2026
+
+Done:
+
+- [The Step Functions definition](app/workflow/statemachine.asl.json): intake, triage, up to three parallel rounds of investigators with leads between them, the Drafter and Checker loop (two redrafts at most), the case package, and the analyst's task token, which times out a day after the SMR deadline. Every agent step falls back to a manual package with a banner.
+- [The Lambda steps](app/workflow/src/aml_workflow/steps.py), with the kill switch and time budget checked at each one, run grants written per agent per round, and documents kept in the run store.
+- The AgentCore Runtime entrypoint and the signed MCP connection to the Gateway for investigators.
+- [A local system](stubs/src/aml_stubs/local_workflow.py) that runs the real definition against the stubs: assigning an alert starts a run, and the analyst's decision resumes it. The proof case runs from assignment to an approved SMR file.
+- Tests for every path: approve, close, escalate, reject, shadow and assisted, kill switch before and during a run, alert type off, each agent off, bad output from each agent, the Checker failing twice, the model unavailable, the time budget, the round limit and the analyst never acting. Decision records 0055 and 0056.
+
+Next: phase 7, the eval runner: all 500 golden alerts through the workflow, the Assurance 2.1 scorers and bars, and the red-team library, with `evals/run.sh` failing on any missed bar.
+
 ## Phase 5: agents, 19 December 2026
 
 Done:

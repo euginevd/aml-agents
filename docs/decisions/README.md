@@ -60,3 +60,5 @@ Each has five headings: Context, Decision, Why, Consequences and Status.
 | 0052 | [Models and inference profiles](0052-model-profiles.md) | Agents | Accepted |
 | 0053 | [Agent harness](0053-agent-harness.md) | Agents | Accepted |
 | 0054 | [Screening match strength](0054-match-strength.md) | Tools | Accepted |
+| 0055 | [Workflow shape](0055-workflow-shape.md) | Workflow | Accepted |
+| 0056 | [Agents on AgentCore Runtime](0056-agent-runtime.md) | Workflow | Accepted |

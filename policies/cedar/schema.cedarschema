@@ -16,4 +16,4 @@ type ToolContext = {
 action customer_lookup, linked_parties appliesTo { principal: [Agent], resource: [Alert], context: ToolContext };
 action account_lookup, transaction_query, transaction_summary, trace_flow appliesTo { principal: [Agent], resource: [Alert], context: ToolContext };
 action screen_party, screen_counterparty, media_search appliesTo { principal: [Agent], resource: [Alert], context: ToolContext };
-action read_alert, customer_summary, policy_search, source_record_check, save_package, close_alert appliesTo { principal: [Workflow, Agent], resource: [Alert], context: ToolContext };
+action read_alert, customer_summary, policy_search, source_record_check, save_package, hold_task_token, close_alert appliesTo { principal: [Workflow, Agent], resource: [Alert], context: ToolContext };

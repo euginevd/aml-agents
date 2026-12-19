@@ -1,0 +1,80 @@
+"""One entrypoint for every agent: the AgentCore Runtime container calls `dispatch` with the workflow's payload,
+and the local runner calls it in process. Payload: {"agent", "input", "grant_id", "tokens_used"}; answer:
+{"output", "usage"} or {"error", "detail"}."""
+
+import importlib
+import os
+from typing import Any
+
+from strands.models.model import Model
+
+from aml_runtime.models import make_model
+from aml_runtime.output import OutputFailed
+from aml_runtime.runner import ToolPort
+
+INVESTIGATORS = {"diligence", "transactions", "screening"}
+UNAVAILABLE = (
+    "ThrottlingException",
+    "ServiceUnavailableException",
+    "ModelNotReadyException",
+    "ModelTimeoutException",
+    "InternalServerException",
+    "ModelUnavailable",
+)
+
+
+def dispatch(
+    payload: dict[str, Any], model: Model, tools: ToolPort | None = None, model_id: str | None = None
+) -> dict[str, Any]:
+    name = payload["agent"]
+    agent = importlib.import_module(f"aml_agent_{name}")
+    inp = payload["input"]
+    try:
+        if name == "triage":
+            doc, usage = agent.run(inp["alert"], inp["customer"], inp["guidance"], model, model_id)
+        elif name in INVESTIGATORS:
+            if tools is None:
+                raise ValueError("an investigator needs its tools")
+            doc, usage, _log = agent.run(inp["task"], tools, model, int(payload.get("tokens_used", 0)), model_id)
+        elif name == "drafter":
+            doc, usage = agent.run(
+                inp["alert_id"],
+                inp["plan"],
+                inp["findings"],
+                inp["guidance"],
+                model,
+                inp.get("attempt", 1),
+                inp.get("feedback"),
+                model_id,
+            )
+        elif name == "checker":
+            doc, usage = agent.run(inp["draft"], inp["findings"], inp["plan"], inp["source_checks"], model, model_id)
+        else:
+            raise ValueError(f"no agent called {name}")
+    except OutputFailed as e:
+        return {"error": "output_failed", "detail": str(e)[:500]}
+    except Exception as e:
+        if any(u in type(e).__name__ or u in str(e) for u in UNAVAILABLE):
+            return {"error": "model_unavailable", "detail": str(e)[:500]}
+        raise
+    return {"output": doc, "usage": usage.as_dict()}
+
+
+def main() -> None:  # pragma: no cover - runs inside the AgentCore Runtime container
+    """Entrypoint of every agent image. AML_AGENT names the agent the image holds."""
+    from bedrock_agentcore.runtime import BedrockAgentCoreApp
+
+    from aml_runtime.config import load
+    from aml_runtime.gateway import GatewayToolPort
+
+    app = BedrockAgentCoreApp()
+    cfg = load(os.environ["AML_AGENT"])
+
+    @app.entrypoint
+    def invoke(payload: dict[str, Any]) -> dict[str, Any]:
+        if payload.get("agent") != cfg.name:
+            return {"error": "wrong_agent", "detail": f"this runtime holds {cfg.name}"}
+        tools = GatewayToolPort(payload["grant_id"]) if cfg.tools else None
+        return dispatch(payload, make_model(cfg), tools, os.environ.get("AML_MODEL_ID", cfg.model_id))
+
+    app.run()

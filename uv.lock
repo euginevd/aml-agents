@@ -16,6 +16,7 @@ members = [
     "aml-shared",
     "aml-stubs",
     "aml-tools",
+    "aml-workflow",
 ]
 
 [[package]]
@@ -100,6 +101,7 @@ dependencies = [
     { name = "aml-shared" },
     { name = "aml-stubs" },
     { name = "aml-tools" },
+    { name = "aml-workflow" },
 ]
 
 [package.dev-dependencies]
@@ -126,6 +128,7 @@ requires-dist = [
     { name = "aml-shared", editable = "app/shared" },
     { name = "aml-stubs", editable = "stubs" },
     { name = "aml-tools", editable = "app/tools" },
+    { name = "aml-workflow", editable = "app/workflow" },
 ]
 
 [package.metadata.requires-dev]
@@ -185,6 +188,7 @@ source = { editable = "stubs" }
 dependencies = [
     { name = "aml-data" },
     { name = "aml-shared" },
+    { name = "aml-workflow" },
     { name = "strands-agents" },
 ]
 
@@ -192,6 +196,7 @@ dependencies = [
 requires-dist = [
     { name = "aml-data", editable = "data" },
     { name = "aml-shared", editable = "app/shared" },
+    { name = "aml-workflow", editable = "app/workflow" },
     { name = "strands-agents", specifier = "==1.70.0" },
 ]
 
@@ -208,6 +213,35 @@ dependencies = [
 requires-dist = [
     { name = "aml-shared", editable = "app/shared" },
     { name = "cedarpy", specifier = "==4.12.2" },
+]
+
+[[package]]
+name = "aml-workflow"
+version = "0.1.0"
+source = { editable = "app/workflow" }
+dependencies = [
+    { name = "aml-agent-checker" },
+    { name = "aml-agent-diligence" },
+    { name = "aml-agent-drafter" },
+    { name = "aml-agent-screening" },
+    { name = "aml-agent-transactions" },
+    { name = "aml-agent-triage" },
+    { name = "aml-runtime" },
+    { name = "aml-shared" },
+    { name = "aml-tools" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "aml-agent-checker", editable = "app/agents/checker" },
+    { name = "aml-agent-diligence", editable = "app/agents/diligence" },
+    { name = "aml-agent-drafter", editable = "app/agents/drafter" },
+    { name = "aml-agent-screening", editable = "app/agents/screening" },
+    { name = "aml-agent-transactions", editable = "app/agents/transactions" },
+    { name = "aml-agent-triage", editable = "app/agents/triage" },
+    { name = "aml-runtime", editable = "app/runtime" },
+    { name = "aml-shared", editable = "app/shared" },
+    { name = "aml-tools", editable = "app/tools" },
 ]
 
 [[package]]

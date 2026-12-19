@@ -351,6 +351,12 @@ def save_package(ctx: ToolContext, alert_id: str, package: dict[str, Any], rollo
     return {"alert_id": alert_id, "saved": True}
 
 
+def hold_task_token(ctx: ToolContext, alert_id: str, task_token: str) -> dict[str, Any]:
+    """Hands the workflow's task token to the case system, which returns it with the analyst's decision."""
+    ctx.send("case-system", "PUT", f"/alerts/{alert_id}/task-token", {"task_token": task_token})
+    return {"alert_id": alert_id, "held": True}
+
+
 def close_alert(ctx: ToolContext, alert_id: str) -> dict[str, Any]:
     """Only works after the assigned analyst decided to close; the case system refuses otherwise."""
     return dict(ctx.send("case-system", "POST", f"/alerts/{alert_id}/close", None))
@@ -563,6 +569,14 @@ TOOLS: dict[str, Tool] = {
             ("alert_id", "package", "rollout_stage"),
         ),
         Tool(
+            "hold_task_token",
+            "Hands the workflow's task token to the case system until the analyst decides.",
+            hold_task_token,
+            _alert,
+            {"alert_id": _id("alert_id"), "task_token": {"type": "string", "minLength": 1, "maxLength": 2048}},
+            ("alert_id", "task_token"),
+        ),
+        Tool(
             "close_alert",
             "Closes the alert after the analyst decided to close it.",
             close_alert,
@@ -587,5 +601,6 @@ WORKFLOW_TOOLS = [
     "policy_search",
     "source_record_check",
     "save_package",
+    "hold_task_token",
     "close_alert",
 ]
