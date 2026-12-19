@@ -12,7 +12,7 @@ default:
 check: web-install
     uv run ruff check .
     uv run ruff format --check .
-    uv run mypy app flags data/src stubs/src
+    uv run mypy app flags data/src stubs/src evals/scorers evals/aml_evals
     uv run python flags/render.py --check
     npm --prefix {{web}} run typecheck
 

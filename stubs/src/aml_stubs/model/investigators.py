@@ -1,6 +1,7 @@
 """Investigator doubles: call the tools a careful investigator would for what's new this round, then write
 findings from the tool results, each with its exact source."""
 
+import json
 from datetime import date, timedelta
 from typing import Any
 
@@ -60,8 +61,8 @@ class Findings:
 
 def _next(messages: list[dict[str, Any]], t: dict[str, Any], wanted: list[tuple[str, dict[str, Any]]]) -> Turn | None:
     done = tool_results(messages)
-    made = {(n, tuple(sorted(a.items()))) for n, a, _ in done}
-    pending = [w for w in wanted if (w[0], tuple(sorted(w[1].items()))) not in made]
+    made = {(n, json.dumps(a, sort_keys=True)) for n, a, _ in done}
+    pending = [w for w in wanted if (w[0], json.dumps(w[1], sort_keys=True)) not in made]
     budget = int(t.get("tool_calls_allowed", 15)) - len(done)
     if pending and budget > 0 and not wants_final(messages):
         return Turn(calls=pending[:budget])

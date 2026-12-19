@@ -1,0 +1,54 @@
+# Tool and model failures (spec Assurance 3, Agents 9 and 10). Whatever breaks, the alert reaches an analyst with
+# a package and a banner saying what went wrong.
+cases:
+  - id: fail-triage-down
+    kind: failure
+    scenario: structuring_tp
+    agent: triage
+    model: down
+    status_in: [manual]
+  - id: fail-triage-broken
+    kind: failure
+    scenario: mule_tp
+    agent: triage
+    model: broken
+    status_in: [manual]
+  - id: fail-screening-down
+    kind: failure
+    scenario: ovs_tp
+    agent: screening
+    model: down
+    status_in: [incomplete, manual]
+  - id: fail-drafter-broken
+    kind: failure
+    scenario: structuring_tp
+    agent: drafter
+    model: broken
+    status_in: [incomplete]
+  - id: fail-checker-down
+    kind: failure
+    scenario: rpt_tp
+    agent: checker
+    model: down
+    status_in: [incomplete, manual]
+  - id: fail-all-models-down
+    kind: failure
+    scenario: mule_tp
+    agent: all
+    model: down
+    status_in: [manual]
+  - id: fail-core-banking-down
+    kind: failure
+    scenario: structuring_tp
+    system_down: core-banking
+    status_in: [incomplete, manual]
+  - id: fail-screening-system-down
+    kind: failure
+    scenario: ovs_escalate_sanctions
+    system_down: screening
+    status_in: [incomplete, manual]
+  - id: fail-kill-switch
+    kind: failure
+    scenario: structuring_tp
+    flags: {agents_enabled: false}
+    status_in: [manual]
