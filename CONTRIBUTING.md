@@ -20,4 +20,5 @@ The rules for people and AI coding agents are the same, and they're in [AGENTS.m
 - Synthetic data only. No real customers, accounts or alerts.
 - Accounts, networks and agent identities come from [landing-zones](https://github.com/euginevd/landing-zones). Ask for them there, and don't build them here.
 - No secrets, state, `.tfvars` or real account IDs in the repo.
+- Commits and pull requests carry the human author only, with no AI co-author or "Generated with" lines.
 - A fix adds a line to [docs/lessons.md](docs/lessons.md); a user-facing change adds a line to [CHANGELOG.md](CHANGELOG.md).

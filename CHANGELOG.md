@@ -10,6 +10,7 @@ One line per user-facing change, in [Keep a Changelog](https://keepachangelog.co
 ### Changed
 - AGENTS.md is now the repo's numbered operating rules: how work moves, commands, agent guardrails, conventions and a review checklist. CONTRIBUTING.md and CODEOWNERS match it.
 - The changelog is one line per change instead of one entry per build phase.
+- Commits and pull requests carry the human author only, with no AI co-author lines (AGENTS.md rule 20).
 
 ### Fixed
 - The source record check matches amounts, dates and IDs in list fields as whole values, so $500 no longer passes against $5,000.
