@@ -1,0 +1,20 @@
+[project]
+name = "aml-stubs"
+version = "0.1.0"
+description = "Stub bank systems and case system over the synthetic bank. Dev, test and sandbox only; blocked in prod."
+requires-python = "==3.12.*"
+dependencies = ["aml-shared", "aml-data"]
+
+[project.scripts]
+aml-stubs = "aml_stubs.server:main"
+
+[build-system]
+requires = ["hatchling==1.27.0"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/aml_stubs"]
+
+[tool.uv.sources]
+aml-shared = { workspace = true }
+aml-data = { workspace = true }

@@ -1,0 +1,16 @@
+[project]
+name = "aml-data"
+version = "0.1.0"
+description = "Seeded synthetic bank: customers, accounts, transactions, alerts, screening lists, media and golden-set labels"
+requires-python = "==3.12.*"
+dependencies = []
+
+[project.scripts]
+aml-data = "aml_data.cli:main"
+
+[build-system]
+requires = ["hatchling==1.27.0"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/aml_data"]

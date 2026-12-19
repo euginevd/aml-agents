@@ -4,7 +4,7 @@ name = "aml-agents"
 version = "0.1.0"
 description = "AI agents that triage AML alerts and draft suspicious matter reports"
 requires-python = "==3.12.*"
-dependencies = ["aml-shared"]
+dependencies = ["aml-shared", "aml-data", "aml-stubs"]
 
 [dependency-groups]
 dev = [
@@ -21,10 +21,12 @@ dev = [
 package = false
 
 [tool.uv.workspace]
-members = ["app/shared", "app/agents/*"]
+members = ["app/shared", "app/agents/*", "data", "stubs"]
 
 [tool.uv.sources]
 aml-shared = { workspace = true }
+aml-data = { workspace = true }
+aml-stubs = { workspace = true }
 
 [tool.ruff]
 line-length = 120
@@ -36,6 +38,8 @@ ignore = ["S101"]
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["S603", "S607", "S311", "S105", "S106"]
+# A seeded generator wants a repeatable PRNG, not a secure one; scenario stories are long strings.
+"data/**" = ["S311", "E501"]
 
 [tool.mypy]
 python_version = "3.12"

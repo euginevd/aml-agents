@@ -2,6 +2,17 @@
 
 One entry per build phase, newest first. The build order is in [docs/decisions/0038-build-order.md](docs/decisions/0038-build-order.md).
 
+## Phase 3: data and stubs, 19 December 2026
+
+Done:
+
+- [data/](data/src/aml_data/generator.py): a seeded generator for the synthetic bank. 500 alerts across the four types (64% false positives, 30 escalations), 50 injection twins, the money mule proof case, months of normal history per customer, restricted staff customers, sanctions, PEP and media lists, and a label per alert in a separate file. `just data` writes it; a test checks the same seed gives the same bank.
+- [stubs/](stubs/src/aml_stubs/): core banking, customer and KYC, screening and the case system, one router served in process, by a local server (`just stubs`) and as Lambda handlers. Restricted customers are hidden from analysts without clearance; the case system binds approvals to the draft hash, builds the SMR file only after approval, and hides the package in shadow until the analyst decides.
+- [The case system web app](stubs/case-system/web/src/App.tsx) in React and TypeScript: alert list, alert view, draft and evidence panel with sentence-to-finding highlights, Checker verdict, and approve, close, escalate or reject with a reason.
+- Contract tests for every stub against its OpenAPI file. Decision records 0046 and 0047.
+
+Next: phase 4, the Gateway tools (read only, scoped to the alert and its leads, masking before anything reaches a prompt), Cedar rules and a Guardrails profile per agent.
+
 ## Phase 2: contracts, 19 December 2026
 
 Done:

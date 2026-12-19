@@ -9,7 +9,7 @@ The spec runs pull request evals in aml-agents-dev through the GitHub OIDC role.
 
 ## Decision
 
-Local tests and evals run the agents against a deterministic model double, not Bedrock. The double lives outside app/ (in stubs/model/), reads only what the real model would see, and never reads labels.
+Local tests and evals run the agents against a deterministic model double, not Bedrock. The double lives outside app/ (in the stubs package, `aml_stubs.model`), reads only what the real model would see, and never reads labels.
 
 ## Why
 
