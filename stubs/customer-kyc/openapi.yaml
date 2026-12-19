@@ -82,7 +82,7 @@ components:
         error: {type: string}
     CustomerSummary:
       type: object
-      required: [customer_id, kind, name, occupation, risk_rating, expected_activity, customer_since, account_ids]
+      required: [customer_id, kind, name, occupation, risk_rating, expected_activity, expected_monthly_credits, customer_since, account_ids]
       properties:
         customer_id: {type: string}
         kind: {type: string, enum: [individual, business]}
@@ -90,6 +90,7 @@ components:
         occupation: {type: string}
         risk_rating: {type: string, enum: [low, medium, high]}
         expected_activity: {type: string}
+        expected_monthly_credits: {type: [number, "null"]}
         customer_since: {type: string, format: date}
         account_ids:
           type: array

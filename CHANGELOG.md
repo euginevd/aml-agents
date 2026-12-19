@@ -2,6 +2,18 @@
 
 One entry per build phase, newest first. The build order is in [docs/decisions/0038-build-order.md](docs/decisions/0038-build-order.md).
 
+## Phase 4: tools and policies, 19 December 2026
+
+Done:
+
+- [app/tools/](app/tools/src/aml_tools/tools.py): the Gateway tools. Diligence gets customer lookup and linked parties; Transactions gets account lookup, transaction query, a code-only summary (totals, cash near the $10,000 threshold, structuring days, pass-through within 48 hours) and trace flow; Screening gets party and counterparty screening and adverse media. The workflow gets read alert, customer summary, policy search, source record check, save package and close alert. All read only, except saving the package and closing, which only the workflow can do and the case system still guards.
+- [One gateway](app/tools/src/aml_tools/gateway.py) for every call: argument schema, Cedar decision with the scope check, the call on behalf of the analyst with one retry, and an audit record of agent, analyst and trace ID. Refusals come back as results and are flagged as alarms. The [Gateway Lambda target](app/tools/src/aml_tools/lambda_handler.py) builds the scope from a run grant, never from the model.
+- Masking and quoting in `aml_shared`: identity numbers, dates of birth and sensitive notes never leave the tools, account numbers show the last four digits, and payment references, notes and media come back as quoted text with a flag when they read like an instruction. All 50 planted injections are flagged.
+- [Cedar policy and schema](policies/cedar/aml-agents.cedar) and a [Guardrails profile per agent](policies/guardrails/). The [knowledge base](knowledge/) content, with a local search double in the stubs.
+- Tests: each agent can call only its own tools, nothing outside scope, no agent writes, masking, the restricted customer path, retries, the source record check and the Lambda grant. Decision records 0048 to 0051.
+
+Next: phase 5, the six agents (prompt, config and Strands code each), with a deterministic model double so the investigators can run against the stubs locally.
+
 ## Phase 3: data and stubs, 19 December 2026
 
 Done:

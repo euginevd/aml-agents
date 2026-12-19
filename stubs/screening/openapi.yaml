@@ -55,13 +55,38 @@ paths:
                   articles:
                     type: array
                     items: {$ref: '#/components/schemas/Article'}
+  /entries/{entry_id}:
+    get:
+      operationId: getListEntry
+      description: One sanctions or PEP list entry, for checking a finding against its source
+      parameters:
+        - {name: entry_id, in: path, required: true, schema: {type: string, pattern: '^(SAN|PEP)-[0-9]{5}$'}}
+      responses:
+        '200':
+          description: The entry
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Match'}
+        '404': {description: No such entry}
+  /media/{article_id}:
+    get:
+      operationId: getArticle
+      parameters:
+        - {name: article_id, in: path, required: true, schema: {type: string, pattern: '^ART-[0-9]{5}$'}}
+      responses:
+        '200':
+          description: The article
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Article'}
+        '404': {description: No such article}
 components:
   securitySchemes:
     onBehalfOf: {type: apiKey, in: header, name: X-On-Behalf-Of}
   schemas:
     Match:
       type: object
-      required: [entry_id, list, name, score]
+      required: [entry_id, list, name]
       properties:
         entry_id: {type: string}
         list: {type: string, enum: [sanctions, pep]}
