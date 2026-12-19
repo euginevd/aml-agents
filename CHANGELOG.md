@@ -5,9 +5,12 @@ One line per user-facing change, in [Keep a Changelog](https://keepachangelog.co
 ## Unreleased
 
 ### Added
+- Draw.io diagrams of how an alert flows and what the repo builds, in the landing zone's design system.
 - Pull request and issue templates, `.claude/settings.json` deny rules and `docs/lessons.md`, on the landing-zones pattern.
 
 ### Changed
+- The app code is `amla`, so every vended name and resource starts `amla-<env>`, and the mandatory tags are the landing zone's six (decision 0071).
+- The README follows the landing zone's current layout: start here, quick start, diagrams, assurance, status and a docs table (decision 0072).
 - AGENTS.md is now the repo's numbered operating rules: how work moves, commands, agent guardrails, conventions and a review checklist. CONTRIBUTING.md and CODEOWNERS match it.
 - The changelog is one line per change instead of one entry per build phase.
 - Commits and pull requests carry the human author only, with no AI co-author lines (AGENTS.md rule 20).

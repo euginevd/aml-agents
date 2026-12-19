@@ -14,7 +14,7 @@ override_data {
   target = module.vended.data.aws_bedrock_inference_profiles.app[0]
   values = {
     inference_profile_summaries = [{
-      inference_profile_name = "aml-agents-dev-syd"
+      inference_profile_name = "amla-dev-syd"
       inference_profile_arn  = "arn:aws:bedrock:ap-southeast-2:222222222222:application-inference-profile/mockdev"
       inference_profile_id   = "mockdev"
       created_at             = "", description = "", status = "ACTIVE", type = "APPLICATION", updated_at = "", models = []
@@ -25,7 +25,7 @@ override_data {
 override_data {
   target = module.vended.data.aws_iam_role.agent
   values = {
-    arn = "arn:aws:iam::222222222222:role/aml-agents-dev-agent-vended"
+    arn = "arn:aws:iam::222222222222:role/amla-dev-agent-vended"
   }
 }
 
@@ -45,11 +45,11 @@ variables {
   image_tag   = "0123456789abcdef0123456789abcdef01234567"
   vpc_id      = "vpc-0mock000000000001"
   subnet_ids  = ["subnet-0mock00000000000a", "subnet-0mock00000000000b"]
-  gateway_id  = "aml-agents-dev-syd-tools-abc123def4"
-  memory_id   = "aml_agents_dev_syd_memory-AbC123dEf4"
+  gateway_id  = "amla-dev-syd-tools-abc123def4"
+  memory_id   = "amla_dev_syd_memory-AbC123dEf4"
   tags = {
-    app        = "aml-agents", owner = "aml-agents", cost-centre = "cc-4521", environment = "dev"
-    data-class = "restricted", criticality = "important", repo = "aml-agents", backup = "tier-important"
+    app-code            = "amla", owner = "amla-owners", cost-centre = "cc-4521", environment = "dev"
+    data-classification = "restricted", criticality = "important", repo = "amla", backup = "tier-important"
   }
 }
 
@@ -61,7 +61,7 @@ run "six_runtimes_on_vended_roles_in_the_vended_subnets" {
     error_message = "One runtime per agent."
   }
   assert {
-    condition     = alltrue([for r in aws_bedrockagentcore_agent_runtime.agent : r.role_arn == "arn:aws:iam::222222222222:role/aml-agents-dev-agent-vended"])
+    condition     = alltrue([for r in aws_bedrockagentcore_agent_runtime.agent : r.role_arn == "arn:aws:iam::222222222222:role/amla-dev-agent-vended"])
     error_message = "Runtimes run as the vended agent roles, never roles built here."
   }
   assert {
@@ -71,7 +71,7 @@ run "six_runtimes_on_vended_roles_in_the_vended_subnets" {
     error_message = "Runtimes attach to SUBNET_IDS_JSON (decision 0041)."
   }
   assert {
-    condition     = one(one(aws_bedrockagentcore_agent_runtime.agent["drafter"].agent_runtime_artifact).container_configuration).container_uri == "222222222222.dkr.ecr.ap-southeast-2.amazonaws.com/aml-agents-dev/mock:0123456789abcdef0123456789abcdef01234567"
+    condition     = one(one(aws_bedrockagentcore_agent_runtime.agent["drafter"].agent_runtime_artifact).container_configuration).container_uri == "222222222222.dkr.ecr.ap-southeast-2.amazonaws.com/amla-dev/mock:0123456789abcdef0123456789abcdef01234567"
     error_message = "Each runtime runs its own image at the released commit."
   }
 }
@@ -92,12 +92,12 @@ run "models_and_tools_per_agent" {
     error_message = "Sonnet agents use the vended profile."
   }
   assert {
-    condition     = aws_bedrock_inference_profile.own["haiku"].name == "aml-agents-dev-syd-haiku" && length(aws_bedrock_inference_profile.own) == 2
+    condition     = aws_bedrock_inference_profile.own["haiku"].name == "amla-dev-syd-haiku" && length(aws_bedrock_inference_profile.own) == 2
     error_message = "Only the Haiku and Opus profiles are built here (decision 0052)."
   }
   assert {
     condition = alltrue([for a in ["diligence", "transactions", "screening"] :
-    aws_bedrockagentcore_agent_runtime.agent[a].environment_variables["AML_GATEWAY_URL"] == "https://aml-agents-dev-syd-tools-abc123def4.gateway.bedrock-agentcore.ap-southeast-2.amazonaws.com/mcp"])
+    aws_bedrockagentcore_agent_runtime.agent[a].environment_variables["AML_GATEWAY_URL"] == "https://amla-dev-syd-tools-abc123def4.gateway.bedrock-agentcore.ap-southeast-2.amazonaws.com/mcp"])
     error_message = "Investigators call the vended Gateway."
   }
   assert {
@@ -114,7 +114,7 @@ run "guardrail_per_agent_from_the_yaml" {
   command = apply
 
   assert {
-    condition     = length(aws_bedrock_guardrail.agent) == 6 && aws_bedrock_guardrail.agent["checker"].name == "aml-agents-dev-checker"
+    condition     = length(aws_bedrock_guardrail.agent) == 6 && aws_bedrock_guardrail.agent["checker"].name == "amla-dev-checker"
     error_message = "Six guardrails, one per agent."
   }
   assert {
@@ -135,11 +135,11 @@ run "tools_sit_behind_the_vended_gateway" {
   command = apply
 
   assert {
-    condition     = aws_bedrockagentcore_gateway_target.tools.gateway_identifier == "aml-agents-dev-syd-tools-abc123def4" && aws_bedrockagentcore_gateway_target.tools.name == "tools"
+    condition     = aws_bedrockagentcore_gateway_target.tools.gateway_identifier == "amla-dev-syd-tools-abc123def4" && aws_bedrockagentcore_gateway_target.tools.name == "tools"
     error_message = "The target goes on the vended gateway, named so the harness's tools___<tool> calls resolve."
   }
   assert {
-    condition     = aws_lambda_permission.gateway.principal == "arn:aws:iam::222222222222:role/aml-agents-dev-agent-gateway"
+    condition     = aws_lambda_permission.gateway.principal == "arn:aws:iam::222222222222:role/amla-dev-agent-gateway"
     error_message = "Only the vended gateway role invokes the tools."
   }
   assert {
@@ -172,7 +172,7 @@ run "workflow_wired_to_its_steps" {
     error_message = "Execution data stays out of the logs; the run documents are the record."
   }
   assert {
-    condition     = aws_lambda_function.step["investigate"].environment[0].variables["AML_STEP"] == "investigate" && aws_lambda_function.step["investigate"].environment[0].variables["AML_RUN_BUCKET"] == "aml-agents-dev-audit-syd-222222222222"
+    condition     = aws_lambda_function.step["investigate"].environment[0].variables["AML_STEP"] == "investigate" && aws_lambda_function.step["investigate"].environment[0].variables["AML_RUN_BUCKET"] == "amla-dev-audit-syd-222222222222"
     error_message = "Steps know which step they are, and keep their documents in the audit bucket."
   }
 }
@@ -215,18 +215,18 @@ run "prod_reaches_the_bank_not_the_stubs" {
   command = apply
   variables {
     environment = "prod"
-    gateway_id  = "aml-agents-prod-syd-tools-abc123def4"
-    memory_id   = "aml_agents_prod_syd_memory-AbC123dEf4"
+    gateway_id  = "amla-prod-syd-tools-abc123def4"
+    memory_id   = "amla_prod_syd_memory-AbC123dEf4"
     tags = {
-      app        = "aml-agents", owner = "aml-agents", cost-centre = "cc-4521", environment = "prod"
-      data-class = "restricted", criticality = "important", repo = "aml-agents"
+      app-code            = "amla", owner = "amla-owners", cost-centre = "cc-4521", environment = "prod"
+      data-classification = "restricted", criticality = "important", repo = "amla"
     }
   }
   override_data {
     target = module.vended.data.aws_bedrock_inference_profiles.app[0]
     values = {
       inference_profile_summaries = [{
-        inference_profile_name = "aml-agents-prod-syd"
+        inference_profile_name = "amla-prod-syd"
         inference_profile_arn  = "arn:aws:bedrock:ap-southeast-2:222222222222:application-inference-profile/mockprod"
         inference_profile_id   = "mockprod"
         created_at             = "", description = "", status = "ACTIVE", type = "APPLICATION", updated_at = "", models = []

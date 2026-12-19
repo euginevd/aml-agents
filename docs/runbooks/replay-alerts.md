@@ -18,7 +18,7 @@ The on-call engineer. No approval needed: a replay only produces drafts for anal
 
 ## Steps
 
-1. List the affected runs: in the Step Functions console filter `aml-agents-<env>-workflow` by Failed or Timed out
+1. List the affected runs: in the Step Functions console filter `amla-<env>-workflow` by Failed or Timed out
    since the outage began, or search the intake bus's archive for alert.assigned events in that window.
 2. Skip any alert the analyst has already decided or is working by hand (its status in the case system is
    approved, closed, escalated or manual).

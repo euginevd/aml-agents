@@ -76,3 +76,5 @@ Each has five headings: Context, Decision, Why, Consequences and Status.
 | 0068 | [Flags through the AppConfigData API](0068-flags-appconfigdata.md) | Platform | Accepted |
 | 0069 | [Policy checks shipped switched off](0069-policy-checks-off.md) | Delivery | Accepted |
 | 0070 | [Hand-over and the local demo](0070-hand-over.md) | Delivery | Accepted |
+| 0071 | [App code amla and six mandatory tags](0071-app-code-and-tags.md) | Platform | Accepted |
+| 0072 | [README and diagrams on the landing zone's current layout](0072-readme-and-diagrams.md) | Delivery | Accepted |

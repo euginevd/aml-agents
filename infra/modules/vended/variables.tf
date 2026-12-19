@@ -1,5 +1,5 @@
 variable "name" {
-  description = "aml-agents-<env>"
+  description = "amla-<env>"
   type        = string
 }
 

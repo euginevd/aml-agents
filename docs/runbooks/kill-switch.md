@@ -33,7 +33,7 @@ incident lead and the model owner.
 
 - The run's next step sends it to the manual path: new packages in the case system show "work this alert by hand".
 - On the dashboard, AlertsNotReady rises and AlertsReady drops to zero.
-- The AppConfig console (application `aml-agents-<env>`, profile `flags`) shows the kill switch's deployment as
+- The AppConfig console (application `amla-<env>`, profile `flags`) shows the kill switch's deployment as
   complete, with `agents_enabled` off.
 
 ## How to undo it

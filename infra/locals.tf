@@ -1,7 +1,7 @@
 locals {
   settings = merge(yamldecode(file("${path.module}/settings/${var.environment}.yaml")), var.deploy_flags)
 
-  app    = "aml-agents"
+  app    = "amla"
   name   = "${local.app}-${var.environment}"
   syd    = "syd"
   mel    = "mel"
@@ -12,7 +12,7 @@ locals {
   sandbox    = local.settings.sandbox
   standalone = local.settings.standalone
 
-  mandatory_tags = ["app", "owner", "cost-centre", "environment", "data-class", "criticality", "repo", "commit"]
+  mandatory_tags = ["app-code", "environment", "owner", "cost-centre", "data-classification", "criticality"]
   tags           = merge(var.tags, { commit = var.commit })
 
   account_id = data.aws_caller_identity.this.account_id
@@ -20,11 +20,12 @@ locals {
 
 data "aws_caller_identity" "this" {}
 
-# The eight mandatory tags (landing-zones docs/standards/tagging.md), checked before anything is planned.
+# The six mandatory tags (landing-zones docs/standards/tagging.md, decision 0071), checked before anything is planned.
+# repo and commit ride along for traceability but aren't mandatory.
 check "mandatory_tags" {
   assert {
     condition     = alltrue([for t in local.mandatory_tags : contains(keys(local.tags), t)])
-    error_message = "TAGS_JSON plus commit must hold all eight mandatory tags: ${join(", ", local.mandatory_tags)}."
+    error_message = "TAGS_JSON must hold all six mandatory tags: ${join(", ", local.mandatory_tags)}."
   }
 }
 

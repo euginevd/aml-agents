@@ -45,7 +45,7 @@ just generate  # rebuild the flag files and the Gateway's tool schema
 
 ## 5. Conventions
 
-21. Infrastructure goes in `infra/`, app code in `app/`. Every resource carries the eight mandatory tags through `default_tags`. Use what the landing zone vends, looked up by name; don't create networks, IAM users or public endpoints.
+21. Infrastructure goes in `infra/`, app code in `app/`. Every resource carries the six mandatory tags through `default_tags`, and names start with the app code `amla`. Use what the landing zone vends, looked up by name; don't create networks, IAM users or public endpoints.
 22. Prompts are the repo's master copy and only change by pull request.
 23. Handoffs are fixed JSON schemas in `schemas/`. Change the schema, its examples and its tests together.
 24. Comments are one line, and only where the code can't say it.

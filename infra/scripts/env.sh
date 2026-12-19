@@ -16,7 +16,7 @@ set -euo pipefail
 INFRA="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 export TF_IN_AUTOMATION=1 CHECKPOINT_DISABLE=1
 
-# TAGS_JSON carries seven of the eight mandatory tags; the commit comes from the pipeline (decision 0059).
+# TAGS_JSON carries the six mandatory tags plus repo and backup; the pipeline stamps the commit (decisions 0059, 0071).
 export TF_VAR_environment="$TARGET_ENVIRONMENT"
 export TF_VAR_region="$AWS_REGION"
 export TF_VAR_tags="$TAGS_JSON"
@@ -26,8 +26,8 @@ export TF_VAR_vpc_id="$VPC_ID"
 export TF_VAR_subnet_ids="$SUBNET_IDS_JSON"
 
 # The landing zone names the gateway and memory but doesn't publish their IDs yet (asked for in decision 0060).
-gateway_name="aml-agents-${TARGET_ENVIRONMENT}-syd-tools"
-memory_prefix="aml_agents_${TARGET_ENVIRONMENT}_syd_memory-"
+gateway_name="amla-${TARGET_ENVIRONMENT}-syd-tools"
+memory_prefix="amla_${TARGET_ENVIRONMENT}_syd_memory-"
 TF_VAR_gateway_id="${GATEWAY_ID:-$(aws bedrock-agentcore-control list-gateways --region "$AWS_REGION" \
   --query "items[?name=='${gateway_name}'].gatewayId | [0]" --output text)}"
 TF_VAR_memory_id="${MEMORY_ID:-$(aws bedrock-agentcore-control list-memories --region "$AWS_REGION" \
