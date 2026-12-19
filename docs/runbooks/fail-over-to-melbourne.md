@@ -20,7 +20,7 @@ The incident lead decides; the platform team runs it.
 1. Analysts work alerts by hand straight away: the agents are never the only path.
 2. Until AgentCore is fully offered in Melbourne, there's nothing to fail over to: the plan is Sydney's multi-zone
    services plus manual work. Confirm the Melbourne copies are current: the audit and artefacts buckets
-   (`aml-agents-<env>-audit-mel-*`, `-artefacts-mel-*`) and the ECR images replicate within 15 minutes.
+   (`amla-<env>-audit-mel-*`, `-artefacts-mel-*`) and the ECR images replicate within 15 minutes.
 3. Once AgentCore is offered in Melbourne (warm standby), deploy the same commit with the Melbourne provider as
    primary, pointing at the Melbourne buckets and images, then [replay](replay-alerts.md) the alerts that missed
    the agents.

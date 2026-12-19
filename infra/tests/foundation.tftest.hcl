@@ -15,7 +15,7 @@ override_data {
   values = {
     inference_profile_summaries = [
       {
-        inference_profile_name = "aml-agents-dev-syd"
+        inference_profile_name = "amla-dev-syd"
         inference_profile_arn  = "arn:aws:bedrock:ap-southeast-2:222222222222:application-inference-profile/mockdev"
         inference_profile_id   = "mockdev"
         created_at             = "", description = "", status = "ACTIVE", type = "APPLICATION", updated_at = "", models = []
@@ -35,11 +35,11 @@ variables {
   commit      = "0123456789abcdef0123456789abcdef01234567"
   vpc_id      = "vpc-0mock000000000001"
   subnet_ids  = ["subnet-0mock00000000000a", "subnet-0mock00000000000b"]
-  gateway_id  = "aml-agents-dev-syd-tools-abc123def4"
-  memory_id   = "aml_agents_dev_syd_memory-AbC123dEf4"
+  gateway_id  = "amla-dev-syd-tools-abc123def4"
+  memory_id   = "amla_dev_syd_memory-AbC123dEf4"
   tags = {
-    app        = "aml-agents", owner = "aml-agents", cost-centre = "cc-4521", environment = "dev"
-    data-class = "restricted", criticality = "important", repo = "aml-agents", backup = "tier-important"
+    app-code            = "amla", owner = "amla-owners", cost-centre = "cc-4521", environment = "dev"
+    data-classification = "restricted", criticality = "important", repo = "amla", backup = "tier-important"
   }
 }
 
@@ -47,23 +47,23 @@ run "dev_finds_vended_pieces_by_name" {
   command = plan
 
   assert {
-    condition     = module.vended.names.gateway == "aml-agents-dev-syd-tools" && module.vended.names.profile == "aml-agents-dev-syd"
+    condition     = module.vended.names.gateway == "amla-dev-syd-tools" && module.vended.names.profile == "amla-dev-syd"
     error_message = "Vended names must follow the landing zone (decision 0040)."
   }
   assert {
-    condition     = module.vended.names.memory == "aml_agents_dev_syd_memory" && module.vended.names.kms_alias == "alias/aml-agents-dev"
+    condition     = module.vended.names.memory == "amla_dev_syd_memory" && module.vended.names.kms_alias == "alias/amla-dev"
     error_message = "Memory and KMS names must follow the landing zone."
   }
   assert {
-    condition     = module.vended.names.roles["checker"] == "aml-agents-dev-agent-checker" && module.vended.workload_identities["triage"] == "aml-agents-dev-triage"
+    condition     = module.vended.names.roles["checker"] == "amla-dev-agent-checker" && module.vended.workload_identities["triage"] == "amla-dev-triage"
     error_message = "Agent roles and identities must follow the landing zone."
   }
   assert {
     condition     = module.vended.inference_profile_arn == "arn:aws:bedrock:ap-southeast-2:222222222222:application-inference-profile/mockdev"
-    error_message = "The profile must be the one named aml-agents-dev-syd."
+    error_message = "The profile must be the one named amla-dev-syd."
   }
   assert {
-    condition     = module.vended.gateway_url == "https://aml-agents-dev-syd-tools-abc123def4.gateway.bedrock-agentcore.ap-southeast-2.amazonaws.com/mcp"
+    condition     = module.vended.gateway_url == "https://amla-dev-syd-tools-abc123def4.gateway.bedrock-agentcore.ap-southeast-2.amazonaws.com/mcp"
     error_message = "The investigators need the vended gateway's MCP URL."
   }
   assert {
@@ -81,12 +81,12 @@ run "dev_builds_nothing_the_landing_zone_vends" {
   }
 }
 
-run "every_resource_gets_eight_tags" {
+run "every_resource_gets_six_tags" {
   command = plan
 
   assert {
-    condition     = length(setsubtract(["app", "owner", "cost-centre", "environment", "data-class", "criticality", "repo", "commit"], keys(local.tags))) == 0
-    error_message = "All eight mandatory tags must reach default_tags."
+    condition     = length(setsubtract(["app-code", "environment", "owner", "cost-centre", "data-classification", "criticality"], keys(local.tags))) == 0
+    error_message = "All six mandatory tags must reach default_tags."
   }
   assert {
     condition     = local.tags["commit"] == "0123456789abcdef0123456789abcdef01234567"
@@ -97,7 +97,7 @@ run "every_resource_gets_eight_tags" {
 run "missing_tag_is_caught" {
   command = plan
   variables {
-    tags = { app = "aml-agents", environment = "dev" }
+    tags = { app-code = "amla", environment = "dev" }
   }
   expect_failures = [check.mandatory_tags]
 }
@@ -114,7 +114,7 @@ run "audit_record_is_locked_and_copied_to_melbourne" {
     error_message = "Seven years of retention (decision 0027)."
   }
   assert {
-    condition     = aws_s3_bucket.replica["audit"].bucket == "aml-agents-dev-audit-mel-222222222222"
+    condition     = aws_s3_bucket.replica["audit"].bucket == "amla-dev-audit-mel-222222222222"
     error_message = "Melbourne copies are named for Melbourne (decision 0042)."
   }
   assert {
@@ -177,18 +177,18 @@ run "prod_has_no_stubs_and_a_compliance_lock" {
   command = plan
   variables {
     environment = "prod"
-    gateway_id  = "aml-agents-prod-syd-tools-abc123def4"
-    memory_id   = "aml_agents_prod_syd_memory-AbC123dEf4"
+    gateway_id  = "amla-prod-syd-tools-abc123def4"
+    memory_id   = "amla_prod_syd_memory-AbC123dEf4"
     tags = {
-      app        = "aml-agents", owner = "aml-agents", cost-centre = "cc-4521", environment = "prod"
-      data-class = "restricted", criticality = "important", repo = "aml-agents"
+      app-code            = "amla", owner = "amla-owners", cost-centre = "cc-4521", environment = "prod"
+      data-classification = "restricted", criticality = "important", repo = "amla"
     }
   }
   override_data {
     target = module.vended.data.aws_bedrock_inference_profiles.app[0]
     values = {
       inference_profile_summaries = [{
-        inference_profile_name = "aml-agents-prod-syd"
+        inference_profile_name = "amla-prod-syd"
         inference_profile_arn  = "arn:aws:bedrock:ap-southeast-2:222222222222:application-inference-profile/mockprod"
         inference_profile_id   = "mockprod"
         created_at             = "", description = "", status = "ACTIVE", type = "APPLICATION", updated_at = "", models = []
@@ -215,18 +215,18 @@ run "stubs_blocked_in_prod" {
   variables {
     environment  = "prod"
     deploy_flags = { stubs = true }
-    gateway_id   = "aml-agents-prod-syd-tools-abc123def4"
-    memory_id    = "aml_agents_prod_syd_memory-AbC123dEf4"
+    gateway_id   = "amla-prod-syd-tools-abc123def4"
+    memory_id    = "amla_prod_syd_memory-AbC123dEf4"
     tags = {
-      app        = "aml-agents", owner = "aml-agents", cost-centre = "cc-4521", environment = "prod"
-      data-class = "restricted", criticality = "important", repo = "aml-agents"
+      app-code            = "amla", owner = "amla-owners", cost-centre = "cc-4521", environment = "prod"
+      data-classification = "restricted", criticality = "important", repo = "amla"
     }
   }
   override_data {
     target = module.vended.data.aws_bedrock_inference_profiles.app[0]
     values = {
       inference_profile_summaries = [{
-        inference_profile_name = "aml-agents-prod-syd"
+        inference_profile_name = "amla-prod-syd"
         inference_profile_arn  = "arn:aws:bedrock:ap-southeast-2:222222222222:application-inference-profile/mockprod"
         inference_profile_id   = "mockprod"
         created_at             = "", description = "", status = "ACTIVE", type = "APPLICATION", updated_at = "", models = []
@@ -264,14 +264,14 @@ run "tags_must_match_environment" {
   command = plan
   variables {
     environment = "test"
-    gateway_id  = "aml-agents-test-syd-tools-abc123def4"
-    memory_id   = "aml_agents_test_syd_memory-AbC123dEf4"
+    gateway_id  = "amla-test-syd-tools-abc123def4"
+    memory_id   = "amla_test_syd_memory-AbC123dEf4"
   }
   override_data {
     target = module.vended.data.aws_bedrock_inference_profiles.app[0]
     values = {
       inference_profile_summaries = [{
-        inference_profile_name = "aml-agents-test-syd"
+        inference_profile_name = "amla-test-syd"
         inference_profile_arn  = "arn:aws:bedrock:ap-southeast-2:222222222222:application-inference-profile/mocktest"
         inference_profile_id   = "mocktest"
         created_at             = "", description = "", status = "ACTIVE", type = "APPLICATION", updated_at = "", models = []
@@ -307,17 +307,17 @@ run "sandbox_builds_stand_ins_with_the_same_names" {
     gateway_id  = ""
     memory_id   = ""
     tags = {
-      app        = "aml-agents", owner = "aml-agents", cost-centre = "cc-4521", environment = "sbx"
-      data-class = "internal", criticality = "standard", repo = "aml-agents"
+      app-code            = "amla", owner = "amla-owners", cost-centre = "cc-4521", environment = "sbx"
+      data-classification = "internal", criticality = "standard", repo = "amla"
     }
   }
 
   assert {
-    condition     = module.vended.stand_ins.gateway == ["aml-agents-sbx-syd-tools"] && module.vended.stand_ins.memory == ["aml_agents_sbx_syd_memory"]
+    condition     = module.vended.stand_ins.gateway == ["amla-sbx-syd-tools"] && module.vended.stand_ins.memory == ["amla_sbx_syd_memory"]
     error_message = "The stand-in gateway takes the vended name."
   }
   assert {
-    condition     = module.vended.stand_ins.profile == ["aml-agents-sbx-syd"] && length(module.vended.stand_ins.roles) == 6 && contains(module.vended.stand_ins.roles, "aml-agents-sbx-agent-drafter")
+    condition     = module.vended.stand_ins.profile == ["amla-sbx-syd"] && length(module.vended.stand_ins.roles) == 6 && contains(module.vended.stand_ins.roles, "amla-sbx-agent-drafter")
     error_message = "Stand-ins for the profile and six agent roles."
   }
   assert {

@@ -22,7 +22,7 @@ Security decides; the platform team changes vended identities; on-call handles g
 2. Revoke its active sessions: ask the platform team to add a deny-before-now condition
    (`aws:TokenIssueTime`) to the agent's vended role, as in the landing zone's break-glass runbook.
 3. Run grants expire with their step (decision 0049). To kill one early, delete its item from
-   `aml-agents-<env>-run-grants`.
+   `amla-<env>-run-grants`.
 4. If the workload identity itself is suspect, the platform team recreates it through a landing zone Modify
    request; this repo picks up the same name.
 

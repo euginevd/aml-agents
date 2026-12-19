@@ -1,4 +1,4 @@
-# Model access (decision 0052). The Sonnet agents use the vended profile aml-agents-<env>-syd. Triage (Haiku) and
+# Model access (decision 0052). The Sonnet agents use the vended profile amla-<env>-syd. Triage (Haiku) and
 # the Checker (Opus) get application profiles of their own, built the way the landing zone builds its one: copied
 # from the au. system profile, so inference stays in Australia and spend carries the tags. The eval judge uses
 # the Opus profile, so it's never the model of the agent it scores.

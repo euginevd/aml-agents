@@ -14,9 +14,9 @@ import json
 import sys
 from typing import Any
 
-APP = "aml-agents-{env}"
+APP = "amla-{env}"
 PROFILE = "flags"
-STRATEGY = "aml-agents-{env}-all-at-once"
+STRATEGY = "amla-{env}-all-at-once"
 
 
 def _find(items: list[dict[str, Any]], name: str, key: str = "Name") -> dict[str, Any]:

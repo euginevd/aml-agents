@@ -85,7 +85,7 @@ class AppConfig:
         self.deployed: dict[str, Any] = {}
 
     def list_applications(self) -> dict[str, Any]:
-        return {"Items": [{"Name": "aml-agents-dev", "Id": "app1"}, {"Name": "other", "Id": "x"}]}
+        return {"Items": [{"Name": "amla-dev", "Id": "app1"}, {"Name": "other", "Id": "x"}]}
 
     def list_environments(self, **kw: Any) -> dict[str, Any]:
         return {"Items": [{"Name": "dev", "Id": "env1"}]}
@@ -94,7 +94,7 @@ class AppConfig:
         return {"Items": [{"Name": "flags", "Id": "prof1"}]}
 
     def list_deployment_strategies(self) -> dict[str, Any]:
-        return {"Items": [{"Name": "aml-agents-dev-all-at-once", "Id": "str1"}]}
+        return {"Items": [{"Name": "amla-dev-all-at-once", "Id": "str1"}]}
 
     def list_hosted_configuration_versions(self, **kw: Any) -> dict[str, Any]:
         return {"Items": [{"VersionNumber": 7}]}
@@ -152,7 +152,7 @@ def test_appconfig_reader_keeps_last_flags_when_unchanged() -> None:
     on = json.dumps({"agents_enabled": {"enabled": True}, "agent_triage_enabled": {"enabled": True}}).encode()
     off = json.dumps({"agents_enabled": {"enabled": False}, "agent_triage_enabled": {"enabled": True}}).encode()
     fake = _FakeAppConfigData([on, b"", off])
-    read = AppConfigReader(fake, "aml-agents-dev", "dev", "flags")
+    read = AppConfigReader(fake, "amla-dev", "dev", "flags")
     assert read().agent_on("triage")
     assert read().agent_on("triage")  # empty body: nothing changed
     assert not read().agent_on("triage")  # kill switch flipped

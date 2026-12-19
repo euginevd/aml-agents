@@ -14,7 +14,7 @@ override_data {
   target = module.vended.data.aws_bedrock_inference_profiles.app[0]
   values = {
     inference_profile_summaries = [{
-      inference_profile_name = "aml-agents-prod-syd"
+      inference_profile_name = "amla-prod-syd"
       inference_profile_arn  = "arn:aws:bedrock:ap-southeast-2:222222222222:application-inference-profile/mockprod"
       inference_profile_id   = "mockprod"
       created_at             = "", description = "", status = "ACTIVE", type = "APPLICATION", updated_at = "", models = []
@@ -27,11 +27,11 @@ variables {
   commit      = "0123456789abcdef0123456789abcdef01234567"
   vpc_id      = "vpc-0mock000000000001"
   subnet_ids  = ["subnet-0mock00000000000a", "subnet-0mock00000000000b"]
-  gateway_id  = "aml-agents-prod-syd-tools-abc123def4"
-  memory_id   = "aml_agents_prod_syd_memory-AbC123dEf4"
+  gateway_id  = "amla-prod-syd-tools-abc123def4"
+  memory_id   = "amla_prod_syd_memory-AbC123dEf4"
   tags = {
-    app        = "aml-agents", owner = "aml-agents", cost-centre = "cc-4521", environment = "prod"
-    data-class = "restricted", criticality = "important", repo = "aml-agents"
+    app-code            = "amla", owner = "amla-owners", cost-centre = "cc-4521", environment = "prod"
+    data-classification = "restricted", criticality = "important", repo = "amla"
   }
 }
 

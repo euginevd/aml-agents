@@ -51,12 +51,12 @@ def test_handler_routes(monkeypatch: pytest.MonkeyPatch) -> None:
 
 def test_assign_publishes_and_decision_returns(monkeypatch: pytest.MonkeyPatch) -> None:
     rec = Recorder()
-    monkeypatch.setenv("AML_EVENT_BUS", "aml-agents-dev")
+    monkeypatch.setenv("AML_EVENT_BUS", "amla-dev")
     event = {"source": "bank.case-system", "detail-type": "alert.assigned", "detail": {"alert_id": "ALT-000001"}}
     lambda_handler.publish_event(event, rec)
     lambda_handler.return_decision("token-1", {"decision": "close"}, rec)
     (k1, put), (k2, sent) = rec.calls
-    assert k1 == "put_events" and put["Entries"][0]["EventBusName"] == "aml-agents-dev"
+    assert k1 == "put_events" and put["Entries"][0]["EventBusName"] == "amla-dev"
     assert put["Entries"][0]["DetailType"] == "alert.assigned"
     assert json.loads(put["Entries"][0]["Detail"]) == {"alert_id": "ALT-000001"}
     assert k2 == "send_task_success" and sent == {"taskToken": "token-1", "output": json.dumps({"decision": "close"})}

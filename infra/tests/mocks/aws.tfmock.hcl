@@ -2,14 +2,14 @@
 mock_data "aws_caller_identity" {
   defaults = {
     account_id = "222222222222"
-    arn        = "arn:aws:sts::222222222222:assumed-role/aml-agents-deploy/pipeline"
+    arn        = "arn:aws:sts::222222222222:assumed-role/amla-deploy/pipeline"
     user_id    = "AROAEXAMPLE:pipeline"
   }
 }
 
 mock_data "aws_iam_role" {
   defaults = {
-    arn = "arn:aws:iam::222222222222:role/aml-agents-dev-agent-mock"
+    arn = "arn:aws:iam::222222222222:role/amla-dev-agent-mock"
   }
 }
 
@@ -113,7 +113,7 @@ mock_resource "aws_appconfig_deployment_strategy" {
 
 mock_resource "aws_s3vectors_index" {
   defaults = {
-    index_arn = "arn:aws:s3vectors:ap-southeast-2:222222222222:bucket/aml-agents-dev-knowledge/index/policy"
+    index_arn = "arn:aws:s3vectors:ap-southeast-2:222222222222:bucket/amla-dev-knowledge/index/policy"
   }
 }
 
@@ -151,7 +151,7 @@ mock_resource "aws_dynamodb_table" {
 mock_resource "aws_ecr_repository" {
   defaults = {
     arn            = "arn:aws:ecr:ap-southeast-2:222222222222:repository/mock"
-    repository_url = "222222222222.dkr.ecr.ap-southeast-2.amazonaws.com/aml-agents-dev/mock"
+    repository_url = "222222222222.dkr.ecr.ap-southeast-2.amazonaws.com/amla-dev/mock"
   }
 }
 

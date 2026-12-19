@@ -48,13 +48,13 @@ variable "subnet_ids" {
 }
 
 variable "gateway_id" {
-  description = "The vended AgentCore Gateway's ID, looked up by name (aml-agents-<env>-syd-tools) in the pipeline. Unused with standalone on."
+  description = "The vended AgentCore Gateway's ID, looked up by name (amla-<env>-syd-tools) in the pipeline. Unused with standalone on."
   type        = string
   default     = ""
 }
 
 variable "memory_id" {
-  description = "The vended AgentCore Memory's ID, looked up by name (aml_agents_<env>_syd_memory) in the pipeline. Unused with standalone on."
+  description = "The vended AgentCore Memory's ID, looked up by name (amla_<env>_syd_memory) in the pipeline. Unused with standalone on."
   type        = string
   default     = ""
 }
