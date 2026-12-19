@@ -1,0 +1,24 @@
+# diligence: Customer due diligence. Agent with tools.
+# Changing anything here, or prompt.md, is a pull request that runs the golden set (spec Agents 5).
+name: diligence
+version: 0.1.0
+owner: Model owner
+model:
+  # Pinned exact model, on an Australian (au.) inference profile so inference stays in Sydney and Melbourne.
+  family: sonnet
+  id: au.anthropic.claude-sonnet-5-5-v1:0
+  temperature: 0.0
+  max_tokens: 4096
+prompt:
+  file: prompt.md
+  # Bump the version when the prompt changes; the pipeline publishes it to Prompt Management under this number.
+  version: "1"
+  sha256: c9035ad3cac0a3dc78a7b52792d56b035b26bc8b040c2015c3636b57557e2e35
+tools:
+  - customer_lookup
+  - linked_parties
+limits:
+  tool_calls_per_round: 15
+  tokens_per_alert: 60000
+guardrail: aml-agents-diligence
+output_schema: findings

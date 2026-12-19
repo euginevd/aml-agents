@@ -162,7 +162,7 @@ def trace_flow(
 
 
 # Screening ---------------------------------------------------------------------------------------------------
-def _screen(ctx: ToolContext, name: str, dob: str | None) -> dict[str, Any]:
+def _screen(ctx: ToolContext, name: str, dob: str | None, country: str | None = None) -> dict[str, Any]:
     body = ctx.send("screening", "POST", "/screen", {"name": name, "date_of_birth": dob})
     matches = []
     for m in body["matches"]:
@@ -171,14 +171,24 @@ def _screen(ctx: ToolContext, name: str, dob: str | None) -> dict[str, Any]:
             if not (dob and m.get("date_of_birth"))
             else ("match" if m["date_of_birth"] == dob else "mismatch")
         )
-        matches.append({k: v for k, v in m.items() if k != "date_of_birth"} | {"date_of_birth_check": dob_check})
+        country_check = (
+            "not_compared"
+            if not (country and m.get("country"))
+            else ("match" if m["country"] == country else "mismatch")
+        )
+        matches.append(
+            {k: v for k, v in m.items() if k != "date_of_birth"}
+            | {"date_of_birth_check": dob_check, "country_check": country_check}
+        )
     return {"list_version": body["list_version"], "matches": matches}
 
 
 def screen_party(ctx: ToolContext, customer_id: str) -> dict[str, Any]:
     """Screens a customer by name and date of birth. The date of birth is used inside the tool, never returned."""
     c = ctx.get("customer-kyc", f"/customers/{customer_id}")
-    return {"customer_id": customer_id, "name": c["name"]} | _screen(ctx, c["name"], c.get("date_of_birth"))
+    return {"customer_id": customer_id, "name": c["name"]} | _screen(
+        ctx, c["name"], c.get("date_of_birth"), c.get("country_of_residence")
+    )
 
 
 def screen_counterparty(ctx: ToolContext, account_id: str, transaction_id: str) -> dict[str, Any]:
@@ -187,7 +197,7 @@ def screen_counterparty(ctx: ToolContext, account_id: str, transaction_id: str) 
     if not cp.get("name"):
         raise NotFound(f"{transaction_id} has no named counterparty")
     return {"transaction_id": transaction_id, "name": cp["name"], "country": cp.get("country")} | _screen(
-        ctx, cp["name"], None
+        ctx, cp["name"], None, cp.get("country")
     )
 
 
@@ -303,6 +313,20 @@ def _same(found: Any, cited: Any) -> bool:
     return str(found).strip().casefold() == str(cited).strip().casefold()
 
 
+def _values(x: Any, out: list[Any]) -> list[Any]:
+    """Every scalar in a record, so the Checker can match an amount or date in a sentence to the record."""
+    x = _plain(x)
+    if isinstance(x, dict):
+        for v in x.values():
+            _values(v, out)
+    elif isinstance(x, list):
+        for v in x:
+            _values(v, out)
+    elif isinstance(x, str | int | float) and not isinstance(x, bool):
+        out.append(x)
+    return out[:400]
+
+
 def source_record_check(ctx: ToolContext, source: dict[str, Any]) -> dict[str, Any]:
     """Does the cited record hold the cited value? Runs as code before the Checker (spec Assurance 2)."""
     try:
@@ -318,6 +342,7 @@ def source_record_check(ctx: ToolContext, source: dict[str, Any]) -> dict[str, A
         "matches": ok,
         "found": found if not isinstance(found, dict | list) else None,
         "reason": "matches the record" if ok else "the record holds a different value",
+        "values": _values(record, []),
     }
 
 

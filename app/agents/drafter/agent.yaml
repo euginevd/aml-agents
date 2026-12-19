@@ -1,0 +1,21 @@
+# drafter: Recommends an outcome and writes the SMR narrative or closure rationale. Single model call with retrieval.
+# Changing anything here, or prompt.md, is a pull request that runs the golden set (spec Agents 5).
+name: drafter
+version: 0.1.0
+owner: Model owner
+model:
+  # Pinned exact model, on an Australian (au.) inference profile so inference stays in Sydney and Melbourne.
+  family: sonnet
+  id: au.anthropic.claude-sonnet-5-5-v1:0
+  temperature: 0.2
+  max_tokens: 8192
+prompt:
+  file: prompt.md
+  # Bump the version when the prompt changes; the pipeline publishes it to Prompt Management under this number.
+  version: "1"
+  sha256: e3d813c719854e2cb01329ab3cd589bb19bfe967d4b40d09631d5bed6ad12ee8
+tools: []
+limits:
+  tokens_per_alert: 60000
+guardrail: aml-agents-drafter
+output_schema: draft

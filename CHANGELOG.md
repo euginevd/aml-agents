@@ -2,6 +2,17 @@
 
 One entry per build phase, newest first. The build order is in [docs/decisions/0038-build-order.md](docs/decisions/0038-build-order.md).
 
+## Phase 5: agents, 19 December 2026
+
+Done:
+
+- Six agents in [app/agents/](app/agents/), each a prompt.md, an agent.yaml (pinned model, prompt version and hash, tools, limits, guardrail) and Strands code. Triage, Drafter and Checker are single model calls; Diligence, Transactions and Screening loop through their tools. The Checker matches every amount, date and citation in code before its model judges completeness, tipping-off and consistency.
+- [The agent harness](app/runtime/src/aml_runtime/runner.py) they share: Bedrock on the inference profile with the agent's guardrail, the tool call limit, token cap and model-call ceiling, schema-checked output with one more try, and code (not the model) filling in IDs, versions and status.
+- [The model double](stubs/src/aml_stubs/model/__init__.py) for local runs: a Strands model provider that reads only what a real model would see. Through it the agents work all 500 golden alerts against the stubs; the proof case surfaces the ring by round 3, and planted instructions change nothing. The double's rules were written against the generator's scenarios, so this proves the plumbing, not model quality (decision 0039).
+- Tests for configs and prompt hashes, the proof case end to end, one case per outcome, limits, retries, hidden customers and the Checker's code checks. `just eval` runs the agent suite until the full runner lands. Decision records 0052 to 0054.
+
+Next: phase 6, the Step Functions workflow (intake, up to three rounds, the Checker loop, the analyst's task token and every failure path), with the AgentCore Runtime entrypoint and the tool connection through AgentCore Gateway.
+
 ## Phase 4: tools and policies, 19 December 2026
 
 Done:

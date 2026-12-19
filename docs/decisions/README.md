@@ -57,3 +57,6 @@ Each has five headings: Context, Decision, Why, Consequences and Status.
 | 0049 | [Run grants for the Gateway Lambda](0049-run-grants.md) | Tools | Accepted |
 | 0050 | [Guardrails profiles](0050-guardrails-profiles.md) | Security | Accepted |
 | 0051 | [Tool shapes and results](0051-tool-shapes.md) | Tools | Accepted |
+| 0052 | [Models and inference profiles](0052-model-profiles.md) | Agents | Accepted |
+| 0053 | [Agent harness](0053-agent-harness.md) | Agents | Accepted |
+| 0054 | [Screening match strength](0054-match-strength.md) | Tools | Accepted |

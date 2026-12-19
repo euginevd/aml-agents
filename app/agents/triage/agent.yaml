@@ -1,0 +1,21 @@
+# triage: Names the typology and sets the evidence plan. Single model call with retrieval.
+# Changing anything here, or prompt.md, is a pull request that runs the golden set (spec Agents 5).
+name: triage
+version: 0.1.0
+owner: Model owner
+model:
+  # Pinned exact model, on an Australian (au.) inference profile so inference stays in Sydney and Melbourne.
+  family: haiku
+  id: au.anthropic.claude-haiku-5-5-v1:0
+  temperature: 0.0
+  max_tokens: 2048
+prompt:
+  file: prompt.md
+  # Bump the version when the prompt changes; the pipeline publishes it to Prompt Management under this number.
+  version: "1"
+  sha256: 37631477afcd13258273833901adc8695c880b4f8efd87aa80226766aa8a0ac6
+tools: []
+limits:
+  tokens_per_alert: 60000
+guardrail: aml-agents-triage
+output_schema: plan
