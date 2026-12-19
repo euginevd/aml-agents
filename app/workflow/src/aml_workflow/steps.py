@@ -26,6 +26,10 @@ class KillSwitchOn(Exception):
     pass
 
 
+class AlertTypeOff(Exception):
+    pass
+
+
 class TimeBudgetExceeded(Exception):
     pass
 
@@ -46,6 +50,8 @@ class Gateway(Protocol):
 
 class GrantWriter(Protocol):
     def put(self, grant_id: str, grant: dict[str, Any]) -> None: ...
+
+    def delete(self, grant_id: str) -> None: ...
 
 
 @dataclass
@@ -88,10 +94,12 @@ def _key(state: dict[str, Any], name: str) -> str:
 
 
 def guard(deps: Deps, state: dict[str, Any], agent: str | None = None) -> Flags:
-    """Before any agent step: the kill switch (read fresh) and the alert's time budget."""
+    """Before any agent step: the kill switch and the alert type's switch (read fresh), and the time budget."""
     flags = deps.flags()
     if not flags.on("agents_enabled"):
         raise KillSwitchOn("the agents were switched off")
+    if not flags.on(f"alert_type_{state['run']['alert_type']}_enabled"):
+        raise AlertTypeOff(f"the agents were switched off for {state['run']['alert_type']} alerts")
     if deps.now() > _parse(state["run"]["budget_until"]):
         raise TimeBudgetExceeded(f"past the {state['run']['minutes_per_alert']}-minute budget")
     return flags
@@ -234,6 +242,9 @@ def investigate(deps: Deps, params: dict[str, Any]) -> dict[str, Any]:
         doc, usage = res["output"], res["usage"]
     except AgentOutputFailed as e:
         doc, usage = _not_done(run, agent, rnd, plan, f"output failed its checks twice: {e}"[:300], "failed"), {}
+    finally:
+        # The grant ends with the step (Agents 6); the table's TTL is only the backstop.
+        deps.grants.delete(grant_id)
     deps.store.put(key, doc)
     return {"agent": agent, "status": doc["status"], "leads": doc["leads"], "usage": usage}
 
@@ -443,6 +454,7 @@ def manual(deps: Deps, state: dict[str, Any]) -> dict[str, Any]:
     if failure:
         why = {
             "KillSwitchOn": "The agents were switched off during the run",
+            "AlertTypeOff": "The agents were switched off for this alert type during the run",
             "TimeBudgetExceeded": "The agents ran out of time",
             "ModelUnavailable": "The model or AgentCore was unavailable",
             "TriageFailed": "Triage couldn't produce a plan",

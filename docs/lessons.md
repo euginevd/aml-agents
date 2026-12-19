@@ -1,0 +1,11 @@
+# Lessons learned
+
+Things that went wrong or surprised us, so the next person or agent doesn't repeat them. Newest first. Each fix adds a line here in the same pull request, and a test that catches it where one can.
+
+## 2026-12-20: independent audit
+
+- A fact check is only as strict as its loosest comparison. Matching a cited value as a substring of any list item let $500 pass against $5,000 and an empty value pass against anything. Compare amounts, dates and IDs as whole values; allow a fragment only for a long quoted passage.
+- Whatever widens scope needs a check outside the model. Leads only had to cite a finding, so a model could name any customer and the next round would read them. The harness now keeps only leads a tool returned in a structured field that round.
+- If the docs say a switch reaches runs already going, every step has to read it. The per-alert-type flags were read only at intake.
+- A cap on a list must say what it cut. Findings past 60 and checks not done past 10 were dropped silently, which breaks "nothing fails silently".
+- A credential scoped to a step should end with the step, not with a timer. Run grants now get deleted when the round ends; the table's TTL is the backstop.

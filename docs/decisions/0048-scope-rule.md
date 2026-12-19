@@ -17,7 +17,7 @@ Closest to Agents 7 ("parties on the alert plus leads raised in this run") while
 
 ## Consequences
 
-Only the workflow widens scope, between rounds, from leads that cite a finding. Agents never widen it themselves. The same check runs in the tools, as the Cedar `in_scope` context, and again on what comes back (a transaction must belong to an in-scope account).
+Only the workflow widens scope, between rounds, from leads that cite a finding. Agents never widen it themselves, and the harness drops any lead that no tool returned that round in a structured field, so an ID planted in a payment reference or note can't become a lead. A dropped lead shows as an open question. The same check runs in the tools, as the Cedar `in_scope` context, and again on what comes back (a transaction must belong to an in-scope account).
 
 ## Status
 

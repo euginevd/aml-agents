@@ -142,6 +142,23 @@ def test_kill_switch_mid_run() -> None:
     assert "Manual" in states(ex) and "Package" not in states(ex)
 
 
+def test_alert_type_switched_off_mid_run() -> None:
+    """The per-alert-type switch reaches runs already going, like the kill switch."""
+    overrides: dict[str, Any] = {}
+
+    def model_for(name: str) -> Any:
+        if name == "drafter":
+            overrides["alert_type_structuring_enabled"] = False
+        return ModelDouble()
+
+    s = system(model_for=model_for, flag_overrides=overrides)
+    a = scenario_alert("structuring_tp")
+    ex = s.assign(a["alert_id"])
+    pkg = s.package(a["alert_id"])
+    assert pkg["status"] == "manual" and "switched off for this alert type" in pkg["banners"][-1]
+    assert "Manual" in states(ex) and "Package" not in states(ex)
+
+
 @pytest.mark.parametrize("agent", ["diligence", "transactions", "screening"])
 def test_investigator_switched_off(agent: str) -> None:
     s, a, ex = run("structuring_tp", flag_overrides={f"agent_{agent}_enabled": False})
@@ -301,7 +318,8 @@ def test_audit_trail_for_every_tool_call() -> None:
     trace = s.package(a["alert_id"])["trace_id"]
     assert {r["trace_id"] for r in s.audit} == {trace}
     assert not [r for r in s.audit if r["alarm"]]
-    assert len(s.grants) == 9 and all(g["trace_id"] == trace for g in s.grants.values())
+    assert len(s.issued) == 9 and all(g["trace_id"] == trace for g in s.issued.values())
+    assert not s.grants, "every grant ends with its step"
 
 
 def test_outcome_matches_label_on_a_sample() -> None:

@@ -35,7 +35,7 @@ resource "aws_iam_role_policy" "steps" {
     Statement = [
       { Sid = "RunDocuments", Effect = "Allow", Action = ["s3:GetObject", "s3:PutObject"], Resource = "${aws_s3_bucket.this["audit"].arn}/runs/*" },
       { Sid = "ListRuns", Effect = "Allow", Action = ["s3:ListBucket"], Resource = aws_s3_bucket.this["audit"].arn, Condition = { StringLike = { "s3:prefix" = ["runs/*"] } } },
-      { Sid = "Grants", Effect = "Allow", Action = ["dynamodb:PutItem"], Resource = aws_dynamodb_table.grants.arn },
+      { Sid = "Grants", Effect = "Allow", Action = ["dynamodb:PutItem", "dynamodb:DeleteItem"], Resource = aws_dynamodb_table.grants.arn },
       { Sid = "Agents", Effect = "Allow", Action = ["bedrock-agentcore:InvokeAgentRuntime"], Resource = [for r in aws_bedrockagentcore_agent_runtime.agent : "${r.agent_runtime_arn}*"] },
       { Sid = "Knowledge", Effect = "Allow", Action = ["bedrock:Retrieve"], Resource = aws_bedrockagent_knowledge_base.policy.arn },
       { Sid = "Flags", Effect = "Allow", Action = ["appconfig:StartConfigurationSession", "appconfig:GetLatestConfiguration"], Resource = "arn:aws:appconfig:${var.region}:${local.account_id}:application/${aws_appconfig_application.this.id}/*" },

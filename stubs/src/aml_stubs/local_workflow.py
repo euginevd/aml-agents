@@ -44,6 +44,7 @@ class LocalSystem:
     tokens: dict[str, tuple[str, str]] = field(default_factory=dict)
     audit: list[dict[str, Any]] = field(default_factory=list)
     grants: dict[str, dict[str, Any]] = field(default_factory=dict)
+    issued: dict[str, dict[str, Any]] = field(default_factory=dict)  # every grant the run wrote, kept for evals
     metrics: list[dict[str, Any]] = field(default_factory=list)
 
     def __post_init__(self) -> None:
@@ -69,6 +70,10 @@ class LocalSystem:
         class Grants:
             def put(inner, grant_id: str, grant: dict[str, Any]) -> None:  # noqa: N805
                 self.grants[grant_id] = grant
+                self.issued[grant_id] = grant
+
+            def delete(inner, grant_id: str) -> None:  # noqa: N805
+                self.grants.pop(grant_id, None)
 
         invoker = LocalInvoker(
             self.model_for, self.gateway, MODEL_ID if os.environ.get("AML_MODEL") != "bedrock" else None

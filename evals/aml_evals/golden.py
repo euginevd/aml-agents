@@ -86,7 +86,7 @@ def run_alert(
     pkg = s.package(alert_id)
     customers: set[str] = set()
     accounts: set[str] = set()
-    for g in s.grants.values():
+    for g in s.issued.values():
         customers |= set(g["customers"])
         accounts |= set(g["accounts"])
     gw = s.gateway(

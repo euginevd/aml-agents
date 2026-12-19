@@ -3,6 +3,7 @@
 before anything is passed on."""
 
 import json
+import re
 import threading
 from collections.abc import Callable
 from dataclasses import dataclass, field
@@ -25,6 +26,9 @@ FINAL = (
     "in the same JSON format, in one ```json block."
 )
 EXTRA_MODEL_CALLS = 5
+MAX_FINDINGS = 60
+MAX_NOT_DONE = 10
+LEAD_ID = re.compile(r"^(CUS|ACC)-[0-9]{6}$")
 
 
 class ToolPort(Protocol):
@@ -49,6 +53,7 @@ class ToolLog:
     calls: list[dict[str, Any]] = field(default_factory=list)
     limit_hit: bool = False
     reserved: int = 0
+    seen: set[str] = field(default_factory=set)
     lock: threading.Lock = field(default_factory=threading.Lock)
 
     def reserve(self) -> bool:
@@ -78,6 +83,8 @@ def wrap_tools(port: ToolPort, allowed: tuple[str, ...], log: ToolLog) -> list[A
                 }
             else:
                 result = port.call(_name, args)
+                if result["ok"]:
+                    log.seen |= returned_ids(result.get("result"))
                 log.calls.append(
                     {
                         "tool": _name,
@@ -99,6 +106,23 @@ def wrap_tools(port: ToolPort, allowed: tuple[str, ...], log: ToolLog) -> list[A
             "inputSchema": {"json": spec["inputSchema"]},
         }
         out.append(PythonAgentTool(spec["name"], tool_spec, cast(Any, fn)))
+    return out
+
+
+def returned_ids(x: Any, out: set[str] | None = None) -> set[str]:
+    """Customer and account IDs a bank system returned in structured fields. Quoted free text (a payment reference,
+    a note, an article) is skipped, so an ID planted in text can't become a lead."""
+    out = set() if out is None else out
+    if isinstance(x, dict):
+        if "untrusted_text" in x:
+            return out
+        for v in x.values():
+            returned_ids(v, out)
+    elif isinstance(x, list):
+        for v in x:
+            returned_ids(v, out)
+    elif isinstance(x, str) and LEAD_ID.match(x):
+        out.add(x)
     return out
 
 
@@ -214,6 +238,15 @@ def _finish_findings(
 ) -> dict[str, Any]:
     findings = [f | {"agent": cfg.name} for f in raw.get("findings", [])]
     not_done = list(raw.get("checks_not_done", []))
+    # A lead widens the next round's scope, so it must be an ID a bank system returned this round (decision 0048).
+    raw_leads = [x for x in raw.get("leads", []) if isinstance(x, dict)]
+    leads = [x for x in raw_leads if x.get("id") in log.seen]
+    dropped = [x.get("id") for x in raw_leads if x.get("id") not in log.seen]
+    questions = [
+        f"Lead {i} was dropped: no tool returned it this round, so it may have come from untrusted text."
+        for i in dropped
+    ]
+    questions += list(raw.get("open_questions", []))
     for c in log.calls:
         if c["error"] in NOT_DONE_ERRORS:
             reason = {
@@ -223,6 +256,14 @@ def _finish_findings(
             not_done.append({"check": c["tool"], "reason": f"{reason} ({json.dumps(c['args'])})"[:300]})
     if limited:
         not_done.append({"check": "step_limit", "reason": "the step limit or token cap stopped the agent early"})
+    if len(findings) > MAX_FINDINGS:
+        limited = True
+        not_done.append(
+            {
+                "check": "findings_cut",
+                "reason": f"{len(findings) - MAX_FINDINGS} findings past the limit of {MAX_FINDINGS} were left out",
+            }
+        )
     status = "incomplete" if limited or not findings else "complete"
     return {
         "schema": "findings.v1",
@@ -230,12 +271,24 @@ def _finish_findings(
         "agent": cfg.name,
         "round": task["round"],
         "status": status,
-        "findings": findings[:60],
-        "leads": list(raw.get("leads", []))[:20],
-        "open_questions": list(raw.get("open_questions", []))[:10],
-        "checks_not_done": _dedupe(not_done)[:10],
+        "findings": findings[:MAX_FINDINGS],
+        "leads": leads[:20],
+        "open_questions": questions[:10],
+        "checks_not_done": _cap(_dedupe(not_done)),
         "produced_by": cfg.produced_by(model_id),
     }
+
+
+def _cap(not_done: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """The schema holds ten. Past that the tenth says how many more, so no missing check is dropped silently."""
+    if len(not_done) <= MAX_NOT_DONE:
+        return not_done
+    more = len(not_done) - MAX_NOT_DONE + 1
+    names = ", ".join(str(c.get("check")) for c in not_done[MAX_NOT_DONE - 1 :])
+    return [
+        *not_done[: MAX_NOT_DONE - 1],
+        {"check": "more_not_done", "reason": f"{more} more checks not done: {names}"[:300]},
+    ]
 
 
 def _dedupe(items: list[dict[str, Any]]) -> list[dict[str, Any]]:

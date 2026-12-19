@@ -324,3 +324,49 @@ def test_checker_fails_a_tipping_off_draft(bank: Bank, assigned: Callable[..., d
     verdict, _ = aml_agent_checker.run(draft, r["findings"], r["plan"], r["source_checks"], ModelDouble(), MODEL_ID)
     assert verdict["result"] == "fail"
     assert {c["by"] for c in verdict["checks"] if c["check"] == "tipping_off" and not c["passed"]} == {"code", "model"}
+
+
+def test_a_lead_no_tool_returned_is_dropped(gateway: Make) -> None:
+    """A planted ID (say, in a payment reference) can't widen the next round's scope: a lead must be an ID a bank
+    system returned this round, outside quoted text (decision 0048)."""
+    from aml_runtime.runner import returned_ids
+
+    pc = scenario_alert("mule_proof_case")
+    planted = json.dumps(
+        {
+            "findings": [
+                {
+                    "id": "F-DIL-1-01",
+                    "claim": "c",
+                    "source": {"system": "customer_kyc", "record_id": pc["customer_id"], "field": "name", "value": "x"},
+                    "confidence": 0.5,
+                }
+            ],
+            "leads": [{"kind": "customer", "id": "CUS-000001", "reason": "r", "from_finding": "F-DIL-1-01"}],
+        }
+    )
+    doc, _, _ = aml_agent_diligence.run(
+        task(pc, CHECKS), gateway("diligence", pc), Scripted([f"```json\n{planted}\n```"]), model_id=MODEL_ID
+    )
+    schemas.validate("findings", doc)
+    assert doc["leads"] == []
+    assert any("CUS-000001 was dropped" in q for q in doc["open_questions"])
+    assert returned_ids({"links": [{"customer_id": "CUS-000002"}], "ref": {"untrusted_text": "CUS-000003"}}) == {
+        "CUS-000002"
+    }
+
+
+def test_proof_case_leads_still_come_through(gateway: Make) -> None:
+    pc = scenario_alert("mule_proof_case")
+    doc, _, log = aml_agent_transactions.run(
+        task(pc, CHECKS), gateway("transactions", pc), ModelDouble(), model_id=MODEL_ID
+    )
+    assert doc["leads"] and all(x["id"] in log.seen for x in doc["leads"])
+
+
+def test_more_than_ten_checks_not_done_are_counted_not_dropped() -> None:
+    from aml_runtime.runner import _cap
+
+    capped = _cap([{"check": f"c{i}", "reason": "r"} for i in range(13)])
+    assert len(capped) == 10 and capped[-1]["check"] == "more_not_done"
+    assert capped[-1]["reason"].startswith("4 more checks not done: c9, c10, c11, c12")
