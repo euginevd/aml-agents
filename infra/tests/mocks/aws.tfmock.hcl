@@ -160,3 +160,21 @@ mock_resource "aws_security_group" {
     id = "sg-0mock000000000001"
   }
 }
+
+mock_resource "aws_sns_topic" {
+  defaults = {
+    arn = "arn:aws:sns:ap-southeast-2:222222222222:mock"
+  }
+}
+
+mock_resource "aws_kinesis_firehose_delivery_stream" {
+  defaults = {
+    arn = "arn:aws:firehose:ap-southeast-2:222222222222:deliverystream/mock"
+  }
+}
+
+mock_resource "aws_cloudwatch_event_rule" {
+  defaults = {
+    arn = "arn:aws:events:ap-southeast-2:222222222222:rule/mock"
+  }
+}

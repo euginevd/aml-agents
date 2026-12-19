@@ -18,6 +18,8 @@ Terraform for one environment at a time, on top of what the landing zone vends. 
 | `agents.tf` | Six AgentCore runtimes on the vended roles and subnets |
 | `workflow.tf` | The step Lambdas, the state machine and the alert.assigned intake rule |
 | `stubs.tf` | The stub bank behind a private API (dev and test only) |
+| `observability.tf` | Alarms for every signal in spec Operations 2, the dashboard and the SMR deadline watch |
+| `audit_log.tf` | Copies tool-call audit lines to the audit bucket |
 | `network.tf`, `logs.tf` | The app's security group and log groups (no network is built) |
 | `settings/<env>.yaml` | Deploy flags and the settings that differ by environment. No secrets |
 

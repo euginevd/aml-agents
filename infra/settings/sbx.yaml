@@ -8,4 +8,4 @@ trace_retention_days: 7
 audit_retention_years: 1
 audit_lock_mode: GOVERNANCE
 agent_concurrency: 5
-page_on_call: false
+alarm_emails: [aml-agents@bank.example.com]

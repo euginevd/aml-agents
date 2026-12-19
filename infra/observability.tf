@@ -1,0 +1,334 @@
+# One dashboard per environment and the alarms in spec Operations 2. Signals come from embedded-metric lines the
+# steps write (namespace aml-agents), the tools Lambda's audit lines, Bedrock's guardrail metrics and Step
+# Functions. Alarms go to one topic; in prod its subscribers include on-call.
+
+locals {
+  ns            = "aml-agents"
+  dim           = { environment = var.environment }
+  tokens_cap    = jsondecode(local.flags_document).values.tokens_per_alert.value
+  alarm_actions = [aws_sns_topic.alarms.arn]
+}
+
+resource "aws_sns_topic" "alarms" {
+  name              = "${local.name}-alarms"
+  kms_master_key_id = local.kms_key_arn
+}
+
+resource "aws_sns_topic_subscription" "alarms" {
+  for_each  = toset(local.settings.alarm_emails)
+  topic_arn = aws_sns_topic.alarms.arn
+  protocol  = "email"
+  endpoint  = each.value
+}
+
+# Tool denials: every refusal the gateway audits carries "alarm": true (Security 1).
+# The account holds one environment, so this metric needs no dimension.
+resource "aws_cloudwatch_log_metric_filter" "tool_denials" {
+  for_each       = local.audited_log_groups
+  name           = "${local.name}-tool-denials-${each.key}"
+  log_group_name = aws_cloudwatch_log_group.this[each.key].name
+  pattern        = "{ $.alarm IS TRUE }"
+  metric_transformation {
+    name      = "ToolDenials"
+    namespace = local.ns
+    value     = "1"
+    unit      = "Count"
+  }
+}
+
+# Alarms -----------------------------------------------------------------------------------------------------------
+resource "aws_cloudwatch_metric_alarm" "waiting" {
+  alarm_name          = "${local.name}-alert-waiting-over-15-minutes"
+  alarm_description   = "An alert took more than 15 minutes to reach its analyst. Runbook: docs/runbooks/replay-alerts.md"
+  namespace           = local.ns
+  metric_name         = "SecondsToAnalyst"
+  dimensions          = local.dim
+  statistic           = "Maximum"
+  period              = 300
+  evaluation_periods  = 1
+  threshold           = 900
+  comparison_operator = "GreaterThanThreshold"
+  treat_missing_data  = "notBreaching"
+  alarm_actions       = local.alarm_actions
+  ok_actions          = local.alarm_actions
+}
+
+resource "aws_cloudwatch_metric_alarm" "stuck_runs" {
+  alarm_name          = "${local.name}-workflow-failures"
+  alarm_description   = "Workflow runs failed or timed out: alerts may not have reached an analyst. Runbook: docs/runbooks/replay-alerts.md"
+  namespace           = "AWS/States"
+  metric_name         = "ExecutionsFailed"
+  dimensions          = { StateMachineArn = aws_sfn_state_machine.workflow.arn }
+  statistic           = "Sum"
+  period              = 300
+  evaluation_periods  = 1
+  threshold           = 0
+  comparison_operator = "GreaterThanThreshold"
+  treat_missing_data  = "notBreaching"
+  alarm_actions       = local.alarm_actions
+}
+
+resource "aws_cloudwatch_metric_alarm" "not_ready" {
+  alarm_name          = "${local.name}-incomplete-runs-over-5-percent"
+  alarm_description   = "More than 5% of alerts in the last hour reached the analyst incomplete, failed or manual."
+  comparison_operator = "GreaterThanThreshold"
+  threshold           = 5
+  evaluation_periods  = 1
+  treat_missing_data  = "notBreaching"
+  alarm_actions       = local.alarm_actions
+
+  metric_query {
+    id          = "rate"
+    expression  = "IF(ready + notready > 0, 100 * notready / (ready + notready), 0)"
+    label       = "Not ready (%)"
+    return_data = true
+  }
+  metric_query {
+    id = "ready"
+    metric {
+      namespace   = local.ns
+      metric_name = "AlertsReady"
+      dimensions  = local.dim
+      stat        = "Sum"
+      period      = 3600
+    }
+  }
+  metric_query {
+    id = "notready"
+    metric {
+      namespace   = local.ns
+      metric_name = "AlertsNotReady"
+      dimensions  = local.dim
+      stat        = "Sum"
+      period      = 3600
+    }
+  }
+}
+
+resource "aws_cloudwatch_metric_alarm" "tool_denials" {
+  alarm_name          = "${local.name}-tool-denials"
+  alarm_description   = "An agent tried to reach outside its alert or its role. Runbook: docs/runbooks/suspected-prompt-injection.md"
+  namespace           = local.ns
+  metric_name         = "ToolDenials"
+  statistic           = "Sum"
+  period              = 60
+  evaluation_periods  = 1
+  threshold           = 0
+  comparison_operator = "GreaterThanThreshold"
+  treat_missing_data  = "notBreaching"
+  alarm_actions       = local.alarm_actions
+}
+
+resource "aws_cloudwatch_metric_alarm" "guardrail_spike" {
+  for_each            = aws_bedrock_guardrail.agent
+  alarm_name          = "${local.name}-guardrail-spike-${each.key}"
+  alarm_description   = "The ${each.key} guardrail is intervening more than usual. Runbook: docs/runbooks/suspected-prompt-injection.md"
+  comparison_operator = "GreaterThanUpperThreshold"
+  evaluation_periods  = 3
+  threshold_metric_id = "band"
+  treat_missing_data  = "notBreaching"
+  alarm_actions       = local.alarm_actions
+
+  metric_query {
+    id          = "band"
+    expression  = "ANOMALY_DETECTION_BAND(blocks, 3)"
+    label       = "Expected range"
+    return_data = true
+  }
+  metric_query {
+    id          = "blocks"
+    return_data = true
+    metric {
+      namespace   = "AWS/Bedrock/Guardrails"
+      metric_name = "InvocationsIntervened"
+      dimensions  = { GuardrailArn = each.value.guardrail_arn, GuardrailVersion = aws_bedrock_guardrail_version.agent[each.key].version }
+      stat        = "Sum"
+      period      = 900
+    }
+  }
+}
+
+resource "aws_cloudwatch_metric_alarm" "acceptance_drop" {
+  alarm_name          = "${local.name}-acceptance-rate-drop"
+  alarm_description   = "Analysts agree with the recommendation less often than usual (spec: a 10-point drop week on week). Tell the model owner."
+  comparison_operator = "LessThanLowerThreshold"
+  evaluation_periods  = 1
+  threshold_metric_id = "band"
+  treat_missing_data  = "notBreaching"
+  alarm_actions       = local.alarm_actions
+
+  metric_query {
+    id          = "band"
+    expression  = "ANOMALY_DETECTION_BAND(rate, 2)"
+    return_data = true
+  }
+  metric_query {
+    id          = "rate"
+    expression  = "IF(decisions > 0, 100 * agreeing / decisions, 100)"
+    label       = "Agreement (%)"
+    return_data = true
+  }
+  metric_query {
+    id = "decisions"
+    metric {
+      namespace   = local.ns
+      metric_name = "Decisions"
+      dimensions  = local.dim
+      stat        = "Sum"
+      period      = 86400
+    }
+  }
+  metric_query {
+    id = "agreeing"
+    metric {
+      namespace   = local.ns
+      metric_name = "DecisionsAgreeing"
+      dimensions  = local.dim
+      stat        = "Sum"
+      period      = 86400
+    }
+  }
+}
+
+resource "aws_cloudwatch_metric_alarm" "token_cap" {
+  alarm_name          = "${local.name}-token-cap-hit"
+  alarm_description   = "An alert hit its token cap (${local.tokens_cap} tokens)."
+  namespace           = local.ns
+  metric_name         = "TokenCapHits"
+  dimensions          = local.dim
+  statistic           = "Sum"
+  period              = 300
+  evaluation_periods  = 1
+  threshold           = 0
+  comparison_operator = "GreaterThanThreshold"
+  treat_missing_data  = "notBreaching"
+  alarm_actions       = local.alarm_actions
+}
+
+resource "aws_cloudwatch_metric_alarm" "cost_per_alert" {
+  alarm_name          = "${local.name}-cost-per-alert-over-budget"
+  alarm_description   = "Average tokens per alert over the last hour are above budget."
+  namespace           = local.ns
+  metric_name         = "TokensPerAlert"
+  dimensions          = local.dim
+  statistic           = "Average"
+  period              = 3600
+  evaluation_periods  = 1
+  threshold           = local.tokens_cap * 0.6
+  comparison_operator = "GreaterThanThreshold"
+  treat_missing_data  = "notBreaching"
+  alarm_actions       = local.alarm_actions
+}
+
+resource "aws_cloudwatch_metric_alarm" "deadline" {
+  alarm_name          = "${local.name}-smr-deadline-near"
+  alarm_description   = "An alert is within one business day of its SMR deadline without a decision. Tell the analyst's team leader."
+  namespace           = local.ns
+  metric_name         = "AlertsNearDeadline"
+  dimensions          = local.dim
+  statistic           = "Maximum"
+  period              = 3600
+  evaluation_periods  = 1
+  threshold           = 0
+  comparison_operator = "GreaterThanThreshold"
+  treat_missing_data  = "notBreaching"
+  alarm_actions       = local.alarm_actions
+}
+
+# SMR deadline watch: hourly, from the workflow image --------------------------------------------------------------
+resource "aws_iam_role" "deadline" {
+  name               = "${local.name}-deadline-watch"
+  assume_role_policy = data.aws_iam_policy_document.lambda_trust.json
+}
+
+resource "aws_iam_role_policy" "deadline" {
+  name = "deadline-watch"
+  role = aws_iam_role.deadline.name
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      { Sid = "Runs", Effect = "Allow", Action = ["states:ListExecutions"], Resource = aws_sfn_state_machine.workflow.arn },
+      { Sid = "Run", Effect = "Allow", Action = ["states:DescribeExecution"], Resource = "arn:aws:states:${var.region}:${local.account_id}:execution:${aws_sfn_state_machine.workflow.name}:*" },
+      { Sid = "Key", Effect = "Allow", Action = ["kms:Decrypt"], Resource = local.kms_key_arn },
+      { Sid = "Logs", Effect = "Allow", Action = ["logs:CreateLogStream", "logs:PutLogEvents"], Resource = "${aws_cloudwatch_log_group.this["deadline-watch"].arn}:*" },
+    ]
+  })
+}
+
+resource "aws_lambda_function" "deadline" {
+  function_name = "${local.name}-deadline-watch"
+  description   = "Counts alerts near their SMR deadline without a decision"
+  role          = aws_iam_role.deadline.arn
+  package_type  = "Image"
+  image_uri     = "${aws_ecr_repository.this["workflow"].repository_url}:${var.image_tag}"
+  architectures = ["arm64"]
+  timeout       = 120
+  kms_key_arn   = local.kms_key_arn
+  image_config {
+    command = ["aml_workflow.deadline.handler"]
+  }
+  environment {
+    variables = {
+      AML_STATE_MACHINE_ARN = aws_sfn_state_machine.workflow.arn
+      AML_ENVIRONMENT       = var.environment
+    }
+  }
+  logging_config {
+    log_format = "JSON"
+    log_group  = aws_cloudwatch_log_group.this["deadline-watch"].name
+  }
+}
+
+resource "aws_cloudwatch_event_rule" "deadline" {
+  name                = "${local.name}-deadline-watch"
+  description         = "Hourly SMR deadline watch"
+  schedule_expression = "rate(1 hour)"
+}
+
+resource "aws_cloudwatch_event_target" "deadline" {
+  rule = aws_cloudwatch_event_rule.deadline.name
+  arn  = aws_lambda_function.deadline.arn
+}
+
+resource "aws_lambda_permission" "deadline" {
+  statement_id  = "AllowSchedule"
+  action        = "lambda:InvokeFunction"
+  function_name = aws_lambda_function.deadline.function_name
+  principal     = "events.amazonaws.com"
+  source_arn    = aws_cloudwatch_event_rule.deadline.arn
+}
+
+# Dashboard --------------------------------------------------------------------------------------------------------
+locals {
+  widgets = [
+    { title = "Alerts to analyst", metrics = [[local.ns, "AlertsReady", "environment", var.environment, { stat = "Sum", label = "Ready" }], [".", "AlertsNotReady", ".", ".", { stat = "Sum", label = "Incomplete or manual" }]] },
+    { title = "Minutes to analyst (max)", metrics = [[{ expression = "m1/60", label = "Minutes" }], [local.ns, "SecondsToAnalyst", "environment", var.environment, { stat = "Maximum", id = "m1", visible = false }]] },
+    { title = "Tool denials", metrics = [[local.ns, "ToolDenials", { stat = "Sum" }]] },
+    { title = "Guardrail interventions", metrics = [for a, g in aws_bedrock_guardrail.agent : ["AWS/Bedrock/Guardrails", "InvocationsIntervened", "GuardrailArn", g.guardrail_arn, "GuardrailVersion", aws_bedrock_guardrail_version.agent[a].version, { stat = "Sum", label = a }]] },
+    { title = "Analyst agreement", metrics = [[local.ns, "DecisionsAgreeing", "environment", var.environment, { stat = "Sum", label = "Agreeing" }], [".", "Decisions", ".", ".", { stat = "Sum", label = "Decisions" }]] },
+    { title = "Tokens per alert", metrics = [[local.ns, "TokensPerAlert", "environment", var.environment, { stat = "Average", label = "Average" }], ["...", { stat = "Maximum", label = "Max" }]] },
+    { title = "Alerts near SMR deadline", metrics = [[local.ns, "AlertsNearDeadline", "environment", var.environment, { stat = "Maximum" }], [".", "RunsWaiting", ".", ".", { stat = "Maximum" }]] },
+    { title = "Workflow runs", metrics = [["AWS/States", "ExecutionsStarted", "StateMachineArn", aws_sfn_state_machine.workflow.arn, { stat = "Sum" }], [".", "ExecutionsFailed", ".", ".", { stat = "Sum" }], [".", "ExecutionsTimedOut", ".", ".", { stat = "Sum" }]] },
+  ]
+}
+
+resource "aws_cloudwatch_dashboard" "this" {
+  dashboard_name = local.name
+  dashboard_body = jsonencode({
+    widgets = [for i, w in local.widgets : {
+      type   = "metric"
+      x      = (i % 2) * 12
+      y      = floor(i / 2) * 6
+      width  = 12
+      height = 6
+      properties = {
+        title   = w.title
+        region  = var.region
+        view    = "timeSeries"
+        stacked = false
+        period  = 300
+        metrics = w.metrics
+      }
+    }]
+  })
+}

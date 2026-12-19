@@ -319,3 +319,14 @@ def test_save_package_from_the_workflow(gateway: Make, assigned: Callable[..., d
     assert ok(wf.call("save_package", {"alert_id": pc["alert_id"], "package": pkg, "rollout_stage": "assisted"}))
     got = bank(Request("GET", f"/case-system/alerts/{pc['alert_id']}/package", headers={"X-On-Behalf-Of": "ANL-0001"}))
     assert got.status == 200 and got.body["status"] == "manual"
+
+
+def test_cash_has_no_counterparty_to_screen(gateway: Any, assigned: Any) -> None:
+    """A cash deposit has nobody to screen or search: a finished check, not a check not done."""
+    a = assigned("structuring_tp")
+    gw = gateway("screening", a)
+    args = {"account_id": a["account_ids"][0], "transaction_id": a["transaction_ids"][0]}
+    r = gw.call("screen_counterparty", args)
+    assert r["ok"] and r["result"]["screened"] is False and r["result"]["matches"] == []
+    m = gw.call("media_search", args)
+    assert m["ok"] and m["result"]["articles"] == []

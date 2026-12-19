@@ -91,7 +91,11 @@ def main(argv: list[str] | None = None) -> int:
                 for aid, r in results.items()
             },
         }
-        print(f"Golden set: {len(results)} alerts")
+        statuses: dict[str, int] = {}
+        for r in results.values():
+            statuses[r.package["status"]] = statuses.get(r.package["status"], 0) + 1
+        report["golden"]["statuses"] = statuses
+        print(f"Golden set: {len(results)} alerts ({', '.join(f'{n} {s}' for s, n in sorted(statuses.items()))})")
         for name, b in summary.items():
             mark = "pass" if b["passed"] else "MISS"
             print(f"  {mark}  {name:<17} mean {b['mean']:.3f}  bar {b['bar']:<14} failed {b['failed']}/{b['applies']}")

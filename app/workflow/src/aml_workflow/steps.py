@@ -12,6 +12,7 @@ from aml_shared import schemas
 from aml_shared.hashing import sha256
 from aml_tools.scope import Scope
 
+from aml_workflow import metrics
 from aml_workflow.flags import Flags
 from aml_workflow.invoke import AgentInvoker, AgentOutputFailed
 from aml_workflow.store import RunStore, run_prefix
@@ -55,6 +56,8 @@ class Deps:
     invoker: AgentInvoker
     grants: GrantWriter
     now: Callable[[], datetime] = lambda: datetime.now(UTC)
+    emit: Callable[[dict[str, Any]], None] = lambda line: None
+    environment: str = "local"
 
 
 def _iso(t: datetime) -> str:
@@ -414,6 +417,10 @@ def _dedupe(items: list[str]) -> list[str]:
 def _save(deps: Deps, state: dict[str, Any], pkg: dict[str, Any]) -> dict[str, Any]:
     schemas.validate("case-package", pkg)
     deps.store.put(_key(state, "package.json"), pkg)
+    run = state["run"]
+    seconds = (deps.now() - _parse(run["started_at"])).total_seconds()
+    tokens = (state.get("usage") or {}).get("tokens", 0)
+    deps.emit(metrics.package_saved(deps.environment, pkg, seconds, tokens, run["tokens_per_alert"]))
     _tool(
         deps,
         state,
@@ -479,6 +486,9 @@ def decision(deps: Deps, state: dict[str, Any]) -> dict[str, Any]:
         "recorded_at": _iso(deps.now()),
     }
     deps.store.put(_key(state, "audit.json"), record)
+    pkg = deps.store.get(_key(state, "package.json"))
+    recommended = pkg["draft"]["recommendation"]["outcome"] if pkg and pkg.get("draft") else None
+    deps.emit(metrics.decided(deps.environment, state["run"]["alert_id"], d["decision"], recommended))
     return {"alert_id": state["run"]["alert_id"], "outcome": d["decision"]}
 
 

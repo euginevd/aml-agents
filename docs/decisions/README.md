@@ -70,3 +70,5 @@ Each has five headings: Context, Decision, Why, Consequences and Status.
 | 0062 | [Tools on the vended Gateway](0062-gateway-target.md) | Tools | Accepted |
 | 0063 | [Stubs in dev and test](0063-stubs-in-aws.md) | Data | Accepted |
 | 0064 | [Runtime wiring](0064-runtime-wiring.md) | Platform | Accepted |
+| 0065 | [Monitoring and alarms](0065-monitoring.md) | Operations | Accepted |
+| 0066 | [Kill switch](0066-kill-switch.md) | Operations | Accepted |
