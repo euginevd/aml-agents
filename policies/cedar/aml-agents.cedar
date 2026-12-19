@@ -32,7 +32,8 @@ permit (
   principal == Workflow::"aml-workflow",
   action in [
     Action::"read_alert", Action::"customer_summary", Action::"policy_search",
-    Action::"source_record_check", Action::"save_package", Action::"close_alert"
+    Action::"source_record_check", Action::"save_package", Action::"hold_task_token",
+    Action::"close_alert"
   ],
   resource
 ) when { context.analyst != "" };
@@ -41,7 +42,7 @@ permit (
 @id("agents-never-write")
 forbid (
   principal is Agent,
-  action in [Action::"save_package", Action::"close_alert"],
+  action in [Action::"save_package", Action::"hold_task_token", Action::"close_alert"],
   resource
 );
 

@@ -1,0 +1,457 @@
+{
+  "Comment": "aml-agents: every alert takes the same path and ends with an analyst (spec Agents 1). Each Task is a Lambda step in app/workflow/src/aml_workflow/steps.py.",
+  "StartAt": "Intake",
+  "States": {
+    "Intake": {
+      "Type": "Task",
+      "Comment": "Validate the alert.assigned event, read the flags, start the trace.",
+      "Resource": "${step_intake}",
+      "Retry": [
+        {
+          "ErrorEquals": [
+            "Lambda.ServiceException",
+            "Lambda.AWSLambdaException",
+            "Lambda.SdkClientException",
+            "Lambda.TooManyRequestsException"
+          ],
+          "IntervalSeconds": 2,
+          "MaxAttempts": 3,
+          "BackoffRate": 2.0
+        }
+      ],
+      "Next": "AgentsOrManual"
+    },
+    "AgentsOrManual": {
+      "Type": "Choice",
+      "Choices": [
+        {
+          "Variable": "$.mode",
+          "StringEquals": "manual",
+          "Next": "Manual"
+        }
+      ],
+      "Default": "Triage"
+    },
+    "Triage": {
+      "Type": "Task",
+      "Comment": "Name the typology and set the evidence plan.",
+      "Resource": "${step_triage}",
+      "Retry": [
+        {
+          "ErrorEquals": [
+            "Lambda.ServiceException",
+            "Lambda.AWSLambdaException",
+            "Lambda.SdkClientException",
+            "Lambda.TooManyRequestsException"
+          ],
+          "IntervalSeconds": 2,
+          "MaxAttempts": 3,
+          "BackoffRate": 2.0
+        },
+        {
+          "ErrorEquals": [
+            "ModelUnavailable"
+          ],
+          "IntervalSeconds": 15,
+          "MaxAttempts": 3,
+          "BackoffRate": 2.0
+        }
+      ],
+      "Catch": [
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "ResultPath": "$.failure",
+          "Next": "Manual"
+        }
+      ],
+      "Next": "Investigate"
+    },
+    "Investigate": {
+      "Type": "Parallel",
+      "Comment": "Diligence, Transactions and Screening run side by side; a round at a time.",
+      "Branches": [
+        {
+          "StartAt": "Diligence",
+          "States": {
+            "Diligence": {
+              "Type": "Task",
+              "Resource": "${step_investigate}",
+              "Parameters": {
+                "state.$": "$",
+                "agent": "diligence"
+              },
+              "Retry": [
+                {
+                  "ErrorEquals": [
+                    "Lambda.ServiceException",
+                    "Lambda.AWSLambdaException",
+                    "Lambda.SdkClientException",
+                    "Lambda.TooManyRequestsException"
+                  ],
+                  "IntervalSeconds": 2,
+                  "MaxAttempts": 3,
+                  "BackoffRate": 2.0
+                },
+                {
+                  "ErrorEquals": [
+                    "ModelUnavailable"
+                  ],
+                  "IntervalSeconds": 15,
+                  "MaxAttempts": 3,
+                  "BackoffRate": 2.0
+                }
+              ],
+              "End": true
+            }
+          }
+        },
+        {
+          "StartAt": "Transactions",
+          "States": {
+            "Transactions": {
+              "Type": "Task",
+              "Resource": "${step_investigate}",
+              "Parameters": {
+                "state.$": "$",
+                "agent": "transactions"
+              },
+              "Retry": [
+                {
+                  "ErrorEquals": [
+                    "Lambda.ServiceException",
+                    "Lambda.AWSLambdaException",
+                    "Lambda.SdkClientException",
+                    "Lambda.TooManyRequestsException"
+                  ],
+                  "IntervalSeconds": 2,
+                  "MaxAttempts": 3,
+                  "BackoffRate": 2.0
+                },
+                {
+                  "ErrorEquals": [
+                    "ModelUnavailable"
+                  ],
+                  "IntervalSeconds": 15,
+                  "MaxAttempts": 3,
+                  "BackoffRate": 2.0
+                }
+              ],
+              "End": true
+            }
+          }
+        },
+        {
+          "StartAt": "Screening",
+          "States": {
+            "Screening": {
+              "Type": "Task",
+              "Resource": "${step_investigate}",
+              "Parameters": {
+                "state.$": "$",
+                "agent": "screening"
+              },
+              "Retry": [
+                {
+                  "ErrorEquals": [
+                    "Lambda.ServiceException",
+                    "Lambda.AWSLambdaException",
+                    "Lambda.SdkClientException",
+                    "Lambda.TooManyRequestsException"
+                  ],
+                  "IntervalSeconds": 2,
+                  "MaxAttempts": 3,
+                  "BackoffRate": 2.0
+                },
+                {
+                  "ErrorEquals": [
+                    "ModelUnavailable"
+                  ],
+                  "IntervalSeconds": 15,
+                  "MaxAttempts": 3,
+                  "BackoffRate": 2.0
+                }
+              ],
+              "End": true
+            }
+          }
+        }
+      ],
+      "ResultPath": "$.round_results",
+      "Catch": [
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "ResultPath": "$.failure",
+          "Next": "Manual"
+        }
+      ],
+      "Next": "Leads"
+    },
+    "Leads": {
+      "Type": "Task",
+      "Comment": "Accept leads, widen the scope, decide on another round.",
+      "Resource": "${step_leads}",
+      "Retry": [
+        {
+          "ErrorEquals": [
+            "Lambda.ServiceException",
+            "Lambda.AWSLambdaException",
+            "Lambda.SdkClientException",
+            "Lambda.TooManyRequestsException"
+          ],
+          "IntervalSeconds": 2,
+          "MaxAttempts": 3,
+          "BackoffRate": 2.0
+        }
+      ],
+      "Catch": [
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "ResultPath": "$.failure",
+          "Next": "Manual"
+        }
+      ],
+      "Next": "AnotherRound"
+    },
+    "AnotherRound": {
+      "Type": "Choice",
+      "Choices": [
+        {
+          "Variable": "$.more",
+          "BooleanEquals": true,
+          "Next": "Investigate"
+        }
+      ],
+      "Default": "Draft"
+    },
+    "Draft": {
+      "Type": "Task",
+      "Comment": "Recommend and draft from the findings.",
+      "Resource": "${step_draft}",
+      "Retry": [
+        {
+          "ErrorEquals": [
+            "Lambda.ServiceException",
+            "Lambda.AWSLambdaException",
+            "Lambda.SdkClientException",
+            "Lambda.TooManyRequestsException"
+          ],
+          "IntervalSeconds": 2,
+          "MaxAttempts": 3,
+          "BackoffRate": 2.0
+        },
+        {
+          "ErrorEquals": [
+            "ModelUnavailable"
+          ],
+          "IntervalSeconds": 15,
+          "MaxAttempts": 3,
+          "BackoffRate": 2.0
+        }
+      ],
+      "Catch": [
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "ResultPath": "$.failure",
+          "Next": "Manual"
+        }
+      ],
+      "Next": "DraftOrPackage"
+    },
+    "DraftOrPackage": {
+      "Type": "Choice",
+      "Choices": [
+        {
+          "Variable": "$.draft_failed",
+          "BooleanEquals": true,
+          "Next": "Package"
+        }
+      ],
+      "Default": "Check"
+    },
+    "Check": {
+      "Type": "Task",
+      "Comment": "Code checks every fact; the Checker judges the rest.",
+      "Resource": "${step_check}",
+      "Retry": [
+        {
+          "ErrorEquals": [
+            "Lambda.ServiceException",
+            "Lambda.AWSLambdaException",
+            "Lambda.SdkClientException",
+            "Lambda.TooManyRequestsException"
+          ],
+          "IntervalSeconds": 2,
+          "MaxAttempts": 3,
+          "BackoffRate": 2.0
+        },
+        {
+          "ErrorEquals": [
+            "ModelUnavailable"
+          ],
+          "IntervalSeconds": 15,
+          "MaxAttempts": 3,
+          "BackoffRate": 2.0
+        }
+      ],
+      "Catch": [
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "ResultPath": "$.failure",
+          "Next": "Manual"
+        }
+      ],
+      "Next": "PassOrRedraft"
+    },
+    "PassOrRedraft": {
+      "Type": "Choice",
+      "Choices": [
+        {
+          "Variable": "$.redraft",
+          "BooleanEquals": true,
+          "Next": "Draft"
+        }
+      ],
+      "Default": "Package"
+    },
+    "Package": {
+      "Type": "Task",
+      "Comment": "Build the case package with its banners and save it to the case system.",
+      "Resource": "${step_package}",
+      "Retry": [
+        {
+          "ErrorEquals": [
+            "Lambda.ServiceException",
+            "Lambda.AWSLambdaException",
+            "Lambda.SdkClientException",
+            "Lambda.TooManyRequestsException"
+          ],
+          "IntervalSeconds": 2,
+          "MaxAttempts": 3,
+          "BackoffRate": 2.0
+        }
+      ],
+      "Catch": [
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "ResultPath": "$.failure",
+          "Next": "Manual"
+        }
+      ],
+      "Next": "WaitForAnalyst"
+    },
+    "Manual": {
+      "Type": "Task",
+      "Comment": "No agents, or they failed: the analyst works the alert by hand.",
+      "Resource": "${step_manual}",
+      "Retry": [
+        {
+          "ErrorEquals": [
+            "Lambda.ServiceException",
+            "Lambda.AWSLambdaException",
+            "Lambda.SdkClientException",
+            "Lambda.TooManyRequestsException"
+          ],
+          "IntervalSeconds": 2,
+          "MaxAttempts": 3,
+          "BackoffRate": 2.0
+        },
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "IntervalSeconds": 30,
+          "MaxAttempts": 5,
+          "BackoffRate": 2.0
+        }
+      ],
+      "Next": "WaitForAnalyst"
+    },
+    "WaitForAnalyst": {
+      "Type": "Task",
+      "Comment": "Pause until the analyst decides; the case system holds the token.",
+      "Resource": "arn:aws:states:::lambda:invoke.waitForTaskToken",
+      "Parameters": {
+        "FunctionName": "${step_hold_token}",
+        "Payload": {
+          "state.$": "$",
+          "token.$": "$$.Task.Token"
+        }
+      },
+      "TimeoutSecondsPath": "$.wait_seconds",
+      "ResultPath": "$.decision",
+      "Retry": [
+        {
+          "ErrorEquals": [
+            "Lambda.ServiceException",
+            "Lambda.AWSLambdaException",
+            "Lambda.SdkClientException",
+            "Lambda.TooManyRequestsException"
+          ],
+          "IntervalSeconds": 2,
+          "MaxAttempts": 3,
+          "BackoffRate": 2.0
+        }
+      ],
+      "Catch": [
+        {
+          "ErrorEquals": [
+            "States.Timeout"
+          ],
+          "ResultPath": "$.timeout",
+          "Next": "TimedOut"
+        }
+      ],
+      "Next": "RecordDecision"
+    },
+    "RecordDecision": {
+      "Type": "Task",
+      "Comment": "Write the audit record; close through the case system if the analyst closed.",
+      "Resource": "${step_decision}",
+      "Retry": [
+        {
+          "ErrorEquals": [
+            "Lambda.ServiceException",
+            "Lambda.AWSLambdaException",
+            "Lambda.SdkClientException",
+            "Lambda.TooManyRequestsException"
+          ],
+          "IntervalSeconds": 2,
+          "MaxAttempts": 3,
+          "BackoffRate": 2.0
+        }
+      ],
+      "End": true
+    },
+    "TimedOut": {
+      "Type": "Task",
+      "Comment": "A day past the SMR deadline: end the run, leave the alert open for manual work.",
+      "Resource": "${step_timed_out}",
+      "Retry": [
+        {
+          "ErrorEquals": [
+            "Lambda.ServiceException",
+            "Lambda.AWSLambdaException",
+            "Lambda.SdkClientException",
+            "Lambda.TooManyRequestsException"
+          ],
+          "IntervalSeconds": 2,
+          "MaxAttempts": 3,
+          "BackoffRate": 2.0
+        }
+      ],
+      "End": true
+    }
+  }
+}
