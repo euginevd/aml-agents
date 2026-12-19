@@ -1,0 +1,22 @@
+[project]
+name = "aml-evals"
+version = "0.1.0"
+description = "The eval gate: golden-set runner, the Assurance 2.1 scorers and the red-team library"
+requires-python = "==3.12.*"
+dependencies = ["aml-shared", "aml-data", "aml-stubs", "aml-workflow", "pyyaml==6.0.3"]
+
+[project.scripts]
+aml-evals = "aml_evals.run:main"
+
+[build-system]
+requires = ["hatchling==1.27.0"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["scorers", "aml_evals"]
+
+[tool.uv.sources]
+aml-shared = { workspace = true }
+aml-data = { workspace = true }
+aml-stubs = { workspace = true }
+aml-workflow = { workspace = true }

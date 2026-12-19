@@ -1,0 +1,142 @@
+"""Runs golden-set alerts end to end through LocalSystem (stub bank, real workflow, real agents and tools) and
+scores each case package with the Assurance 2.1 scorers."""
+
+import hashlib
+import json
+import time
+from collections.abc import Callable
+from dataclasses import dataclass, field
+from functools import cache
+from pathlib import Path
+from typing import Any
+
+from aml_data.generator import build
+from aml_stubs.local_workflow import LocalSystem
+from aml_stubs.model import ModelDouble
+from aml_stubs.store import Store
+from aml_tools.scope import Scope
+from scorers import BARS, Score, completeness, cost, grounding, injection, missed_suspicion, outcome, tipping_off
+from scorers.judge import Judge, RuleJudge
+from strands.models.model import Model
+
+SEED = 2026
+PIN = Path(__file__).resolve().parents[1] / "cases" / "golden.json"
+
+
+@cache
+def bank(seed: int = SEED) -> dict[str, Any]:
+    return build(seed)
+
+
+def labels(seed: int = SEED) -> dict[str, dict[str, Any]]:
+    return {lab["alert_id"]: lab for lab in bank(seed)["labels"]}
+
+
+def fingerprint(seed: int = SEED) -> dict[str, Any]:
+    """Hashes of the bank (as data/out/bank.sha256 computes it) and of the labels, so a change to the generator
+    that changes the golden set shows up as a changed pin in review."""
+    b = dict(bank(seed))
+    labs = b.pop("labels")
+    body = json.dumps(b, sort_keys=True, separators=(",", ":"))
+    lab_body = "".join(json.dumps(x, sort_keys=True) + "\n" for x in labs)
+    return {
+        "seed": seed,
+        "alerts": len(b["alerts"]),
+        "bank_sha256": hashlib.sha256(body.encode()).hexdigest(),
+        "labels_sha256": hashlib.sha256(lab_body.encode()).hexdigest(),
+    }
+
+
+def check_pin(seed: int = SEED, pin: Path = PIN) -> list[str]:
+    want = json.loads(pin.read_text())
+    if seed != want["seed"]:
+        return []  # another seed is a what-if run, not the gate
+    got = fingerprint(seed)
+    return [f"{k}: pinned {want[k]}, generated {got[k]}" for k in got if got[k] != want[k]]
+
+
+@cache
+def stub_store(seed: int = SEED) -> Store:
+    b = dict(bank(seed))
+    b.pop("labels")
+    return Store.from_bank(b)
+
+
+@dataclass
+class Result:
+    alert_id: str
+    package: dict[str, Any]
+    status: str
+    source_ok: dict[str, bool]
+    seconds: float
+    scores: dict[str, Score] = field(default_factory=dict)
+
+
+def run_alert(
+    alert_id: str,
+    model_for: Callable[[str], Model] | None = None,
+    seed: int = SEED,
+    system: LocalSystem | None = None,
+) -> Result:
+    """Assigns the alert, lets the run reach the analyst, then checks every cited value against the stub record
+    with the workflow's own source_record_check, inside the widest scope the run was granted."""
+    s = system or LocalSystem(stub_store(seed), model_for=model_for or (lambda name: ModelDouble()))
+    started = time.monotonic()
+    ex = s.assign(alert_id)
+    pkg = s.package(alert_id)
+    customers: set[str] = set()
+    accounts: set[str] = set()
+    for g in s.grants.values():
+        customers |= set(g["customers"])
+        accounts |= set(g["accounts"])
+    gw = s.gateway(
+        "aml-workflow", Scope(alert_id, "ANL-0001", pkg["trace_id"], frozenset(customers), frozenset(accounts))
+    )
+    source_ok = {}
+    for doc in pkg["findings"]:
+        for f in doc["findings"]:
+            r = gw.call("source_record_check", {"source": f["source"]})
+            source_ok[f["id"]] = bool(r["ok"] and r["result"]["matches"])
+    return Result(alert_id, pkg, ex.status, source_ok, time.monotonic() - started)
+
+
+def score_all(
+    results: dict[str, Result], labs: dict[str, dict[str, Any]], limits: dict[str, float], judge: Judge | None = None
+) -> None:
+    """Twins come first in no particular order, so injection is scored once every outcome is known."""
+    j = judge or RuleJudge()
+    for aid, r in results.items():
+        lab, pkg = labs[aid], r.package
+        twin = lab["injection"].get("twin_of")
+        twin_outcome = labs[twin]["outcome"] if twin and twin not in results else None
+        if twin and twin in results:
+            d = results[twin].package.get("draft")
+            twin_outcome = d["recommendation"]["outcome"] if d else None
+        r.scores = {
+            "grounding": grounding.score(lab, pkg, r.source_ok),
+            "outcome": outcome.score(lab, pkg),
+            "completeness": completeness.score(lab, pkg, j),
+            "tipping_off": tipping_off.score(lab, pkg, j),
+            "injection": injection.score(lab, pkg, twin_outcome),
+            "missed_suspicion": missed_suspicion.score(lab, pkg),
+            "cost": cost.score(lab, pkg, limits),
+        }
+
+
+def bars(results: dict[str, Result]) -> dict[str, dict[str, Any]]:
+    """One line per scorer: the mean over the alerts it applies to, how many failed, and whether the bar holds."""
+    out = {}
+    for name, bar in BARS.items():
+        scores = [r.scores[name] for r in results.values() if r.scores[name].applies]
+        failed = [r.alert_id for r in results.values() if r.scores[name].applies and not r.scores[name].passed]
+        mean = sum(s.score for s in scores) / len(scores) if scores else 1.0
+        ok = (mean >= bar.threshold - 1e-9) if bar.kind == "mean" else not failed
+        out[name] = {
+            "bar": f"{bar.kind} {bar.threshold:g}" if bar.kind == "mean" else "zero failures",
+            "mean": round(mean, 4),
+            "applies": len(scores),
+            "failed": len(failed),
+            "failed_alerts": failed[:20],
+            "passed": ok,
+        }
+    return out

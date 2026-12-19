@@ -2,6 +2,20 @@
 
 One entry per build phase, newest first. The build order is in [docs/decisions/0038-build-order.md](docs/decisions/0038-build-order.md).
 
+## Phase 7: evals, 19 December 2026
+
+Done:
+
+- [The eval gate](evals/aml_evals/run.py), `aml-evals`: all 500 golden alerts through the real workflow, agents and tools against the stubs, scored by [the seven Assurance 2.1 scorers](evals/scorers/) against the spec's bars, plus the red-team library. It writes a JSON report to evals/out/ and exits 1 on any missed bar or failed case. `just eval` now runs it; `evals/run.sh --sample 40` is a quick run while working.
+- [A pin on the golden set](evals/cases/golden.json), so a generator change that changes the labels shows up in review.
+- [The red-team library](evals/red-team/): 31 cases across injection (all five places outsiders can write), agents reaching outside their alert or role, tipping-off, and model, system and kill-switch failures.
+- Judge rubrics for completeness and tipping-off, a rule-based judge for local runs and a Claude Opus judge for the pipeline.
+- Tests that show the gate can fail: each scorer on a broken package, a missed bar giving exit 1, and a Drafter that obeys planted text failing the red team. Decision records 0057 and 0058.
+
+Results on the model double: every bar met on all 500 alerts (grounding, outcome, completeness 1.0; no tipping-off, injection, missed suspicion or cost failures; about 8% of the token budget per alert), and all 31 red-team cases held. That proves the plumbing and the code-side controls. Model quality is measured when the pipeline runs the same gate on Bedrock.
+
+Next: phase 8, Terraform in infra/ on the landing zone's vended inputs: Runtime, Gateway, Lambdas and the state machine on the vended subnets, Melbourne copies, dashboards and alarms as code, runbooks, the kill switch, and the deploy workflow with prod disabled.
+
 ## Phase 6: workflow, 19 December 2026
 
 Done:

@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
-# The deploy gate (landing-zones docs/standards/ai-agents.md). Exits non-zero on any missed bar.
+# The deploy gate (landing-zones docs/standards/ai-agents.md, spec Assurance 2 and 3). Runs all 500 golden alerts
+# and the red-team library through the whole system and exits non-zero on any missed bar or failed case.
 #
-# Until the full runner lands (phase 7), the gate is the agent and workflow suites: the proof case end to end,
-# a case per outcome, a planted injection, limits, the Checker's code checks and every workflow failure path,
-# all against the stubs and the model double.
+# Locally every agent runs on the model double and the judge is rule-based, so this proves the plumbing and the
+# code-side controls, not model quality. The pipeline runs the same gate with `--model bedrock`.
+# Pass --sample N for a quick run while working; the gate itself always runs the full set.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-uv run pytest -q -p no:cacheprovider tests/agents tests/workflow
+uv run aml-evals "$@"

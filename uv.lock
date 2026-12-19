@@ -12,6 +12,7 @@ members = [
     "aml-agent-triage",
     "aml-agents",
     "aml-data",
+    "aml-evals",
     "aml-runtime",
     "aml-shared",
     "aml-stubs",
@@ -97,6 +98,7 @@ dependencies = [
     { name = "aml-agent-transactions" },
     { name = "aml-agent-triage" },
     { name = "aml-data" },
+    { name = "aml-evals" },
     { name = "aml-runtime" },
     { name = "aml-shared" },
     { name = "aml-stubs" },
@@ -124,6 +126,7 @@ requires-dist = [
     { name = "aml-agent-transactions", editable = "app/agents/transactions" },
     { name = "aml-agent-triage", editable = "app/agents/triage" },
     { name = "aml-data", editable = "data" },
+    { name = "aml-evals", editable = "evals" },
     { name = "aml-runtime", editable = "app/runtime" },
     { name = "aml-shared", editable = "app/shared" },
     { name = "aml-stubs", editable = "stubs" },
@@ -146,6 +149,27 @@ dev = [
 name = "aml-data"
 version = "0.1.0"
 source = { editable = "data" }
+
+[[package]]
+name = "aml-evals"
+version = "0.1.0"
+source = { editable = "evals" }
+dependencies = [
+    { name = "aml-data" },
+    { name = "aml-shared" },
+    { name = "aml-stubs" },
+    { name = "aml-workflow" },
+    { name = "pyyaml" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "aml-data", editable = "data" },
+    { name = "aml-shared", editable = "app/shared" },
+    { name = "aml-stubs", editable = "stubs" },
+    { name = "aml-workflow", editable = "app/workflow" },
+    { name = "pyyaml", specifier = "==6.0.3" },
+]
 
 [[package]]
 name = "aml-runtime"

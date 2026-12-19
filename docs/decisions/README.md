@@ -62,3 +62,5 @@ Each has five headings: Context, Decision, Why, Consequences and Status.
 | 0054 | [Screening match strength](0054-match-strength.md) | Tools | Accepted |
 | 0055 | [Workflow shape](0055-workflow-shape.md) | Workflow | Accepted |
 | 0056 | [Agents on AgentCore Runtime](0056-agent-runtime.md) | Workflow | Accepted |
+| 0057 | [Eval runner and bars](0057-eval-runner.md) | Assurance | Accepted |
+| 0058 | [Red-team library](0058-red-team-library.md) | Assurance | Accepted |
