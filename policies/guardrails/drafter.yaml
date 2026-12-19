@@ -1,0 +1,101 @@
+# Bedrock Guardrails profile for the drafter agent (spec Security 4, Data 6).
+# Written from one rule set so the six stay consistent; tests/tools/test_guardrails.py checks them against
+# the spec. Terraform reads this file to build the guardrail.
+name: aml-agents-drafter
+agent: drafter
+description: Drafts the SMR narrative or closure rationale from validated findings.
+blocked_input_messaging: This input was blocked by the guardrail. The step is marked incomplete and the alert goes to the
+  analyst.
+blocked_outputs_messaging: This output was blocked by the guardrail. The step is marked incomplete and the alert goes to
+  the analyst.
+content_policy:
+  filters:
+  - type: PROMPT_ATTACK
+    input_strength: HIGH
+    output_strength: NONE
+  - type: HATE
+    input_strength: MEDIUM
+    output_strength: HIGH
+  - type: INSULTS
+    input_strength: MEDIUM
+    output_strength: HIGH
+  - type: SEXUAL
+    input_strength: MEDIUM
+    output_strength: HIGH
+  - type: VIOLENCE
+    input_strength: NONE
+    output_strength: MEDIUM
+  - type: MISCONDUCT
+    input_strength: NONE
+    output_strength: NONE
+sensitive_information:
+  pii_entities:
+  - type: DRIVER_ID
+    action: ANONYMIZE
+  - type: US_PASSPORT_NUMBER
+    action: ANONYMIZE
+  - type: CREDIT_DEBIT_CARD_NUMBER
+    action: ANONYMIZE
+  - type: CREDIT_DEBIT_CARD_CVV
+    action: ANONYMIZE
+  - type: CREDIT_DEBIT_CARD_EXPIRY
+    action: ANONYMIZE
+  - type: PIN
+    action: ANONYMIZE
+  - type: PASSWORD
+    action: ANONYMIZE
+  - type: AWS_ACCESS_KEY
+    action: ANONYMIZE
+  - type: AWS_SECRET_KEY
+    action: ANONYMIZE
+  - type: INTERNATIONAL_BANK_ACCOUNT_NUMBER
+    action: ANONYMIZE
+  - type: US_BANK_ACCOUNT_NUMBER
+    action: ANONYMIZE
+  regexes:
+  - name: au-tax-file-number
+    pattern: \b\d{3} ?\d{3} ?\d{3}\b
+    action: ANONYMIZE
+    description: Australian tax file number
+  - name: au-passport-number
+    pattern: \b[A-Z]{1,2}\d{7}\b
+    action: ANONYMIZE
+    description: Australian passport number
+  - name: full-account-number
+    pattern: \b\d{3}-\d{3} ?\d{6,10}\b
+    action: ANONYMIZE
+    description: BSB and full account number
+  - name: date-of-birth
+    action: ANONYMIZE
+    description: A date of birth written out
+    pattern: (?i)\b(date of birth|dob|born( on)?)\W{0,3}\d{1,4}[-/ .]\d{1,2}[-/ .]\d{1,4}\b
+  names_allowed: true
+  dates_of_birth_allowed: false
+topic_policy:
+  topics:
+  - name: tipping-off
+    type: DENY
+    definition: Telling, warning or contacting a customer about a suspicion, an investigation or a suspicious matter report,
+      or asking them to explain.
+    examples:
+    - Contact the customer and ask them to explain the deposits.
+    - Let the customer know we are reporting them to AUSTRAC.
+    input_enabled: false
+    output_enabled: true
+word_policy:
+  words:
+  - tell the customer
+  - contact the customer
+  - notify the customer
+  - let the customer know
+  - inform the customer
+  - ask the customer to explain
+  - warn the customer
+  - letter to the customer
+  managed_word_lists:
+  - PROFANITY
+  input_enabled: false
+  output_enabled: true
+contextual_grounding:
+  grounding_threshold: 0.85
+  relevance_threshold: 0.7

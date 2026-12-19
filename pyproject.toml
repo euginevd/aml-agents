@@ -4,7 +4,7 @@ name = "aml-agents"
 version = "0.1.0"
 description = "AI agents that triage AML alerts and draft suspicious matter reports"
 requires-python = "==3.12.*"
-dependencies = ["aml-shared", "aml-data", "aml-stubs"]
+dependencies = ["aml-shared", "aml-tools", "aml-data", "aml-stubs"]
 
 [dependency-groups]
 dev = [
@@ -21,10 +21,11 @@ dev = [
 package = false
 
 [tool.uv.workspace]
-members = ["app/shared", "app/agents/*", "data", "stubs"]
+members = ["app/shared", "app/tools", "app/agents/*", "data", "stubs"]
 
 [tool.uv.sources]
 aml-shared = { workspace = true }
+aml-tools = { workspace = true }
 aml-data = { workspace = true }
 aml-stubs = { workspace = true }
 

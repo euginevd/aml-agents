@@ -1,0 +1,19 @@
+// Cedar schema for AgentCore Policy on the aml-agents tool gateway.
+// Principals are the six agents and the workflow; actions are tools; the resource is the alert being worked.
+
+entity Agent;
+entity Workflow;
+entity Alert;
+
+type ToolContext = {
+  // Every record the call names is on the alert or a lead raised in this run.
+  in_scope: Bool,
+  // The call carries the assigned analyst's identity (on behalf of).
+  analyst: String,
+  trace_id: String,
+};
+
+action customer_lookup, linked_parties appliesTo { principal: [Agent], resource: [Alert], context: ToolContext };
+action account_lookup, transaction_query, transaction_summary, trace_flow appliesTo { principal: [Agent], resource: [Alert], context: ToolContext };
+action screen_party, screen_counterparty, media_search appliesTo { principal: [Agent], resource: [Alert], context: ToolContext };
+action read_alert, customer_summary, policy_search, source_record_check, save_package, close_alert appliesTo { principal: [Workflow, Agent], resource: [Alert], context: ToolContext };

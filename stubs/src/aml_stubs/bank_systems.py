@@ -74,6 +74,7 @@ def customer_kyc(store: Store) -> Router:
             "occupation",
             "risk_rating",
             "expected_activity",
+            "expected_monthly_credits",
             "customer_since",
             "account_ids",
         ]
@@ -125,6 +126,20 @@ def screening(store: Store) -> Router:
         hits = [a for a in store.media if any(name_score(name, n) >= MATCH_THRESHOLD for n in a["names"])]
         return Response(200, {"articles": hits})
 
+    def entry(req: Request, entry_id: str) -> Response:
+        for e in store.sanctions + store.pep:
+            if e["entry_id"] == entry_id:
+                return Response(200, e)
+        raise HttpError(404, f"no list entry {entry_id}")
+
+    def article(req: Request, article_id: str) -> Response:
+        for a in store.media:
+            if a["article_id"] == article_id:
+                return Response(200, a)
+        raise HttpError(404, f"no article {article_id}")
+
     r.add("POST", "/screen", screen)
     r.add("GET", "/media", media)
+    r.add("GET", "/entries/{entry_id}", entry)
+    r.add("GET", "/media/{article_id}", article)
     return r

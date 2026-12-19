@@ -53,3 +53,7 @@ Each has five headings: Context, Decision, Why, Consequences and Status.
 | 0045 | [Contract details](0045-contract-details.md) | Build | Accepted |
 | 0046 | [Golden set mix](0046-golden-set-mix.md) | Data | Accepted |
 | 0047 | [Stubs package and case system extras](0047-stubs-package.md) | Data | Accepted |
+| 0048 | [Scope rule for leads](0048-scope-rule.md) | Tools | Accepted |
+| 0049 | [Run grants for the Gateway Lambda](0049-run-grants.md) | Tools | Accepted |
+| 0050 | [Guardrails profiles](0050-guardrails-profiles.md) | Security | Accepted |
+| 0051 | [Tool shapes and results](0051-tool-shapes.md) | Tools | Accepted |
