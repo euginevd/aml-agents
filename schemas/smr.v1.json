@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aml-agents.bank.example.com/schemas/smr.v1.json",
+  "title": "Suspicious matter report",
+  "description": "A simplified, fictional format modelled on AUSTRAC's SMR fields. The case system builds it after the analyst approves; the analyst uploads it to AUSTRAC Online. No agent lodges.",
+  "type": "object",
+  "required": ["schema", "report_reference", "reporting_entity", "alert_id", "suspicion_formed_on", "grounds", "subjects", "grounds_for_suspicion", "transactions", "prepared_by", "approved_at", "draft_hash"],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {"const": "smr.v1"},
+    "report_reference": {"type": "string", "pattern": "^SMR-[0-9]{4}-[0-9]{6}$"},
+    "reporting_entity": {
+      "type": "object",
+      "required": ["name", "reference"],
+      "additionalProperties": false,
+      "properties": {
+        "name": {"type": "string", "minLength": 1, "maxLength": 200},
+        "reference": {"type": "string", "pattern": "^RE-[0-9]{6}$", "description": "Fictional AUSTRAC reporting entity number"}
+      }
+    },
+    "alert_id": {"$ref": "common.v1.json#/$defs/alert_id"},
+    "suspicion_formed_on": {"type": "string", "format": "date"},
+    "grounds": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {"type": "string", "enum": ["money_laundering", "terrorism_financing", "tax_evasion", "proceeds_of_crime", "scam", "other"]}
+    },
+    "typology": {"$ref": "common.v1.json#/$defs/typology"},
+    "subjects": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 20,
+      "items": {
+        "type": "object",
+        "required": ["customer_id", "name", "role"],
+        "additionalProperties": false,
+        "properties": {
+          "customer_id": {"$ref": "common.v1.json#/$defs/customer_id"},
+          "name": {"type": "string", "minLength": 1, "maxLength": 200},
+          "role": {"type": "string", "enum": ["account_holder", "linked_party", "counterparty"]},
+          "date_of_birth": {"type": "string", "format": "date"},
+          "address": {"type": "string", "maxLength": 300},
+          "occupation": {"type": "string", "maxLength": 100},
+          "accounts": {"type": "array", "items": {"type": "string", "pattern": "^\\*{4}[0-9]{4}$"}, "description": "Last four digits only"}
+        }
+      }
+    },
+    "grounds_for_suspicion": {"type": "string", "minLength": 1, "maxLength": 20000},
+    "transactions": {
+      "type": "array",
+      "maxItems": 500,
+      "items": {
+        "type": "object",
+        "required": ["transaction_id", "date", "amount", "currency", "type"],
+        "additionalProperties": false,
+        "properties": {
+          "transaction_id": {"type": "string", "pattern": "^TXN-[0-9]{8}$"},
+          "date": {"type": "string", "format": "date"},
+          "amount": {"type": "number", "exclusiveMinimum": 0},
+          "currency": {"type": "string", "pattern": "^[A-Z]{3}$"},
+          "type": {"type": "string", "enum": ["cash_deposit", "cash_withdrawal", "transfer_in", "transfer_out", "international_transfer_out", "international_transfer_in", "card"]},
+          "branch": {"type": "string", "maxLength": 100},
+          "counterparty_country": {"type": "string", "pattern": "^[A-Z]{2}$"}
+        }
+      }
+    },
+    "other_information": {"type": "string", "maxLength": 5000},
+    "prepared_by": {"type": "string", "pattern": "^ANL-[0-9]{4}$", "description": "The analyst who approved it"},
+    "approved_at": {"type": "string", "format": "date-time"},
+    "draft_hash": {"$ref": "common.v1.json#/$defs/sha256"}
+  }
+}

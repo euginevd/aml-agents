@@ -1,0 +1,65 @@
+# Runtime flags (spec Platform 6 and 13). The source of truth: flags/render.py builds one AppConfig
+# feature-flag file per environment from this, and a test fails if they drift.
+#
+# Each flag has a type (boolean, number or one of a set), a default, a range or allowed values, and an
+# owner. AppConfig flag names can't hold dots, so the spec's agent.<name>.enabled is agent_<name>_enabled.
+# Changing a value is a pull request like any other production change.
+
+owners:
+  product: Product owner (financial crime technology)
+  model: Model owner
+  compliance: AML/CTF compliance officer
+
+flags:
+  agents_enabled:
+    type: boolean
+    default: true
+    owner: product
+    description: Master kill switch. Off sends every alert straight to analysts.
+
+  agent_triage_enabled: {type: boolean, default: true, owner: model, description: "Off marks Triage's step for manual work."}
+  agent_diligence_enabled: {type: boolean, default: true, owner: model, description: "Off marks Diligence's checks as not done."}
+  agent_transactions_enabled: {type: boolean, default: true, owner: model, description: "Off marks Transactions' checks as not done."}
+  agent_screening_enabled: {type: boolean, default: true, owner: model, description: "Off marks Screening's checks as not done."}
+  agent_drafter_enabled: {type: boolean, default: true, owner: model, description: "Off sends findings to the analyst without a draft."}
+  agent_checker_enabled: {type: boolean, default: true, owner: model, description: "Off means no draft reaches an analyst as ready; it's marked unchecked."}
+
+  rollout_stage:
+    type: enum
+    values: [shadow, assisted, scale]
+    default: shadow
+    owner: compliance
+    description: Matches the rollout in intent section 5. In shadow, analysts don't see drafts until they've decided.
+
+  alert_type_structuring_enabled: {type: boolean, default: true, owner: compliance, description: "Agents work structuring alerts."}
+  alert_type_money_mule_enabled:
+    type: boolean
+    default: true
+    owner: compliance
+    description: Agents work money mule alerts.
+    env: {prod: false}
+  alert_type_rapid_pass_through_enabled:
+    type: boolean
+    default: true
+    owner: compliance
+    description: Agents work rapid pass-through alerts.
+    env: {prod: false}
+  alert_type_high_risk_overseas_transfer_enabled:
+    type: boolean
+    default: true
+    owner: compliance
+    description: Agents work high-risk overseas transfer alerts.
+    env: {prod: false}
+
+  checker_retries: {type: number, default: 2, minimum: 0, maximum: 2, owner: model, description: "How many times a failed draft goes back to Drafter."}
+  knowledge_base: {type: boolean, default: true, owner: model, description: "Lets Triage and Drafter search policy and typology guides."}
+  online_evals: {type: boolean, default: true, owner: model, description: "Scores a sample of live drafts."}
+  online_eval_sample_percent: {type: number, default: 5, minimum: 1, maximum: 20, owner: model, description: "Share of live drafts scored."}
+
+  investigation_rounds: {type: number, default: 3, minimum: 1, maximum: 3, owner: model, description: "Rounds of Diligence, Transactions and Screening."}
+  tool_calls_per_round: {type: number, default: 15, minimum: 1, maximum: 30, owner: model, description: "Tool calls per investigator per round."}
+  tokens_per_agent: {type: number, default: 60000, minimum: 10000, maximum: 100000, owner: product, description: "Tokens per agent per alert."}
+  tokens_per_alert: {type: number, default: 250000, minimum: 50000, maximum: 400000, owner: product, description: "Tokens per alert, all agents."}
+  minutes_per_alert: {type: number, default: 15, minimum: 5, maximum: 30, owner: product, description: "Time budget per alert before it goes to the analyst for manual work."}
+
+environments: [dev, test, prod]

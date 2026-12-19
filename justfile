@@ -6,10 +6,12 @@ set shell := ["bash", "-euo", "pipefail", "-c"]
 default:
     @just --list
 
-# Lint, format and type checks
+# Lint, format, types, and generated files up to date
 check:
     uv run ruff check .
     uv run ruff format --check .
+    uv run mypy app flags
+    uv run python flags/render.py --check
 
 # Unit, contract and integration tests
 test:
@@ -18,3 +20,7 @@ test:
 # Score the agents against the golden set (exits non-zero on any missed bar)
 eval:
     evals/run.sh
+
+# Rebuild generated files (flags)
+generate:
+    uv run python flags/render.py

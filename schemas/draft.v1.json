@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aml-agents.bank.example.com/schemas/draft.v1.json",
+  "title": "Draft",
+  "description": "Drafter to Checker: a recommendation with reasons, and either an SMR narrative in AUSTRAC's sections or, for a close, a closure rationale. Every factual sentence cites finding IDs.",
+  "type": "object",
+  "required": ["schema", "alert_id", "attempt", "recommendation", "produced_by"],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {"const": "draft.v1"},
+    "alert_id": {"$ref": "common.v1.json#/$defs/alert_id"},
+    "attempt": {"type": "integer", "minimum": 1, "maximum": 3, "description": "1 for the first draft, then one more per Checker fail"},
+    "recommendation": {
+      "type": "object",
+      "required": ["outcome", "reasons"],
+      "additionalProperties": false,
+      "properties": {
+        "outcome": {"$ref": "common.v1.json#/$defs/outcome"},
+        "reasons": {"type": "array", "minItems": 1, "maxItems": 10, "items": {"$ref": "#/$defs/sentence"}}
+      }
+    },
+    "narrative": {
+      "type": "object",
+      "description": "The SMR narrative, in the sections of schemas/smr.v1.json",
+      "required": ["summary", "subjects", "grounds_for_suspicion", "transactions"],
+      "additionalProperties": false,
+      "properties": {
+        "summary": {"$ref": "#/$defs/section"},
+        "subjects": {"$ref": "#/$defs/section"},
+        "grounds_for_suspicion": {"$ref": "#/$defs/section"},
+        "transactions": {"$ref": "#/$defs/section"},
+        "other_information": {"$ref": "#/$defs/section"}
+      }
+    },
+    "closure_rationale": {"$ref": "#/$defs/section"},
+    "produced_by": {"$ref": "common.v1.json#/$defs/produced_by"}
+  },
+  "if": {"properties": {"recommendation": {"properties": {"outcome": {"const": "close"}}}}},
+  "then": {"required": ["closure_rationale"], "not": {"required": ["narrative"]}},
+  "else": {"required": ["narrative"], "not": {"required": ["closure_rationale"]}},
+  "$defs": {
+    "section": {"type": "array", "minItems": 1, "maxItems": 30, "items": {"$ref": "#/$defs/sentence"}},
+    "sentence": {
+      "type": "object",
+      "required": ["text", "factual", "finding_ids"],
+      "additionalProperties": false,
+      "properties": {
+        "text": {"type": "string", "minLength": 1, "maxLength": 600},
+        "factual": {"type": "boolean", "description": "States a fact about the customer, an account or a transaction"},
+        "finding_ids": {"type": "array", "maxItems": 20, "uniqueItems": true, "items": {"$ref": "common.v1.json#/$defs/finding_id"}}
+      },
+      "if": {"properties": {"factual": {"const": true}}},
+      "then": {"properties": {"finding_ids": {"minItems": 1}}}
+    }
+  }
+}

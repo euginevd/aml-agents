@@ -2,6 +2,18 @@
 
 One entry per build phase, newest first. The build order is in [docs/decisions/0038-build-order.md](docs/decisions/0038-build-order.md).
 
+## Phase 2: contracts, 19 December 2026
+
+Done:
+
+- JSON Schemas (2020-12) in [schemas/](schemas/): plan, findings with leads, draft with recommendation, verdict, case package, SMR, intake event and the golden-set label, sharing `common.v1.json`.
+- OpenAPI 3.1 files for the four stubs: [case system](stubs/case-system/openapi.yaml), [core banking](stubs/core-banking/openapi.yaml), [customer and KYC](stubs/customer-kyc/openapi.yaml) and [screening](stubs/screening/openapi.yaml).
+- Runtime flags in [flags/](flags/definitions.yaml) with types, defaults, ranges and owners, rendered into one AppConfig file per environment plus a validator.
+- `aml_shared` with schema loading and canonical hashing; contract tests for every schema rule, each OpenAPI file and the flags.
+- Decision records 0040 to 0045, including the landing zone's final interface (vended inputs, vended network, Melbourne copies built here, the dev, test and prod deploy matrix).
+
+Next: phase 3, the seeded synthetic data generator and the stub bank systems and case system web app.
+
 ## Phase 1: docs, 19 December 2026
 
 Done:

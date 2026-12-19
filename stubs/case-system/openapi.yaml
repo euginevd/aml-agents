@@ -1,0 +1,246 @@
+openapi: 3.1.0
+info:
+  title: Case system (stub)
+  version: 1.0.0
+  description: >-
+    Alerts, notes, drafts and analyst decisions. A real case system such as Actimize or Fenergo would sit behind
+    the same contract through an adapter. Agents never call it: the workflow reads alerts and saves case
+    packages; only an analyst decides, and the case system refuses any close or approval that isn't theirs.
+servers:
+  - url: http://localhost:8101
+security:
+  - onBehalfOf: []
+paths:
+  /alerts:
+    get:
+      operationId: listAlerts
+      parameters:
+        - {name: assigned_to, in: query, required: false, schema: {type: string, pattern: '^ANL-[0-9]{4}$'}}
+        - {name: status, in: query, required: false, schema: {$ref: '#/components/schemas/AlertStatus'}}
+      responses:
+        '200':
+          description: Alerts the caller can see
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [alerts]
+                properties:
+                  alerts:
+                    type: array
+                    items: {$ref: '#/components/schemas/AlertListItem'}
+  /alerts/{alert_id}:
+    get:
+      operationId: getAlert
+      description: Read alert. Assigned alerts only.
+      parameters: [{$ref: '#/components/parameters/AlertId'}]
+      responses:
+        '200':
+          description: The alert
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Alert'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /alerts/{alert_id}/assign:
+    post:
+      operationId: assignAlert
+      description: Assigns the alert to an analyst and raises the alert.assigned event (schemas/intake-event.v1.json).
+      parameters: [{$ref: '#/components/parameters/AlertId'}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [analyst_id]
+              additionalProperties: false
+              properties:
+                analyst_id: {type: string, pattern: '^ANL-[0-9]{4}$'}
+      responses:
+        '200':
+          description: The event raised
+          content:
+            application/json:
+              schema: {type: object}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /alerts/{alert_id}/package:
+    put:
+      operationId: savePackage
+      description: Save draft and notes. The workflow saves the case package (schemas/case-package.v1.json). Assigned alerts only.
+      parameters: [{$ref: '#/components/parameters/AlertId'}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, description: schemas/case-package.v1.json}
+      responses:
+        '204': {description: Saved}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '409': {$ref: '#/components/responses/Conflict'}
+    get:
+      operationId: getPackage
+      parameters: [{$ref: '#/components/parameters/AlertId'}]
+      responses:
+        '200':
+          description: The saved case package
+          content:
+            application/json:
+              schema: {type: object}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /alerts/{alert_id}/task-token:
+    put:
+      operationId: holdTaskToken
+      description: The workflow hands over its Step Functions task token; the case system returns it when the analyst acts.
+      parameters: [{$ref: '#/components/parameters/AlertId'}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [task_token]
+              additionalProperties: false
+              properties:
+                task_token: {type: string, minLength: 1, maxLength: 2048}
+      responses:
+        '204': {description: Held}
+        '403': {$ref: '#/components/responses/Forbidden'}
+  /alerts/{alert_id}/notes:
+    post:
+      operationId: addNote
+      parameters: [{$ref: '#/components/parameters/AlertId'}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [text]
+              additionalProperties: false
+              properties:
+                text: {type: string, minLength: 1, maxLength: 2000}
+      responses:
+        '201': {description: Added}
+        '403': {$ref: '#/components/responses/Forbidden'}
+  /alerts/{alert_id}/decision:
+    post:
+      operationId: decide
+      description: >-
+        The analyst's decision. Only the assigned analyst can call it, and an approval must carry the hash of the
+        draft they read, so it can't be reused for a different report.
+      parameters: [{$ref: '#/components/parameters/AlertId'}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/Decision'}
+      responses:
+        '200':
+          description: Recorded; for an approval, the SMR file is ready
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [alert_id, status]
+                properties:
+                  alert_id: {type: string}
+                  status: {$ref: '#/components/schemas/AlertStatus'}
+                  smr_reference: {type: [string, 'null']}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '409': {$ref: '#/components/responses/Conflict'}
+  /alerts/{alert_id}/smr:
+    get:
+      operationId: getSmr
+      description: The SMR file (schemas/smr.v1.json) for the analyst to upload to AUSTRAC Online. Only after approval.
+      parameters: [{$ref: '#/components/parameters/AlertId'}]
+      responses:
+        '200':
+          description: The SMR file
+          content:
+            application/json:
+              schema: {type: object, description: schemas/smr.v1.json}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+components:
+  securitySchemes:
+    onBehalfOf:
+      type: apiKey
+      in: header
+      name: X-On-Behalf-Of
+      description: Analyst ID (Entra ID in a bank, Cognito in the sandbox); the workflow passes the assigned analyst's
+  parameters:
+    AlertId: {name: alert_id, in: path, required: true, schema: {type: string, pattern: '^ALT-[0-9]{6}$'}}
+  responses:
+    Forbidden:
+      description: Not the assigned analyst, or not allowed
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Error'}
+    NotFound:
+      description: No such alert
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Error'}
+    Conflict:
+      description: The alert isn't in a state that allows this, or the draft hash doesn't match
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Error'}
+  schemas:
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error: {type: string}
+    AlertStatus:
+      type: string
+      enum: [new, assigned, awaiting_analyst, approved, closed, escalated, manual]
+    AlertListItem:
+      type: object
+      required: [alert_id, alert_type, status, raised_at, deadline_at]
+      properties:
+        alert_id: {type: string}
+        alert_type: {type: string}
+        status: {$ref: '#/components/schemas/AlertStatus'}
+        assigned_analyst_id: {type: [string, 'null']}
+        package_status: {type: [string, 'null']}
+        raised_at: {type: string, format: date-time}
+        deadline_at: {type: string, format: date-time}
+    Alert:
+      type: object
+      required: [alert_id, alert_type, rule_id, rule_description, status, customer_id, account_ids, transaction_ids, raised_at, deadline_at, notes]
+      properties:
+        alert_id: {type: string, pattern: '^ALT-[0-9]{6}$'}
+        alert_type: {type: string, enum: [structuring, money_mule, rapid_pass_through, high_risk_overseas_transfer]}
+        rule_id: {type: string}
+        rule_description: {type: string}
+        status: {$ref: '#/components/schemas/AlertStatus'}
+        customer_id: {type: string, pattern: '^CUS-[0-9]{6}$'}
+        account_ids:
+          type: array
+          items: {type: string}
+        transaction_ids:
+          type: array
+          items: {type: string}
+        assigned_analyst_id: {type: [string, 'null']}
+        raised_at: {type: string, format: date-time}
+        deadline_at: {type: string, format: date-time}
+        notes:
+          type: array
+          items:
+            type: object
+            required: [note_id, author, text, created_at]
+            properties:
+              note_id: {type: string}
+              author: {type: string}
+              text: {type: string, description: Free text. Untrusted.}
+              created_at: {type: string, format: date-time}
+    Decision:
+      type: object
+      required: [decision, reason]
+      additionalProperties: false
+      properties:
+        decision: {type: string, enum: [approve, close, escalate, reject]}
+        reason: {type: string, minLength: 1, maxLength: 2000}
+        draft_hash: {type: [string, 'null'], pattern: '^[0-9a-f]{64}$', description: Required to approve}

@@ -45,3 +45,9 @@ Each has five headings: Context, Decision, Why, Consequences and Status.
 | 0037 | [AUSTRAC submission API](0037-austrac-submission-api.md) | Delivery | Open |
 | 0038 | [Build order and local exit tests](0038-build-order.md) | Build | Accepted |
 | 0039 | [Local model double](0039-local-model-double.md) | Build | Accepted |
+| 0040 | [Vended inputs](0040-vended-inputs.md) | Platform | Accepted |
+| 0041 | [Vended network](0041-vended-network.md) | Platform | Accepted |
+| 0042 | [Melbourne copies](0042-melbourne-copies.md) | Platform | Accepted |
+| 0043 | [Deploy matrix](0043-deploy-matrix.md) | Delivery | Accepted |
+| 0044 | [Flag names and alert-type flags](0044-flag-names.md) | Flags | Accepted |
+| 0045 | [Contract details](0045-contract-details.md) | Build | Accepted |
