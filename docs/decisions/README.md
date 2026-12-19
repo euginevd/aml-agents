@@ -67,3 +67,6 @@ Each has five headings: Context, Decision, Why, Consequences and Status.
 | 0059 | [Terraform layout and settings](0059-infra-layout.md) | Platform | Accepted |
 | 0060 | [Looking up the gateway and memory](0060-vended-ids.md) | Platform | Accepted |
 | 0061 | [Audit and artefact buckets](0061-audit-buckets.md) | Platform | Accepted |
+| 0062 | [Tools on the vended Gateway](0062-gateway-target.md) | Tools | Accepted |
+| 0063 | [Stubs in dev and test](0063-stubs-in-aws.md) | Data | Accepted |
+| 0064 | [Runtime wiring](0064-runtime-wiring.md) | Platform | Accepted |
