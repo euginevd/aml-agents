@@ -1,0 +1,36 @@
+:root { font: 14px/1.45 system-ui, sans-serif; color: #1d2430; background: #f6f7f9; }
+header { display: flex; gap: 1rem; align-items: center; padding: .6rem 1rem; background: #1f3a5f; color: #fff; }
+header .who { margin-left: auto; }
+.muted { color: #6b7380; }
+header .muted { color: #c8d3e3; }
+main { display: grid; grid-template-columns: 22rem 1fr; height: calc(100vh - 2.6rem); }
+nav { border-right: 1px solid #dde1e7; overflow: auto; background: #fff; }
+nav ul { list-style: none; margin: 0; padding: 0; }
+nav li { display: flex; border-bottom: 1px solid #eef0f3; }
+nav li button { flex: 1; text-align: left; background: none; border: 0; padding: .5rem .75rem; cursor: pointer; }
+nav li.sel { background: #e8f0fb; }
+.tabs { display: flex; }
+.tabs button { flex: 1; padding: .5rem; border: 0; background: #eef0f3; cursor: pointer; }
+.tabs button.on { background: #fff; font-weight: 600; }
+.pill { float: right; font-size: .75rem; padding: 0 .4rem; border-radius: 1rem; background: #eef0f3; }
+.pill.awaiting_analyst { background: #fff1c2; }
+.pill.approved { background: #d4f0dc; }
+.pill.manual { background: #f9d6d5; }
+section { padding: 1rem 1.5rem; overflow: auto; }
+h1 { font-size: 1.3rem; margin: 0 0 .3rem; }
+h2 { font-size: 1rem; margin: .2rem 0 .5rem; }
+h3 { font-size: .9rem; margin: .6rem 0 .2rem; }
+.panel { background: #fff; border: 1px solid #dde1e7; border-radius: 6px; padding: .75rem 1rem; margin: .75rem 0; }
+.banner { background: #fde8c8; border-left: 4px solid #d98200; padding: .4rem .7rem; margin: .4rem 0; }
+.verdict.fail { border-left: 4px solid #c0392b; }
+.verdict.pass { border-left: 4px solid #2e8b57; }
+.fact { border-bottom: 1px dotted #8aa0bf; cursor: help; }
+table { width: 100%; border-collapse: collapse; }
+td, th { text-align: left; padding: .3rem; border-bottom: 1px solid #eef0f3; vertical-align: top; }
+tr.hl { background: #fff6d6; }
+textarea { width: 100%; min-height: 4rem; }
+.decide button { margin: .4rem .4rem 0 0; padding: .4rem .9rem; }
+.error { color: #c0392b; }
+.small { font-size: .8rem; }
+blockquote { margin: .3rem 0; padding: .3rem .7rem; background: #fff; border-left: 3px solid #dde1e7; }
+.empty { padding: 2rem; }

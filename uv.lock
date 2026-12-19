@@ -5,7 +5,9 @@ requires-python = "==3.12.*"
 [manifest]
 members = [
     "aml-agents",
+    "aml-data",
     "aml-shared",
+    "aml-stubs",
 ]
 
 [[package]]
@@ -13,7 +15,9 @@ name = "aml-agents"
 version = "0.1.0"
 source = { virtual = "." }
 dependencies = [
+    { name = "aml-data" },
     { name = "aml-shared" },
+    { name = "aml-stubs" },
 ]
 
 [package.dev-dependencies]
@@ -28,7 +32,11 @@ dev = [
 ]
 
 [package.metadata]
-requires-dist = [{ name = "aml-shared", editable = "app/shared" }]
+requires-dist = [
+    { name = "aml-data", editable = "data" },
+    { name = "aml-shared", editable = "app/shared" },
+    { name = "aml-stubs", editable = "stubs" },
+]
 
 [package.metadata.requires-dev]
 dev = [
@@ -40,6 +48,11 @@ dev = [
     { name = "ruff", specifier = "==0.14.10" },
     { name = "types-pyyaml", specifier = "==6.0.12.20250915" },
 ]
+
+[[package]]
+name = "aml-data"
+version = "0.1.0"
+source = { editable = "data" }
 
 [[package]]
 name = "aml-shared"
@@ -54,6 +67,21 @@ dependencies = [
 requires-dist = [
     { name = "jsonschema", specifier = "==4.26.0" },
     { name = "pyyaml", specifier = "==6.0.3" },
+]
+
+[[package]]
+name = "aml-stubs"
+version = "0.1.0"
+source = { editable = "stubs" }
+dependencies = [
+    { name = "aml-data" },
+    { name = "aml-shared" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "aml-data", editable = "data" },
+    { name = "aml-shared", editable = "app/shared" },
 ]
 
 [[package]]

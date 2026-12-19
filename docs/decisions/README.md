@@ -51,3 +51,5 @@ Each has five headings: Context, Decision, Why, Consequences and Status.
 | 0043 | [Deploy matrix](0043-deploy-matrix.md) | Delivery | Accepted |
 | 0044 | [Flag names and alert-type flags](0044-flag-names.md) | Flags | Accepted |
 | 0045 | [Contract details](0045-contract-details.md) | Build | Accepted |
+| 0046 | [Golden set mix](0046-golden-set-mix.md) | Data | Accepted |
+| 0047 | [Stubs package and case system extras](0047-stubs-package.md) | Data | Accepted |

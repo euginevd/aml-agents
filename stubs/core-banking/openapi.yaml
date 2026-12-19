@@ -123,6 +123,7 @@ components:
           properties:
             name: {type: string}
             account_id: {type: [string, 'null'], description: Set when the counterparty banks with us}
+            customer_id: {type: [string, 'null'], description: The counterparty's customer ID when they bank with us}
             account_number: {type: [string, 'null'], description: External account; masked by the tools}
             institution: {type: string}
             country: {type: string, pattern: '^[A-Z]{2}$'}
