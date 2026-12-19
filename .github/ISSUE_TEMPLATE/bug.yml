@@ -1,0 +1,15 @@
+name: Bug
+description: Something in the code doesn't do what the spec or a decision record says.
+labels: ["type: bug"]
+body:
+  - type: textarea
+    id: what
+    attributes: { label: What happened, description: "And what the spec or decision record says should happen." }
+    validations: { required: true }
+  - type: input
+    id: where
+    attributes: { label: Folder or file }
+    validations: { required: true }
+  - type: textarea
+    id: repro
+    attributes: { label: How to reproduce, description: "A failing test, eval case or command." }
