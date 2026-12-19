@@ -3,13 +3,22 @@
 
 *                        @bank/aml-agents
 
+# The rules and the intent
+/AGENTS.md               @bank/aml-agents @bank/security
+/docs/intent.md          @bank/aml-compliance
+/.claude/                @bank/security
+
 # What the agents are told, and how they're scored
 /app/agents/*/prompt.md  @bank/aml-model-owners
 /evals/                  @bank/aml-model-owners
+/app/agents/*/agent.yaml @bank/aml-model-owners
 
 # AML policy knowledge and the report format
 /knowledge/              @bank/aml-compliance
 /schemas/smr.v1.json     @bank/aml-compliance
+
+# The kill switch and the other flags
+/flags/                  @bank/aml-agents @bank/aml-compliance
 
 # Tool rules
 /policies/               @bank/security

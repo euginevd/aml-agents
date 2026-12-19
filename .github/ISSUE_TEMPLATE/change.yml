@@ -1,0 +1,21 @@
+name: Change
+description: A change to an agent, prompt, tool, policy, schema, the workflow, infra or the pipeline.
+labels: ["type: change"]
+body:
+  - type: textarea
+    id: what
+    attributes: { label: What should change, description: "And which folders it touches." }
+    validations: { required: true }
+  - type: textarea
+    id: why
+    attributes: { label: Why, description: "The spec section, decision record or finding behind it." }
+    validations: { required: true }
+  - type: checkboxes
+    id: impact
+    attributes:
+      label: Impact
+      options:
+        - label: Changes what an agent is told, sees or can call (needs passing evals and the model owners)
+        - label: Changes a tool's scope, the Cedar policy or a guardrail (needs security)
+        - label: Changes the SMR format or the AML knowledge (needs compliance)
+        - label: Switches on a workflow, the prod deploy or a check

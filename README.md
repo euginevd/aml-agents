@@ -100,7 +100,7 @@ The six agents and their tools:
 | [`tests/`](tests/) | Unit, contract, integration and pipeline tests |
 | [`stubs/`](stubs/) | Stand-ins for the bank's systems and the case system web app, and the model double |
 | [`data/`](data/) | The synthetic bank generator |
-| [`docs/`](docs/) | [Intent](docs/intent.md), [decisions](docs/decisions/README.md), [spec](docs/spec/), [runbooks](docs/runbooks/README.md) and [guides](docs/guides/) |
+| [`docs/`](docs/) | [Intent](docs/intent.md), [decisions](docs/decisions/README.md), [spec](docs/spec/), [runbooks](docs/runbooks/README.md), [guides](docs/guides/) and [lessons](docs/lessons.md) |
 | [`AGENTS.md`](AGENTS.md) | Rules for coding agents |
 
 ## Test it

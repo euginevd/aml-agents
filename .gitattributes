@@ -3,3 +3,13 @@
 *.tftest.hcl linguist-language=HCL
 *.png binary
 *.jpg binary
+*.webp binary
+*.svg text
+# Generated: rebuilt by `just generate` and checked by `just check`, so the diffs collapse in pull requests
+flags/dev.json linguist-generated
+flags/test.json linguist-generated
+flags/prod.json linguist-generated
+flags/validator.schema.json linguist-generated
+infra/gateway-tools.json linguist-generated
+uv.lock linguist-generated
+**/package-lock.json linguist-generated
