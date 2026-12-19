@@ -7,6 +7,7 @@ dependencies = ["aml-shared", "aml-data", "aml-workflow", "strands-agents==1.70.
 
 [project.scripts]
 aml-stubs = "aml_stubs.server:main"
+aml-demo = "aml_stubs.demo:main"
 
 [build-system]
 requires = ["hatchling==1.27.0"]

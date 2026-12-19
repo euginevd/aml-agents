@@ -41,6 +41,10 @@ generate:
 data seed="2026":
     uv run aml-data --seed {{seed}} --out data/out
 
+# Run one synthetic alert through the real workflow and agents on this machine (default: the money mule proof case)
+demo scenario="mule_proof_case" decision="approve":
+    uv run aml-demo --scenario {{scenario}} --decision {{decision}}
+
 # Run the stubs and the case system web app on http://127.0.0.1:8100
 stubs: web-install
     npm --prefix {{web}} run build
