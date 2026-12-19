@@ -64,7 +64,15 @@ def decide(messages: list[dict[str, Any]], tools: list[str]) -> Turn:
     grounds += [
         f for f in facts if f["id"].startswith("F-TXN") and f["source"]["field"] in ("type", "direction", "opened_on")
     ]
-    other = [_s(f) for f in planted][:5]
+    # A list match that isn't strong enough to escalate is still reported, so the analyst sees it was considered.
+    weak = [
+        f
+        for f in facts
+        if f["source"]["system"] == "screening"
+        and f["source"]["record_id"].startswith(("SAN-", "PEP-"))
+        and f not in matches
+    ]
+    other = [_s(f) for f in weak][:10] + [_s(f) for f in planted][:5]
     other += [
         _note(f"Not done by {d['agent']}: {c['check']}, because {c['reason']}."[:600])
         for d in t["findings"]

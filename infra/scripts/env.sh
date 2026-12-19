@@ -39,15 +39,26 @@ for v in TF_VAR_gateway_id TF_VAR_memory_id; do
   case "${!v}" in "" | None) echo "::error::${v#TF_VAR_} not found: has the landing zone vended ${TARGET_ENVIRONMENT}?" >&2; exit 1 ;; esac
 done
 
-# The policy engine is optional until the landing zone vends it (decision 0073): empty means the Lambda's Cedar check
-# stands alone and no gateway policies are written.
+# The policy engine is optional in dev and test until the landing zone vends it (decision 0073): empty means the
+# Lambda's Cedar check stands alone and no gateway policies are written. Prod fails closed (decision 0081).
 engine_name="amla_${TARGET_ENVIRONMENT}_syd_tools_policy"
 TF_VAR_policy_engine_id="${POLICY_ENGINE_ID:-$(aws bedrock-agentcore-control list-policy-engines --region "$AWS_REGION" \
   --query "policyEngines[?name=='${engine_name}'].policyEngineId | [0]" --output text)}"
 case "$TF_VAR_policy_engine_id" in None) TF_VAR_policy_engine_id="" ;; esac
 export TF_VAR_policy_engine_id
 if [ -z "$TF_VAR_policy_engine_id" ]; then
+  if [ "$TARGET_ENVIRONMENT" = "prod" ]; then
+    echo "::error::No policy engine named ${engine_name}: prod needs AgentCore Policy enforcing at the Gateway." >&2
+    exit 1
+  fi
   echo "::notice::No policy engine named ${engine_name}: Cedar is checked in the tools Lambda only." >&2
+elif [ "$TARGET_ENVIRONMENT" = "prod" ]; then
+  mode="$(aws bedrock-agentcore-control get-gateway --region "$AWS_REGION" --gateway-identifier "$TF_VAR_gateway_id" \
+    --query "policyEngineConfiguration.mode" --output text)"
+  if [ "$mode" != "ENFORCE" ]; then
+    echo "::error::The prod Gateway's policy engine is in ${mode:-no} mode, not ENFORCE." >&2
+    exit 1
+  fi
 fi
 
 terraform -chdir="$INFRA" init -input=false \

@@ -135,12 +135,15 @@ class _Body:
 class _FakeAppConfigData:
     def __init__(self, bodies: list[bytes]) -> None:
         self.bodies, self.sessions, self.tokens = bodies, [], []
+        self.down = False
 
     def start_configuration_session(self, **kwargs: object) -> dict[str, str]:
         self.sessions.append(kwargs)
         return {"InitialConfigurationToken": "t0"}
 
     def get_latest_configuration(self, ConfigurationToken: str) -> dict[str, object]:  # noqa: N803 - boto3 shape
+        if self.down:
+            raise ConnectionError("AppConfig unavailable")
         self.tokens.append(ConfigurationToken)
         n = len(self.tokens)
         return {"NextPollConfigurationToken": f"t{n}", "Configuration": _Body(self.bodies[n - 1])}
@@ -152,7 +155,8 @@ def test_appconfig_reader_keeps_last_flags_when_unchanged() -> None:
     on = json.dumps({"agents_enabled": {"enabled": True}, "agent_triage_enabled": {"enabled": True}}).encode()
     off = json.dumps({"agents_enabled": {"enabled": False}, "agent_triage_enabled": {"enabled": True}}).encode()
     fake = _FakeAppConfigData([on, b"", off])
-    read = AppConfigReader(fake, "amla-dev", "dev", "flags")
+    t = iter([0.0, 20.0, 40.0])
+    read = AppConfigReader(fake, "amla-dev", "dev", "flags", clock=lambda: next(t))
     assert read().agent_on("triage")
     assert read().agent_on("triage")  # empty body: nothing changed
     assert not read().agent_on("triage")  # kill switch flipped
@@ -165,3 +169,39 @@ def test_appconfig_reader_fails_without_flags() -> None:
 
     with pytest.raises(RuntimeError):
         AppConfigReader(_FakeAppConfigData([b""]), "a", "e", "p")()
+
+
+def test_appconfig_reader_polls_no_faster_than_the_session_allows() -> None:
+    from aml_workflow.flags import AppConfigReader
+
+    on = json.dumps({"agents_enabled": {"enabled": True}}).encode()
+    off = json.dumps({"agents_enabled": {"enabled": False}}).encode()
+    fake = _FakeAppConfigData([on, off])
+    now = {"t": 0.0}
+    read = AppConfigReader(fake, "a", "e", "p", clock=lambda: now["t"])
+    assert read().on("agents_enabled")
+    now["t"] = 10.0
+    assert read().on("agents_enabled") and len(fake.tokens) == 1  # inside the 15-second poll interval
+    now["t"] = 16.0
+    assert not read().on("agents_enabled") and len(fake.tokens) == 2  # the kill switch shows within one interval
+
+
+def test_appconfig_outage_keeps_last_flags_briefly_then_fails_closed() -> None:
+    """Stale flags are used for at most a minute; after that the kill switch reads as on (decision 0081)."""
+    from aml_workflow.flags import AppConfigReader
+
+    on = json.dumps({"agents_enabled": {"enabled": True}, "agent_triage_enabled": {"enabled": True}}).encode()
+    fake = _FakeAppConfigData([on])
+    now = {"t": 0.0}
+    read = AppConfigReader(fake, "a", "e", "p", clock=lambda: now["t"])
+    assert read().agent_on("triage")
+    fake.down = True
+    now["t"] = 30.0
+    assert read().agent_on("triage")  # AppConfig down for 30 seconds: last flags still stand
+    now["t"] = 61.0
+    flags = read()
+    assert not flags.on("agents_enabled") and flags.on("agent_triage_enabled")  # only the kill switch is forced
+    fake.down = False
+    fake.bodies.append(b"")
+    now["t"] = 70.0
+    assert read().agent_on("triage")  # back as soon as AppConfig answers again

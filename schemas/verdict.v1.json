@@ -20,7 +20,7 @@
         "required": ["check", "passed", "reason"],
         "additionalProperties": false,
         "properties": {
-          "check": {"type": "string", "enum": ["fact_match", "citation", "completeness", "tipping_off", "consistency"]},
+          "check": {"type": "string", "enum": ["fact_match", "citation", "material_omission", "completeness", "tipping_off", "consistency"]},
           "passed": {"type": "boolean"},
           "by": {"type": "string", "enum": ["code", "model"], "description": "Code matches facts; the model judges completeness and tipping-off risk"},
           "sentence": {"type": "string", "maxLength": 600},

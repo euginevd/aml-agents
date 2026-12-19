@@ -5,15 +5,24 @@ One line per user-facing change, in [Keep a Changelog](https://keepachangelog.co
 ## Unreleased
 
 ### Added
+- Red-team cases for fabricated amounts, fabricated findings, poisoned leads and an omitted sanctions match, and a Checker code check for material omissions (decision 0081).
+- Regulatory, evaluation, recovery and control status guides, and a trust boundary diagram in the README.
+- An alarm when a decision is refused for not matching the draft, analyst or alert.
 - `just new-role <name> <service>` scaffolds an IAM role through the landing zone's app-role module, and `just check` refuses raw roles, admin policies and `*` on `*` (decision 0080).
 - Draw.io diagrams of how an alert flows and what the repo builds, in the landing zone's design system.
 - Pull request and issue templates, `.claude/settings.json` deny rules and `docs/lessons.md`, on the landing-zones pattern.
-- Cedar at the Gateway through AgentCore Policy, generated from the tool registry, in front of the check in the tools Lambda. Written once the landing zone vends the policy engine (decision 0080).
+- Cedar at the Gateway through AgentCore Policy, generated from the tool registry, in front of the check in the tools Lambda. Written once the landing zone vends the policy engine (decision 0073).
 - Online evaluation with AgentCore Evaluations: built-in judges and a tipping-off judge score live dev and test traces; prod samples 10% once the model owner signs off (decision 0074).
 - Agent spans exported through OpenTelemetry to AgentCore Observability (decision 0075).
 - Decision records for every AgentCore building block, including the ones not used: Code Interpreter, Browser, Harness and the token vault (decisions 0076 to 0079).
 
 ### Changed
+- Prod refuses to plan or deploy unless the Gateway's policy engine is attached in `ENFORCE` mode (decision 0081).
+- Each agent role may call a model only with its own pinned guardrail version (IAM `bedrock:GuardrailIdentifier`), and the runtime no longer falls back to the DRAFT guardrail.
+- Agents no longer use AgentCore Memory, so nothing carries between cases.
+- Container base images are pinned by digest and Python dependencies installed with hashes.
+- Eval reports say whether they ran on the model double or a real model.
+- The README leads with the problem, the architecture and where the agents stop, and calls this a production-oriented reference implementation that hasn't been deployed.
 - Every IAM role, the six agent roles included, and each agent's workload identity are built here inside the landing zone's permissions boundary, instead of looked up (decision 0080). The pipeline passes `PERMISSIONS_BOUNDARY_ARN`.
 - The app code is `amla`, so every vended name and resource starts `amla-<env>`, and the mandatory tags are the landing zone's six (decision 0071).
 - `docs/intent.md` and the spec name the accounts amla-dev, amla-test and amla-prod, approved by the owner.
@@ -23,6 +32,12 @@ One line per user-facing change, in [Keep a Changelog](https://keepachangelog.co
 - Commits and pull requests carry the human author only, with no AI co-author lines (AGENTS.md rule 20).
 
 ### Fixed
+- The workflow refuses an approval that doesn't name the assigned analyst, the alert and the exact draft, and records the refusal.
+- A repeated assignment event starts no second run.
+- The kill switch and alert-type switches are read again just before the package reaches the analyst, and flags older than 60 seconds in an AppConfig outage turn the agents off.
+- Token budgets per agent and per alert are passed to every model call.
+- A finding that doesn't match its source record is flagged to the analyst even when the draft doesn't cite it.
+- Tool audit lines no longer hold free-text values or task tokens, and the tools Lambda refuses grant records that aren't an agent's.
 - The source record check matches amounts, dates and IDs in list fields as whole values, so $500 no longer passes against $5,000.
 - Leads must be IDs a tool returned that round; any other lead is dropped and shown as an open question.
 - Per-alert-type switches are read at every agent step, so they reach runs already going.

@@ -50,3 +50,29 @@ def test_grant_sets_caller_and_scope(bank: Bank) -> None:
         "denied_by_policy"
     )
     assert handle({"account_id": "ACC-000085"}, "account_lookup", grants, kw)["error"] == "denied_by_policy"
+
+
+def test_the_gateway_path_never_acts_as_the_workflow(bank: Bank) -> None:
+    """A grant naming the workflow, or anything but an agent, opens nothing through the Gateway target, so a direct
+    call can't reach save_package, hold_task_token or close_alert (decision 0081)."""
+    kw = {"transport": InProcessTransport(bank)}
+    pc = scenario_alert("mule_proof_case")
+    grants = Grants({"wf": grant("aml-workflow"), "x": grant("someone")})
+    for g in ("wf", "x"):
+        out = handle({"_run": g, "alert_id": pc["alert_id"]}, "close_alert", grants, kw)
+        assert out == {"ok": False, "error": "denied_by_policy", "detail": "the grant isn't an agent's"}
+        assert handle({"_run": g, "alert_id": pc["alert_id"]}, "read_alert", grants, kw)["ok"] is False
+
+
+def test_a_run_claim_in_the_grant_table_is_not_a_grant() -> None:
+    from aml_tools.lambda_handler import DynamoGrantStore
+
+    class Table:
+        def get_item(self, **kw: Any) -> dict[str, Any]:
+            key = kw["Key"]["grant_id"]["S"]
+            if key.startswith("run#"):
+                return {"Item": {"grant_id": {"S": key}, "owner": {"S": "exec-1"}}}
+            return {}
+
+    store = DynamoGrantStore("grants", Table())
+    assert store.get("run#ALT-000001#ANL-0001") is None and store.get("missing") is None

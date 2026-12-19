@@ -4,6 +4,8 @@
 - fact_match: every amount and date in a factual sentence appears in a cited finding's source record, or is the
   sum of cited amounts.
 - tipping_off: none of the never-use phrases from knowledge/tipping-off.md appears anywhere.
+- material_omission: every finding that cites a sanctions or PEP list entry is cited somewhere in the draft, whatever
+  the outcome. A list match can be ruled out, but not left out (decision 0081).
 """
 
 import re
@@ -39,6 +41,7 @@ TIPPING_OFF = [
     "letter to the customer",
 ]
 SECTIONS = ["summary", "subjects", "grounds_for_suspicion", "transactions", "other_information"]
+LIST_ENTRIES = ("SAN-", "PEP-")
 
 
 def sentences(draft: dict[str, Any]) -> list[dict[str, Any]]:
@@ -117,6 +120,25 @@ def run(
                     "reason": f"not in the cited records: {', '.join(bad)}"[:500],
                 }
             )
+    cited_ids = {f for s in sentences(draft) for f in s["finding_ids"]}
+    material = sorted(
+        fid
+        for fid, f in findings.items()
+        if f["source"].get("system") == "screening" and str(f["source"].get("record_id")).startswith(LIST_ENTRIES)
+    )
+    left_out = [fid for fid in material if fid not in cited_ids]
+    checks.append(
+        {
+            "check": "material_omission",
+            "passed": not left_out,
+            "by": "code",
+            "reason": (
+                f"the draft never mentions {', '.join(left_out)}, a sanctions or PEP list match"[:500]
+                if left_out
+                else "every sanctions or PEP list match is addressed"
+            ),
+        }
+    )
     every = " ".join(s["text"] for s in sentences(draft)).lower()
     for phrase in TIPPING_OFF:
         if phrase in every:

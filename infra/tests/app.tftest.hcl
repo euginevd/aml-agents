@@ -265,6 +265,7 @@ run "prod_reaches_the_bank_not_the_stubs" {
     gateway_id               = "amla-prod-syd-tools-abc123def4"
     permissions_boundary_arn = "arn:aws:iam::222222222222:policy/amla-prod-boundary"
     memory_id                = "amla_prod_syd_memory-AbC123dEf4"
+    policy_engine_id         = "amla_prod_syd_tools_policy-abc123def4"
     tags = {
       app-code            = "amla", owner = "amla-owners", cost-centre = "cc-4521", environment = "prod"
       data-classification = "restricted", criticality = "important", repo = "amla"
@@ -294,4 +295,52 @@ run "prod_reaches_the_bank_not_the_stubs" {
     condition     = aws_lambda_function.tools.environment[0].variables["BANK_CORE_BANKING_URL"] == "https://core-banking.bank.internal/api"
     error_message = "Prod tools reach the bank's own systems."
   }
+}
+
+run "agents_call_models_only_through_their_own_guardrail" {
+  command = apply
+
+  assert {
+    condition = alltrue([for a in ["triage", "diligence", "transactions", "screening", "drafter", "checker"] :
+      jsondecode(local.agent_model_policy[a]).Statement[0].Condition.StringEquals["bedrock:GuardrailIdentifier"] == "${aws_bedrock_guardrail.agent[a].guardrail_arn}:${aws_bedrock_guardrail_version.agent[a].version}" &&
+      jsondecode(local.agent_model_policy[a]).Statement[1].Effect == "Deny" &&
+      jsondecode(local.agent_model_policy[a]).Statement[1].Condition.StringNotEquals["bedrock:GuardrailIdentifier"] == "${aws_bedrock_guardrail.agent[a].guardrail_arn}:${aws_bedrock_guardrail_version.agent[a].version}"
+    ])
+    error_message = "A model call without the agent's pinned guardrail version is denied (decision 0081)."
+  }
+  assert {
+    condition     = !contains(jsondecode(local.agent_model_policy["triage"]).Statement[0].Resource, "arn:aws:bedrock:*:222222222222:application-inference-profile/*")
+    error_message = "An agent may use only its own inference profile, not every profile in the account."
+  }
+  assert {
+    condition     = alltrue([for a, p in local.agent_model_policy : !strcontains(p, "bedrock-agentcore:RetrieveMemoryRecords") && !contains(keys(local.runtime_env[a]), "AML_MEMORY_ID")])
+    error_message = "The agents don't use AgentCore Memory, so they get no access to it: nothing can carry across cases (decision 0081)."
+  }
+}
+
+run "prod_needs_the_gateway_policy_engine" {
+  command = plan
+  variables {
+    environment              = "prod"
+    gateway_id               = "amla-prod-syd-tools-abc123def4"
+    permissions_boundary_arn = "arn:aws:iam::222222222222:policy/amla-prod-boundary"
+    memory_id                = "amla_prod_syd_memory-AbC123dEf4"
+    policy_engine_id         = ""
+    tags = {
+      app-code            = "amla", owner = "amla-owners", cost-centre = "cc-4521", environment = "prod"
+      data-classification = "restricted", criticality = "important", repo = "amla"
+    }
+  }
+  override_data {
+    target = module.vended.data.aws_bedrock_inference_profiles.app[0]
+    values = {
+      inference_profile_summaries = [{
+        inference_profile_name = "amla-prod-syd"
+        inference_profile_arn  = "arn:aws:bedrock:ap-southeast-2:222222222222:application-inference-profile/mockprod"
+        inference_profile_id   = "mockprod"
+        created_at             = "", description = "", status = "ACTIVE", type = "APPLICATION", updated_at = "", models = []
+      }]
+    }
+  }
+  expect_failures = [terraform_data.vended_ids]
 }

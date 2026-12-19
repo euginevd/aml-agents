@@ -58,3 +58,17 @@ def decided(environment: str, alert_id: str, decision: str, recommended: str | N
         decision=decision,
         recommended=recommended,
     )
+
+
+def decision_refused(environment: str, alert_id: str, problems: list[str]) -> dict[str, Any]:
+    return emf(
+        environment,
+        {"DecisionsRefused": (1.0, "Count")},
+        event="decision_refused",
+        alert_id=alert_id,
+        problems=problems[:5],
+    )
+
+
+def duplicate_run(environment: str, alert_id: str) -> dict[str, Any]:
+    return emf(environment, {"DuplicateRuns": (1.0, "Count")}, event="duplicate_run", alert_id=alert_id)

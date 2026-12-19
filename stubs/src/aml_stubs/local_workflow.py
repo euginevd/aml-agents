@@ -15,7 +15,7 @@ from aml_workflow.flags import Flags
 from aml_workflow.invoke import LocalInvoker
 from aml_workflow.local import Execution
 from aml_workflow.local_run import execution
-from aml_workflow.steps import Deps
+from aml_workflow.steps import Deps, MemoryClaims
 from aml_workflow.store import MemoryStore
 from strands.models.model import Model
 
@@ -46,6 +46,7 @@ class LocalSystem:
     grants: dict[str, dict[str, Any]] = field(default_factory=dict)
     issued: dict[str, dict[str, Any]] = field(default_factory=dict)  # every grant the run wrote, kept for evals
     metrics: list[dict[str, Any]] = field(default_factory=list)
+    claims: MemoryClaims = field(default_factory=MemoryClaims)
 
     def __post_init__(self) -> None:
         self.docs = MemoryStore()
@@ -87,6 +88,7 @@ class LocalSystem:
             now=self.now,
             emit=self.metrics.append,
             environment="local",
+            claims=self.claims,
         )
 
     def _on_event(self, event: dict[str, Any]) -> None:

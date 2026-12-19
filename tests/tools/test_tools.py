@@ -345,3 +345,17 @@ def test_list_fields_match_whole_values_not_fragments() -> None:
     note = "Customer says the deposits are takings from a weekend market stall."
     assert _same([note], note)
     assert _same([note], "takings from a weekend market stall")
+
+
+def test_audit_lines_hold_ids_not_customer_text_or_tokens() -> None:
+    """Tool audit lines go to CloudWatch and the audit bucket: cited values (which can be names or quoted notes)
+    and the workflow's task token stay out of them (decision 0081)."""
+    from aml_tools.gateway import _loggable
+
+    source = {"system": "customer_kyc", "record_id": "CUS-000089", "field": "name", "value": "Jane Citizen"}
+    assert _loggable({"source": source}) == {"source": {k: v for k, v in source.items() if k != "value"}}
+    assert _loggable({"alert_id": "ALT-000001", "task_token": "secret"}) == {"alert_id": "ALT-000001"}
+    assert _loggable({"alert_id": "ALT-000001", "package": {}, "rollout_stage": "shadow"}) == {
+        "alert_id": "ALT-000001",
+        "rollout_stage": "shadow",
+    }

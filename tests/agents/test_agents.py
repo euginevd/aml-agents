@@ -252,6 +252,9 @@ def test_bedrock_model_uses_profile_and_guardrail(monkeypatch: pytest.MonkeyPatc
     assert cfg["model_id"] == env["AML_MODEL_PROFILE_ARN"]
     assert cfg["guardrail_id"] == "gr-123" and cfg["guardrail_version"] == "3"
     assert cfg["temperature"] == 0.2
+    # no silent fallback to the guardrail's DRAFT version, which the agent's role would refuse anyway
+    with pytest.raises(KeyError):
+        make_model(load("drafter"), {k: v for k, v in env.items() if k != "AML_GUARDRAIL_VERSION_DRAFTER"})
 
 
 def test_extract_json() -> None:
@@ -301,6 +304,21 @@ def test_citations() -> None:
     assert [c["check"] for c in checks.run(draft_with(s("x", "F-TXN-1-01")), FINDINGS, bad) if not c["passed"]] == [
         "citation"
     ]
+
+
+def test_a_list_match_can_be_ruled_out_but_not_left_out() -> None:
+    """Material omission (decision 0081): every finding citing a sanctions or PEP entry must be cited in the draft."""
+    listed = FINDINGS | {
+        "F-SCR-1-02": {"id": "F-SCR-1-02", "source": {"system": "screening", "record_id": "SAN-00006", "value": "A B"}}
+    }
+    sources = SOURCES | {"F-SCR-1-02": {"matches": True, "values": ["A B"]}}
+    without = draft_with(s("On 2026-11-08 $9,610.04 was deposited.", "F-TXN-1-01"))
+    assert [c["check"] for c in checks.run(without, listed, sources) if not c["passed"]] == ["material_omission"]
+    ruled_out = draft_with(
+        s("On 2026-11-08 $9,610.04 was deposited.", "F-TXN-1-01"),
+        s("A name matched SAN-00006 but the date of birth couldn't be compared.", "F-SCR-1-02"),
+    )
+    assert [c["check"] for c in checks.run(ruled_out, listed, sources) if not c["passed"]] == []
 
 
 def test_tipping_off_phrase() -> None:

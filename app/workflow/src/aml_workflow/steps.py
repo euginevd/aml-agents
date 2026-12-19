@@ -4,7 +4,7 @@ documents go to the run store. Whatever fails, the alert reaches the analyst wit
 
 import uuid
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
 from typing import Any, Protocol
 
@@ -54,6 +54,20 @@ class GrantWriter(Protocol):
     def delete(self, grant_id: str) -> None: ...
 
 
+class RunClaims(Protocol):
+    def claim(self, key: str, owner: str, until: float) -> bool:
+        """True if `owner` now holds `key`, or already did; False if another owner holds it."""
+        ...
+
+
+class MemoryClaims:
+    def __init__(self) -> None:
+        self.held: dict[str, str] = {}
+
+    def claim(self, key: str, owner: str, until: float) -> bool:
+        return self.held.setdefault(key, owner) == owner
+
+
 @dataclass
 class Deps:
     store: RunStore
@@ -64,6 +78,7 @@ class Deps:
     now: Callable[[], datetime] = lambda: datetime.now(UTC)
     emit: Callable[[dict[str, Any]], None] = lambda line: None
     environment: str = "local"
+    claims: RunClaims = field(default_factory=MemoryClaims)
 
 
 def _iso(t: datetime) -> str:
@@ -106,13 +121,21 @@ def guard(deps: Deps, state: dict[str, Any], agent: str | None = None) -> Flags:
 
 
 # Intake ------------------------------------------------------------------------------------------------------
-def intake(deps: Deps, event: dict[str, Any]) -> dict[str, Any]:
+def intake(deps: Deps, params: dict[str, Any]) -> dict[str, Any]:
+    """`params` is {"event", "execution"}: the alert.assigned event and the Step Functions execution name."""
+    event = params["event"]
     schemas.validate("intake-event", event)
     d = event["detail"]
-    flags = deps.flags()
     now = deps.now()
-    minutes = int(flags.value("minutes_per_alert"))
     deadline = _parse(d["deadline_at"])
+    # EventBridge delivers at least once, and the case system may send an event twice. One execution per alert and
+    # analyst: a repeat ends at once, and a retry of this step inside the same execution still holds the claim.
+    claim = f"run#{d['alert_id']}#{d['assigned_analyst_id']}"
+    if not deps.claims.claim(claim, params["execution"], (deadline + timedelta(days=2)).timestamp()):
+        deps.emit(metrics.duplicate_run(deps.environment, d["alert_id"]))
+        return {"mode": "duplicate", "alert_id": d["alert_id"]}
+    flags = deps.flags()
+    minutes = int(flags.value("minutes_per_alert"))
     run = {
         "alert_id": d["alert_id"],
         "alert_type": d["alert_type"],
@@ -168,6 +191,7 @@ def triage(deps: Deps, state: dict[str, Any]) -> dict[str, Any]:
             {
                 "agent": "triage",
                 "trace_id": run["trace_id"],
+                "token_budget": token_budget(state, "triage"),
                 "input": {"alert": alert, "customer": customer, "guidance": guidance},
             },
             None,
@@ -180,6 +204,18 @@ def triage(deps: Deps, state: dict[str, Any]) -> dict[str, Any]:
         {k: alert[k] for k in ("alert_id", "alert_type", "raised_at", "customer_id", "account_ids", "transaction_ids")},
     )
     return _add_usage(state | {"new": scope}, "triage", res["usage"])
+
+
+def token_budget(state: dict[str, Any], agent: str, share: int = 1) -> int:
+    """Tokens this agent may use in this step: what's left of its own cap and of the alert's, whichever is smaller.
+    Investigators run side by side, so each gets a third of what's left of the alert (decision 0081)."""
+    run, usage = state["run"], state["usage"]
+    agent_left = int(run["tokens_per_agent"]) - int(usage["agent_tokens"].get(agent, 0))
+    alert_left = (int(run["tokens_per_alert"]) - int(usage["tokens"])) // share
+    return max(min(agent_left, alert_left), 0)
+
+
+BUDGET_SPENT_REASON = "the alert's token cap was reached before this step"
 
 
 def _add_usage(state: dict[str, Any], agent: str, usage: dict[str, int]) -> dict[str, Any]:
@@ -213,6 +249,11 @@ def investigate(deps: Deps, params: dict[str, Any]) -> dict[str, Any]:
         doc = _not_done(run, agent, rnd, plan, f"{agent.capitalize()} is switched off")
         deps.store.put(key, doc)
         return {"agent": agent, "status": doc["status"], "leads": [], "usage": {}}
+    budget = token_budget(state, agent, share=len(INVESTIGATORS))
+    if budget <= 0:
+        doc = _not_done(run, agent, rnd, plan, BUDGET_SPENT_REASON)
+        deps.store.put(key, doc)
+        return {"agent": agent, "status": doc["status"], "leads": [], "usage": {}}
     grant_id = uuid.uuid4().hex
     now = deps.now()
     deps.grants.put(
@@ -235,6 +276,7 @@ def investigate(deps: Deps, params: dict[str, Any]) -> dict[str, Any]:
                 "trace_id": run["trace_id"],
                 "grant_id": grant_id,
                 "tokens_used": used,
+                "token_budget": budget,
                 "input": {"task": task},
             },
             _scope(state),
@@ -304,6 +346,8 @@ def draft(deps: Deps, state: dict[str, Any]) -> dict[str, Any]:
     flags = guard(deps, state)
     if not flags.on("agent_drafter_enabled"):
         return state | {"draft_failed": True, "draft_reason": "The Drafter is switched off: there's no draft."}
+    if token_budget(state, "drafter") <= 0:
+        return state | {"draft_failed": True, "draft_reason": f"No draft: {BUDGET_SPENT_REASON}."}
     attempt = state["attempt"]
     plan = deps.store.get(_key(state, "plan.json"))
     feedback = deps.store.get(_key(state, f"verdict-{attempt - 1}.json")) if attempt > 1 else None
@@ -313,6 +357,7 @@ def draft(deps: Deps, state: dict[str, Any]) -> dict[str, Any]:
     payload = {
         "agent": "drafter",
         "trace_id": state["run"]["trace_id"],
+        "token_budget": token_budget(state, "drafter"),
         "input": {
             "alert_id": state["run"]["alert_id"],
             "plan": plan,
@@ -335,6 +380,8 @@ def check(deps: Deps, state: dict[str, Any]) -> dict[str, Any]:
     attempt = state["attempt"]
     if not flags.on("agent_checker_enabled"):
         return state | {"verdict": "skipped", "redraft": False}
+    if token_budget(state, "checker") <= 0:
+        return state | {"verdict": "over_budget", "redraft": False}
     d = deps.store.get(_key(state, f"draft-{attempt}.json"))
     findings = _findings(deps, state)
     gw = deps.workflow_tools(_scope(state))
@@ -348,6 +395,7 @@ def check(deps: Deps, state: dict[str, Any]) -> dict[str, Any]:
     payload = {
         "agent": "checker",
         "trace_id": state["run"]["trace_id"],
+        "token_budget": token_budget(state, "checker"),
         "input": {"draft": d, "findings": findings, "plan": plan, "source_checks": checks},
     }
     try:
@@ -367,6 +415,14 @@ NOT_DONE_BANNER = "Not done by {agent}: {check} ({reason})"
 
 def package(deps: Deps, state: dict[str, Any]) -> dict[str, Any]:
     run, attempt = state["run"], state["attempt"]
+    # The switches are read once more before anything the agents made reaches the analyst: a run switched off
+    # after its last agent step goes to the manual path, not to the analyst with a draft. The time budget isn't
+    # checked here, so work done in time is never thrown away for the seconds it takes to save it.
+    flags = deps.flags()
+    if not flags.on("agents_enabled"):
+        raise KillSwitchOn("the agents were switched off")
+    if not flags.on(f"alert_type_{run['alert_type']}_enabled"):
+        raise AlertTypeOff(f"the agents were switched off for {run['alert_type']} alerts")
     plan = deps.store.get(_key(state, "plan.json"))
     findings = _findings(deps, state)
     d = None if state.get("draft_failed") else deps.store.get(_key(state, f"draft-{attempt}.json"))
@@ -380,12 +436,21 @@ def package(deps: Deps, state: dict[str, Any]) -> dict[str, Any]:
             NOT_DONE_BANNER.format(agent=doc["agent"], check=c["check"], reason=c["reason"])[:300]
             for c in doc["checks_not_done"]
         ]
+    # Every finding's cited value was checked against its record before the Checker ran. One that didn't match is
+    # flagged here even when the draft doesn't cite it, because the analyst reads the findings too (decision 0081).
+    checked = deps.store.keys(_key(state, "source-checks-"))
+    if checked:
+        for fid, r in sorted(deps.store.get(checked[-1]).items()):
+            if not r.get("matches"):
+                banners.append(f"Finding {fid} doesn't match its source record ({r.get('reason', 'no reason')}).")
     if state.get("over_budget"):
         banners.append("The alert hit its token cap; later rounds didn't run.")
     if state.get("draft_failed"):
         banners.append(state.get("draft_reason", "There's no draft."))
     if state.get("verdict") == "skipped":
         banners.append("Not checked: the Checker is switched off, so this draft hasn't been checked.")
+    elif state.get("verdict") == "over_budget":
+        banners.append(f"Not checked: {BUDGET_SPENT_REASON}, so this draft hasn't been checked.")
     elif state.get("verdict") == "error":
         banners.append("The Checker's output failed its checks, so this draft hasn't been checked.")
     if state.get("verdict") == "fail":
@@ -484,10 +549,40 @@ def hold_token(deps: Deps, params: dict[str, Any]) -> dict[str, Any]:
     return {"held": True}
 
 
+def decision_problems(state: dict[str, Any]) -> list[str]:
+    """The decision that resumed the run must be for this alert, by the analyst the run was assigned to, and an
+    approval must name the exact draft this run saved. The case system checks the same; this side doesn't take its
+    word for it, because anything holding the task token could resume the run."""
+    d, run = state["decision"], state["run"]
+    problems = []
+    if not isinstance(d, dict) or d.get("decision") not in {"approve", "close", "escalate", "reject"}:
+        return ["the decision isn't one of approve, close, escalate or reject"]
+    if d.get("alert_id") != run["alert_id"]:
+        problems.append(f"the decision is for {d.get('alert_id')}, not {run['alert_id']}")
+    if d.get("analyst_id") != run["analyst_id"]:
+        problems.append("the decision wasn't made by the analyst this run was assigned to")
+    if d["decision"] == "approve" and (state.get("draft_hash") is None or d.get("draft_hash") != state["draft_hash"]):
+        problems.append("the approval doesn't name the draft this run saved")
+    return problems
+
+
 def decision(deps: Deps, state: dict[str, Any]) -> dict[str, Any]:
     """Writes the audit record. Closing goes through the case system, which refuses it without the analyst's
-    decision."""
+    decision. A decision that doesn't match the run is recorded as refused, acts on nothing, and raises an alarm."""
     d = state["decision"]
+    problems = decision_problems(state)
+    if problems:
+        record = {
+            "run": state["run"],
+            "package_status": state["package_status"],
+            "draft_hash": state["draft_hash"],
+            "decision": d,
+            "refused": problems,
+            "recorded_at": _iso(deps.now()),
+        }
+        deps.store.put(_key(state, "audit.json"), record)
+        deps.emit(metrics.decision_refused(deps.environment, state["run"]["alert_id"], problems))
+        return {"alert_id": state["run"]["alert_id"], "outcome": "refused"}
     if d["decision"] == "close":
         _tool(deps, state, "close_alert", {"alert_id": state["run"]["alert_id"]})
     record = {

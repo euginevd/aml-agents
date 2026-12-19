@@ -69,7 +69,8 @@ def bedrock_model(cfg: AgentConfig, env: Mapping[str, str] = os.environ) -> Mode
         temperature=cfg.temperature,
         max_tokens=cfg.max_tokens,
         guardrail_id=env[f"AML_GUARDRAIL_ID_{key}"],
-        guardrail_version=env.get(f"AML_GUARDRAIL_VERSION_{key}", "DRAFT"),
+        # A pinned version, never DRAFT: the agent's role only lets a call through with this exact version (0081).
+        guardrail_version=env[f"AML_GUARDRAIL_VERSION_{key}"],
         guardrail_trace="enabled",
         guardrail_redact_input=True,
         guardrail_redact_output=True,

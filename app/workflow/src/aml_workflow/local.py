@@ -119,6 +119,7 @@ class Execution:
     output: Any = None
     status: str = "RUNNING"
     sleeps: list[float] = field(default_factory=list)
+    name: str = field(default_factory=lambda: uuid.uuid4().hex)
 
     def start(self, data: Any) -> "Execution":
         self._run(self.definition, self.definition["StartAt"], data, top=True)
@@ -205,7 +206,7 @@ class Execution:
 
     def _task(self, machine: dict[str, Any], name: str, state: dict[str, Any], data: Any) -> Any:
         resource = state["Resource"]
-        context = {"Task": {"Token": f"token-{uuid.uuid4().hex[:12]}"}}
+        context = {"Task": {"Token": f"token-{uuid.uuid4().hex[:12]}"}, "Execution": {"Name": self.name}}
         payload = render(state["Parameters"], data, context) if "Parameters" in state else data
         if resource.startswith("arn:aws:states:::lambda:invoke"):
             fn_name, payload = payload["FunctionName"].split(":")[-1], payload["Payload"]

@@ -119,6 +119,21 @@ resource "aws_cloudwatch_metric_alarm" "tool_denials" {
   alarm_actions       = local.alarm_actions
 }
 
+resource "aws_cloudwatch_metric_alarm" "decision_refused" {
+  alarm_name          = "${local.name}-decision-refused"
+  alarm_description   = "A run was resumed with a decision that doesn't match its alert, analyst or draft, so nothing was acted on. Runbook: docs/runbooks/suspected-prompt-injection.md"
+  namespace           = local.ns
+  metric_name         = "DecisionsRefused"
+  dimensions          = local.dim
+  statistic           = "Sum"
+  period              = 60
+  evaluation_periods  = 1
+  threshold           = 0
+  comparison_operator = "GreaterThanThreshold"
+  treat_missing_data  = "notBreaching"
+  alarm_actions       = local.alarm_actions
+}
+
 resource "aws_cloudwatch_metric_alarm" "guardrail_spike" {
   for_each            = aws_bedrock_guardrail.agent
   alarm_name          = "${local.name}-guardrail-spike-${each.key}"

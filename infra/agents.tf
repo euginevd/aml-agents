@@ -20,29 +20,7 @@ module "agent_role" {
     }]
   })
   inline_policies = {
-    invoke-approved-models = jsonencode({
-      Version = "2012-10-17"
-      Statement = [
-        {
-          Sid      = "InvokeOwnProfile"
-          Effect   = "Allow"
-          Action   = ["bedrock:InvokeModel", "bedrock:InvokeModelWithResponseStream", "bedrock:Converse", "bedrock:ConverseStream"]
-          Resource = ["arn:aws:bedrock:*:${local.account_id}:application-inference-profile/*", "arn:aws:bedrock:*::foundation-model/*", "arn:aws:bedrock:*:*:inference-profile/au.*"]
-        },
-        {
-          Sid      = "Memory"
-          Effect   = "Allow"
-          Action   = ["bedrock-agentcore:CreateEvent", "bedrock-agentcore:GetEvent", "bedrock-agentcore:ListEvents", "bedrock-agentcore:RetrieveMemoryRecords"]
-          Resource = "arn:aws:bedrock-agentcore:*:${local.account_id}:memory/*"
-        },
-        {
-          Sid      = "Tools"
-          Effect   = "Allow"
-          Action   = "bedrock-agentcore:InvokeGateway"
-          Resource = "arn:aws:bedrock-agentcore:*:${local.account_id}:gateway/*"
-        },
-      ]
-    })
+    invoke-approved-models = local.agent_model_policy[each.key]
   }
 }
 
@@ -53,6 +31,35 @@ resource "aws_bedrockagentcore_workload_identity" "agent" {
 
 locals {
   investigators = ["diligence", "transactions", "screening"]
+  model_actions = ["bedrock:InvokeModel", "bedrock:InvokeModelWithResponseStream", "bedrock:Converse", "bedrock:ConverseStream"]
+  guardrail_ref = { for a in local.agents : a => "${aws_bedrock_guardrail.agent[a].guardrail_arn}:${aws_bedrock_guardrail_version.agent[a].version}" }
+  # Every model call must carry the agent's pinned guardrail version, so code in the runtime can't call the model
+  # without it (decision 0081). The deny also covers any other grant the role picks up.
+  agent_model_policy = { for a in local.agents : a => jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Sid       = "InvokeOwnProfileWithGuardrail"
+        Effect    = "Allow"
+        Action    = local.model_actions
+        Resource  = [local.profile_for[a], "arn:aws:bedrock:*::foundation-model/*", "arn:aws:bedrock:*:*:inference-profile/au.*"]
+        Condition = { StringEquals = { "bedrock:GuardrailIdentifier" = local.guardrail_ref[a] } }
+      },
+      {
+        Sid       = "NoModelCallWithoutGuardrail"
+        Effect    = "Deny"
+        Action    = local.model_actions
+        Resource  = "*"
+        Condition = { StringNotEquals = { "bedrock:GuardrailIdentifier" = local.guardrail_ref[a] } }
+      },
+      {
+        Sid      = "Tools"
+        Effect   = "Allow"
+        Action   = "bedrock-agentcore:InvokeGateway"
+        Resource = "arn:aws:bedrock-agentcore:*:${local.account_id}:gateway/*"
+      },
+    ]
+  }) }
   runtime_env = {
     for a in local.agents : a => merge(
       {
@@ -63,7 +70,6 @@ locals {
         "AML_MODEL_PROFILE_ARN_${upper(a)}" = local.profile_for[a]
         "AML_GUARDRAIL_ID_${upper(a)}"      = aws_bedrock_guardrail.agent[a].guardrail_id
         "AML_GUARDRAIL_VERSION_${upper(a)}" = aws_bedrock_guardrail_version.agent[a].version
-        AML_MEMORY_ID                       = module.vended.memory_id
         AML_WORKLOAD_IDENTITY               = aws_bedrockagentcore_workload_identity.agent[a].name
         AML_PROMPT_ARN                      = aws_bedrockagent_prompt.agent[a].arn
       },
@@ -72,7 +78,7 @@ locals {
   }
 }
 
-# What a runtime needs beyond its role's model, memory and tool policy: its image, its logs and traces, its
+# What a runtime needs beyond its role's model and tool policy: its image, its logs and traces, its
 # guardrail, the app's own Haiku and Opus profiles, and the key.
 resource "aws_iam_role_policy" "agent_runtime" {
   for_each = toset(local.agents)

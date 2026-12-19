@@ -14,6 +14,7 @@ from typing import Any, Protocol
 from aml_tools.gateway import ToolGateway
 from aml_tools.knowledge import BedrockKnowledgeBase
 from aml_tools.scope import Scope
+from aml_tools.tools import AGENT_TOOLS
 from aml_tools.transport import HttpTransport
 
 SEPARATOR = "___"
@@ -34,7 +35,10 @@ class DynamoGrantStore:
 
     def get(self, grant_id: str) -> dict[str, Any] | None:
         item = self.client.get_item(TableName=self.table, Key={"grant_id": {"S": grant_id}}, ConsistentRead=True)
-        return json.loads(item["Item"]["grant"]["S"]) if "Item" in item else None
+        if "grant" not in item.get("Item", {}):
+            return None  # no such item, or a run claim that shares the table (decision 0081)
+        grant: dict[str, Any] = json.loads(item["Item"]["grant"]["S"])
+        return grant
 
 
 def tool_name(context: Any) -> str:
@@ -51,6 +55,10 @@ def handle(
     if grant is None or grant["expires_at"] < (now or time.time()):
         print(json.dumps({"tool": name, "outcome": "no_grant", "alarm": True}))  # noqa: T201 - goes to CloudWatch
         return {"ok": False, "error": "denied_by_policy", "detail": "no live grant for this run"}
+    if grant.get("caller") not in AGENT_TOOLS:
+        # This door is for agents only: a grant naming the workflow (or anyone else) never opens its tools here.
+        print(json.dumps({"tool": name, "outcome": "not_an_agent_grant", "alarm": True}))  # noqa: T201
+        return {"ok": False, "error": "denied_by_policy", "detail": "the grant isn't an agent's"}
     scope = Scope(
         grant["alert_id"],
         grant["analyst_id"],

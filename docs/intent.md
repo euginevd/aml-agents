@@ -4,7 +4,7 @@
 
 *Typically a private repo; shown here as public for sharing purposes, with fictional names, policies and data.*
 
-aml-agents is a production-grade blueprint for AI agents that triage anti-money laundering (AML) alerts at a fictional Australian bank. The agents gather the evidence and draft a suspicious matter report (SMR); an analyst makes every decision and lodges every report. It runs on Amazon Bedrock AgentCore in its own AWS account, vended by the landing-zones repo, and is built so a bank could take it and run it.
+aml-agents is a production-oriented reference implementation of AI agents that triage anti-money laundering (AML) alerts at a fictional Australian bank. The agents gather the evidence and draft a suspicious matter report (SMR); an analyst makes every decision and lodges every report. It is built for Amazon Bedrock AgentCore in its own AWS account, vended by the landing-zones repo, so a bank could take it, prove it in its own environment and run it. It has not been deployed.
 
 *The agents do the legwork; the analyst decides and lodges (System context · bank systems, agents, analyst, AUSTRAC)*
 
@@ -174,7 +174,7 @@ What the landing zone vends into each account, from its ai-agent blueprint. This
 | Permissions boundary | amla-\<env>-boundary, the most any role this repo makes may do, as PERMISSIONS\_BOUNDARY\_ARN; this repo makes each agent's IAM role and workload identity inside it (decision 0080) |
 | Tool gateway | AgentCore Gateway aml-agents-\<env>-syd-tools (MCP, IAM auth) and its role; this repo adds the targets |
 | Models | Application inference profile aml-agents-\<env>-syd, copied from the au. profile; invocation logs to the log archive |
-| Memory | AgentCore Memory with a 30-day expiry and the account's key; this app keeps one session per case |
+| Memory | AgentCore Memory with a 30-day expiry and the account's key; vended, but this app doesn't use it and its agent roles can't reach it (decision 0081) |
 | Repo starter | README, AGENTS.md, infra/, app/, evals/ and a deploy workflow: plan on pull requests, evals/run.sh must pass, then deploy environment by environment with a reviewer on prod |
 | Platform-wide | Approved-model SCP (GR-13), no direct internet (GR-02), Bedrock Guardrails as a backstop, and the AI kill switch (an SCP on suspended accounts) |
 
