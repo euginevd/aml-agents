@@ -1,0 +1,26 @@
+# transactions: Transaction analysis. Agent with tools; maths runs as code tools.
+# Changing anything here, or prompt.md, is a pull request that runs the golden set (spec Agents 5).
+name: transactions
+version: 0.1.0
+owner: Model owner
+model:
+  # Pinned exact model, on an Australian (au.) inference profile so inference stays in Sydney and Melbourne.
+  family: sonnet
+  id: au.anthropic.claude-sonnet-5-5-v1:0
+  temperature: 0.0
+  max_tokens: 4096
+prompt:
+  file: prompt.md
+  # Bump the version when the prompt changes; the pipeline publishes it to Prompt Management under this number.
+  version: "1"
+  sha256: 245bddda34bf38f4e421269fa004a9c344f164780b74395ceff856da80208956
+tools:
+  - account_lookup
+  - transaction_query
+  - transaction_summary
+  - trace_flow
+limits:
+  tool_calls_per_round: 15
+  tokens_per_alert: 60000
+guardrail: aml-agents-transactions
+output_schema: findings

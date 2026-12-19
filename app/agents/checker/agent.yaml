@@ -1,0 +1,21 @@
+# checker: Checks the draft: code matches facts and citations, the model judges completeness, tipping-off and consistency.
+# Changing anything here, or prompt.md, is a pull request that runs the golden set (spec Agents 5).
+name: checker
+version: 0.1.0
+owner: Model owner
+model:
+  # Pinned exact model, on an Australian (au.) inference profile so inference stays in Sydney and Melbourne.
+  family: opus
+  id: au.anthropic.claude-opus-5-5-v1:0
+  temperature: 0.0
+  max_tokens: 4096
+prompt:
+  file: prompt.md
+  # Bump the version when the prompt changes; the pipeline publishes it to Prompt Management under this number.
+  version: "1"
+  sha256: b848eaded01e3d3c2732ddb86501fa59c96321352bf3bdf334e26bc251ab6be5
+tools: []
+limits:
+  tokens_per_alert: 60000
+guardrail: aml-agents-checker
+output_schema: verdict

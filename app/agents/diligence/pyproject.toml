@@ -1,0 +1,16 @@
+[project]
+name = "aml-agent-diligence"
+version = "0.1.0"
+description = "The diligence agent: Customer due diligence. Agent with tools."
+requires-python = "==3.12.*"
+dependencies = ["aml-runtime"]
+
+[build-system]
+requires = ["hatchling==1.27.0"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/aml_agent_diligence"]
+
+[tool.uv.sources]
+aml-runtime = { workspace = true }

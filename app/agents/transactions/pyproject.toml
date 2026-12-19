@@ -1,0 +1,16 @@
+[project]
+name = "aml-agent-transactions"
+version = "0.1.0"
+description = "The transactions agent: Transaction analysis. Agent with tools; maths runs as code tools."
+requires-python = "==3.12.*"
+dependencies = ["aml-runtime"]
+
+[build-system]
+requires = ["hatchling==1.27.0"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/aml_agent_transactions"]
+
+[tool.uv.sources]
+aml-runtime = { workspace = true }

@@ -3,7 +3,7 @@ name = "aml-stubs"
 version = "0.1.0"
 description = "Stub bank systems and case system over the synthetic bank. Dev, test and sandbox only; blocked in prod."
 requires-python = "==3.12.*"
-dependencies = ["aml-shared", "aml-data"]
+dependencies = ["aml-shared", "aml-data", "strands-agents==1.70.0"]
 
 [project.scripts]
 aml-stubs = "aml_stubs.server:main"
