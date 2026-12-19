@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aml-agents.bank.example.com/schemas/verdict.v1.json",
+  "title": "Verdict",
+  "description": "Checker to the workflow: pass or fail, with each failed check, the sentence and the reason.",
+  "type": "object",
+  "required": ["schema", "alert_id", "attempt", "result", "checks", "produced_by"],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {"const": "verdict.v1"},
+    "alert_id": {"$ref": "common.v1.json#/$defs/alert_id"},
+    "attempt": {"type": "integer", "minimum": 1, "maximum": 3},
+    "result": {"type": "string", "enum": ["pass", "fail"]},
+    "checks": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 200,
+      "items": {
+        "type": "object",
+        "required": ["check", "passed", "reason"],
+        "additionalProperties": false,
+        "properties": {
+          "check": {"type": "string", "enum": ["fact_match", "citation", "completeness", "tipping_off", "consistency"]},
+          "passed": {"type": "boolean"},
+          "by": {"type": "string", "enum": ["code", "model"], "description": "Code matches facts; the model judges completeness and tipping-off risk"},
+          "sentence": {"type": "string", "maxLength": 600},
+          "reason": {"type": "string", "minLength": 1, "maxLength": 500}
+        }
+      }
+    },
+    "produced_by": {"$ref": "common.v1.json#/$defs/produced_by"}
+  },
+  "if": {"properties": {"result": {"const": "pass"}}},
+  "then": {"properties": {"checks": {"items": {"properties": {"passed": {"const": true}}}}}},
+  "else": {"properties": {"checks": {"contains": {"properties": {"passed": {"const": false}}}}}}
+}

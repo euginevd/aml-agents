@@ -1,0 +1,76 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aml-agents.bank.example.com/schemas/findings.v1.json",
+  "title": "Findings",
+  "description": "One investigator's findings for one round, to the Drafter and Checker. A claim without a source can't enter a draft.",
+  "type": "object",
+  "required": ["schema", "alert_id", "agent", "round", "status", "findings", "leads", "open_questions", "checks_not_done", "produced_by"],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {"const": "findings.v1"},
+    "alert_id": {"$ref": "common.v1.json#/$defs/alert_id"},
+    "agent": {"$ref": "common.v1.json#/$defs/investigator"},
+    "round": {"type": "integer", "minimum": 1, "maximum": 3},
+    "status": {
+      "type": "string",
+      "enum": ["complete", "incomplete", "failed"],
+      "description": "incomplete when a limit stopped the agent or it came back empty; never read as nothing found"
+    },
+    "findings": {
+      "type": "array",
+      "maxItems": 60,
+      "items": {"$ref": "#/$defs/finding"}
+    },
+    "leads": {
+      "type": "array",
+      "maxItems": 20,
+      "description": "New parties or accounts for the next round; each must come from a finding",
+      "items": {"$ref": "#/$defs/lead"}
+    },
+    "open_questions": {
+      "type": "array",
+      "maxItems": 10,
+      "items": {"type": "string", "minLength": 1, "maxLength": 300}
+    },
+    "checks_not_done": {
+      "type": "array",
+      "maxItems": 10,
+      "items": {
+        "type": "object",
+        "required": ["check", "reason"],
+        "additionalProperties": false,
+        "properties": {
+          "check": {"type": "string", "minLength": 1, "maxLength": 64},
+          "reason": {"type": "string", "minLength": 1, "maxLength": 300}
+        }
+      }
+    },
+    "produced_by": {"$ref": "common.v1.json#/$defs/produced_by"}
+  },
+  "$defs": {
+    "finding": {
+      "type": "object",
+      "required": ["id", "agent", "claim", "source", "confidence"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"$ref": "common.v1.json#/$defs/finding_id"},
+        "agent": {"$ref": "common.v1.json#/$defs/investigator"},
+        "check": {"type": "string", "maxLength": 64, "description": "The plan check this finding answers"},
+        "claim": {"type": "string", "minLength": 1, "maxLength": 500},
+        "source": {"$ref": "common.v1.json#/$defs/source"},
+        "confidence": {"$ref": "common.v1.json#/$defs/confidence"}
+      }
+    },
+    "lead": {
+      "type": "object",
+      "required": ["kind", "id", "reason", "from_finding"],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {"type": "string", "enum": ["customer", "account"]},
+        "id": {"type": "string", "pattern": "^(CUS|ACC)-[0-9]{6}$"},
+        "reason": {"type": "string", "minLength": 1, "maxLength": 300},
+        "from_finding": {"$ref": "common.v1.json#/$defs/finding_id"}
+      }
+    }
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aml-agents.bank.example.com/schemas/case-package.v1.json",
+  "title": "Case package",
+  "description": "Workflow to the case system: everything the analyst sees, and what the audit record keeps.",
+  "type": "object",
+  "required": ["schema", "alert_id", "trace_id", "status", "banners", "plan", "findings", "draft", "verdict", "versions", "draft_hash", "created_at"],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {"const": "case-package.v1"},
+    "alert_id": {"$ref": "common.v1.json#/$defs/alert_id"},
+    "trace_id": {"$ref": "common.v1.json#/$defs/trace_id"},
+    "status": {
+      "type": "string",
+      "enum": ["ready", "checker_failed", "incomplete", "manual"],
+      "description": "ready: Checker passed. checker_failed: failed twice. incomplete: some checks not done. manual: agents off or down, work the alert by hand"
+    },
+    "banners": {
+      "type": "array",
+      "maxItems": 20,
+      "description": "What's missing, shown at the top of the alert. Never empty unless status is ready",
+      "items": {"type": "string", "minLength": 1, "maxLength": 300}
+    },
+    "plan": {"oneOf": [{"$ref": "plan.v1.json"}, {"type": "null"}]},
+    "findings": {"type": "array", "maxItems": 9, "items": {"$ref": "findings.v1.json"}},
+    "draft": {"oneOf": [{"$ref": "draft.v1.json"}, {"type": "null"}]},
+    "verdict": {"oneOf": [{"$ref": "verdict.v1.json"}, {"type": "null"}]},
+    "versions": {"type": "array", "maxItems": 6, "items": {"$ref": "common.v1.json#/$defs/produced_by"}},
+    "draft_hash": {
+      "oneOf": [{"$ref": "common.v1.json#/$defs/sha256"}, {"type": "null"}],
+      "description": "SHA-256 of the canonical draft JSON; the analyst's approval is bound to it"
+    },
+    "usage": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "tokens": {"type": "integer", "minimum": 0},
+        "seconds": {"type": "number", "minimum": 0},
+        "tool_calls": {"type": "integer", "minimum": 0}
+      }
+    },
+    "created_at": {"type": "string", "format": "date-time"}
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"status": {"const": "ready"}}},
+      "then": {"properties": {"draft": {"type": "object"}, "verdict": {"type": "object", "properties": {"result": {"const": "pass"}}}, "draft_hash": {"type": "string"}}},
+      "else": {"properties": {"banners": {"minItems": 1}}}
+    }
+  ]
+}

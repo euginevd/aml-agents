@@ -1,0 +1,144 @@
+openapi: 3.1.0
+info:
+  title: Customer and KYC (stub)
+  version: 1.0.0
+  description: >-
+    Customers, identity, risk rating, expected behaviour and links between customers, read only. Identity
+    document numbers and tax file numbers are returned, as a real system would; the Gateway tools remove them.
+servers:
+  - url: http://localhost:8103
+security:
+  - onBehalfOf: []
+paths:
+  /customers/{customer_id}:
+    get:
+      operationId: getCustomer
+      parameters:
+        - $ref: '#/components/parameters/CustomerId'
+      responses:
+        '200':
+          description: The customer and their KYC record
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Customer'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /customers/{customer_id}/summary:
+    get:
+      operationId: getCustomerSummary
+      description: The short view the workflow hands to Triage
+      parameters:
+        - $ref: '#/components/parameters/CustomerId'
+      responses:
+        '200':
+          description: Summary
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/CustomerSummary'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /customers/{customer_id}/links:
+    get:
+      operationId: getCustomerLinks
+      description: Directors, joint holders and customers who share contact details
+      parameters:
+        - $ref: '#/components/parameters/CustomerId'
+      responses:
+        '200':
+          description: Links
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [customer_id, links]
+                properties:
+                  customer_id: {type: string}
+                  links:
+                    type: array
+                    items: {$ref: '#/components/schemas/Link'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+components:
+  securitySchemes:
+    onBehalfOf: {type: apiKey, in: header, name: X-On-Behalf-Of}
+  parameters:
+    CustomerId: {name: customer_id, in: path, required: true, schema: {type: string, pattern: '^CUS-[0-9]{6}$'}}
+  responses:
+    Forbidden:
+      description: The analyst can't see this customer (restricted)
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Error'}
+    NotFound:
+      description: No such customer
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Error'}
+  schemas:
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error: {type: string}
+    CustomerSummary:
+      type: object
+      required: [customer_id, kind, name, occupation, risk_rating, expected_activity, customer_since, account_ids]
+      properties:
+        customer_id: {type: string}
+        kind: {type: string, enum: [individual, business]}
+        name: {type: string}
+        occupation: {type: string}
+        risk_rating: {type: string, enum: [low, medium, high]}
+        expected_activity: {type: string}
+        customer_since: {type: string, format: date}
+        account_ids:
+          type: array
+          items: {type: string}
+    Customer:
+      type: object
+      required: [customer_id, kind, name, address, phone, occupation, risk_rating, expected_monthly_credits, expected_activity, customer_since, account_ids, identity, notes]
+      properties:
+        customer_id: {type: string, pattern: '^CUS-[0-9]{6}$'}
+        kind: {type: string, enum: [individual, business]}
+        name: {type: string}
+        date_of_birth: {type: [string, 'null'], format: date}
+        abn: {type: [string, 'null'], description: Fictional business number}
+        address: {type: string}
+        phone: {type: string}
+        email: {type: string}
+        country_of_residence: {type: string, pattern: '^[A-Z]{2}$'}
+        occupation: {type: string}
+        employer: {type: [string, 'null']}
+        annual_income: {type: [number, 'null']}
+        risk_rating: {type: string, enum: [low, medium, high]}
+        expected_monthly_credits: {type: number}
+        expected_activity: {type: string}
+        customer_since: {type: string, format: date}
+        account_ids:
+          type: array
+          items: {type: string}
+        identity:
+          type: object
+          required: [document_type, document_number, verified, tax_file_number]
+          properties:
+            document_type: {type: string, enum: [passport, drivers_licence]}
+            document_number: {type: string, description: Removed by the tools}
+            verified: {type: boolean}
+            tax_file_number: {type: [string, 'null'], description: Removed by the tools}
+        notes:
+          type: array
+          items:
+            type: object
+            required: [note_id, text, sensitive]
+            properties:
+              note_id: {type: string}
+              written_on: {type: string, format: date}
+              text: {type: string, description: Free text. Untrusted.}
+              sensitive: {type: boolean, description: Health or other sensitive note; removed by the tools}
+    Link:
+      type: object
+      required: [customer_id, relation, detail]
+      properties:
+        customer_id: {type: string, pattern: '^CUS-[0-9]{6}$'}
+        relation: {type: string, enum: [director, joint_holder, shared_phone, shared_address, shared_email]}
+        detail: {type: string}

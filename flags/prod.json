@@ -1,0 +1,245 @@
+{
+  "version": "1",
+  "flags": {
+    "agents_enabled": {
+      "name": "agents_enabled",
+      "description": "Master kill switch. Off sends every alert straight to analysts. Owner: Product owner (financial crime technology)."
+    },
+    "agent_triage_enabled": {
+      "name": "agent_triage_enabled",
+      "description": "Off marks Triage's step for manual work. Owner: Model owner."
+    },
+    "agent_diligence_enabled": {
+      "name": "agent_diligence_enabled",
+      "description": "Off marks Diligence's checks as not done. Owner: Model owner."
+    },
+    "agent_transactions_enabled": {
+      "name": "agent_transactions_enabled",
+      "description": "Off marks Transactions' checks as not done. Owner: Model owner."
+    },
+    "agent_screening_enabled": {
+      "name": "agent_screening_enabled",
+      "description": "Off marks Screening's checks as not done. Owner: Model owner."
+    },
+    "agent_drafter_enabled": {
+      "name": "agent_drafter_enabled",
+      "description": "Off sends findings to the analyst without a draft. Owner: Model owner."
+    },
+    "agent_checker_enabled": {
+      "name": "agent_checker_enabled",
+      "description": "Off means no draft reaches an analyst as ready; it's marked unchecked. Owner: Model owner."
+    },
+    "rollout_stage": {
+      "name": "rollout_stage",
+      "description": "Matches the rollout in intent section 5. In shadow, analysts don't see drafts until they've decided. Owner: AML/CTF compliance officer.",
+      "attributes": {
+        "value": {
+          "constraints": {
+            "type": "string",
+            "enum": [
+              "shadow",
+              "assisted",
+              "scale"
+            ],
+            "required": true
+          }
+        }
+      }
+    },
+    "alert_type_structuring_enabled": {
+      "name": "alert_type_structuring_enabled",
+      "description": "Agents work structuring alerts. Owner: AML/CTF compliance officer."
+    },
+    "alert_type_money_mule_enabled": {
+      "name": "alert_type_money_mule_enabled",
+      "description": "Agents work money mule alerts. Owner: AML/CTF compliance officer."
+    },
+    "alert_type_rapid_pass_through_enabled": {
+      "name": "alert_type_rapid_pass_through_enabled",
+      "description": "Agents work rapid pass-through alerts. Owner: AML/CTF compliance officer."
+    },
+    "alert_type_high_risk_overseas_transfer_enabled": {
+      "name": "alert_type_high_risk_overseas_transfer_enabled",
+      "description": "Agents work high-risk overseas transfer alerts. Owner: AML/CTF compliance officer."
+    },
+    "checker_retries": {
+      "name": "checker_retries",
+      "description": "How many times a failed draft goes back to Drafter. Owner: Model owner.",
+      "attributes": {
+        "value": {
+          "constraints": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 2,
+            "required": true
+          }
+        }
+      }
+    },
+    "knowledge_base": {
+      "name": "knowledge_base",
+      "description": "Lets Triage and Drafter search policy and typology guides. Owner: Model owner."
+    },
+    "online_evals": {
+      "name": "online_evals",
+      "description": "Scores a sample of live drafts. Owner: Model owner."
+    },
+    "online_eval_sample_percent": {
+      "name": "online_eval_sample_percent",
+      "description": "Share of live drafts scored. Owner: Model owner.",
+      "attributes": {
+        "value": {
+          "constraints": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 20,
+            "required": true
+          }
+        }
+      }
+    },
+    "investigation_rounds": {
+      "name": "investigation_rounds",
+      "description": "Rounds of Diligence, Transactions and Screening. Owner: Model owner.",
+      "attributes": {
+        "value": {
+          "constraints": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 3,
+            "required": true
+          }
+        }
+      }
+    },
+    "tool_calls_per_round": {
+      "name": "tool_calls_per_round",
+      "description": "Tool calls per investigator per round. Owner: Model owner.",
+      "attributes": {
+        "value": {
+          "constraints": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 30,
+            "required": true
+          }
+        }
+      }
+    },
+    "tokens_per_agent": {
+      "name": "tokens_per_agent",
+      "description": "Tokens per agent per alert. Owner: Product owner (financial crime technology).",
+      "attributes": {
+        "value": {
+          "constraints": {
+            "type": "number",
+            "minimum": 10000,
+            "maximum": 100000,
+            "required": true
+          }
+        }
+      }
+    },
+    "tokens_per_alert": {
+      "name": "tokens_per_alert",
+      "description": "Tokens per alert, all agents. Owner: Product owner (financial crime technology).",
+      "attributes": {
+        "value": {
+          "constraints": {
+            "type": "number",
+            "minimum": 50000,
+            "maximum": 400000,
+            "required": true
+          }
+        }
+      }
+    },
+    "minutes_per_alert": {
+      "name": "minutes_per_alert",
+      "description": "Time budget per alert before it goes to the analyst for manual work. Owner: Product owner (financial crime technology).",
+      "attributes": {
+        "value": {
+          "constraints": {
+            "type": "number",
+            "minimum": 5,
+            "maximum": 30,
+            "required": true
+          }
+        }
+      }
+    }
+  },
+  "values": {
+    "agents_enabled": {
+      "enabled": true
+    },
+    "agent_triage_enabled": {
+      "enabled": true
+    },
+    "agent_diligence_enabled": {
+      "enabled": true
+    },
+    "agent_transactions_enabled": {
+      "enabled": true
+    },
+    "agent_screening_enabled": {
+      "enabled": true
+    },
+    "agent_drafter_enabled": {
+      "enabled": true
+    },
+    "agent_checker_enabled": {
+      "enabled": true
+    },
+    "rollout_stage": {
+      "enabled": true,
+      "value": "shadow"
+    },
+    "alert_type_structuring_enabled": {
+      "enabled": true
+    },
+    "alert_type_money_mule_enabled": {
+      "enabled": false
+    },
+    "alert_type_rapid_pass_through_enabled": {
+      "enabled": false
+    },
+    "alert_type_high_risk_overseas_transfer_enabled": {
+      "enabled": false
+    },
+    "checker_retries": {
+      "enabled": true,
+      "value": 2
+    },
+    "knowledge_base": {
+      "enabled": true
+    },
+    "online_evals": {
+      "enabled": true
+    },
+    "online_eval_sample_percent": {
+      "enabled": true,
+      "value": 5
+    },
+    "investigation_rounds": {
+      "enabled": true,
+      "value": 3
+    },
+    "tool_calls_per_round": {
+      "enabled": true,
+      "value": 15
+    },
+    "tokens_per_agent": {
+      "enabled": true,
+      "value": 60000
+    },
+    "tokens_per_alert": {
+      "enabled": true,
+      "value": 250000
+    },
+    "minutes_per_alert": {
+      "enabled": true,
+      "value": 15
+    }
+  }
+}

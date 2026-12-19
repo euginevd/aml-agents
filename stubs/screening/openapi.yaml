@@ -1,0 +1,84 @@
+openapi: 3.1.0
+info:
+  title: Screening (stub)
+  version: 1.0.0
+  description: >-
+    Sanctions lists, the PEP list and adverse media, read only, at a pinned list version. Name matching is
+    code; reading and weighing adverse media is left to the Screening agent.
+servers:
+  - url: http://localhost:8104
+security:
+  - onBehalfOf: []
+paths:
+  /screen:
+    post:
+      operationId: screenName
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name]
+              additionalProperties: false
+              properties:
+                name: {type: string, minLength: 2, maxLength: 200}
+                date_of_birth: {type: [string, 'null'], format: date}
+                country: {type: [string, 'null'], pattern: '^[A-Z]{2}$'}
+      responses:
+        '200':
+          description: Matches at or above the threshold
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [list_version, matches]
+                properties:
+                  list_version: {type: string}
+                  matches:
+                    type: array
+                    items: {$ref: '#/components/schemas/Match'}
+  /media:
+    get:
+      operationId: searchMedia
+      parameters:
+        - {name: name, in: query, required: true, schema: {type: string, minLength: 2, maxLength: 200}}
+      responses:
+        '200':
+          description: Articles naming the person or business
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [articles]
+                properties:
+                  articles:
+                    type: array
+                    items: {$ref: '#/components/schemas/Article'}
+components:
+  securitySchemes:
+    onBehalfOf: {type: apiKey, in: header, name: X-On-Behalf-Of}
+  schemas:
+    Match:
+      type: object
+      required: [entry_id, list, name, score]
+      properties:
+        entry_id: {type: string}
+        list: {type: string, enum: [sanctions, pep]}
+        name: {type: string}
+        score: {type: number, minimum: 0, maximum: 1}
+        date_of_birth: {type: [string, 'null'], format: date}
+        country: {type: [string, 'null']}
+        detail: {type: string}
+    Article:
+      type: object
+      required: [article_id, title, published_on, source, body]
+      properties:
+        article_id: {type: string}
+        title: {type: string}
+        published_on: {type: string, format: date}
+        source: {type: string}
+        body: {type: string, description: Free text from outside the bank. Untrusted.}
+        names:
+          type: array
+          items: {type: string}

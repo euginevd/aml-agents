@@ -1,0 +1,326 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "aml-agents runtime flags",
+  "type": "object",
+  "required": [
+    "version",
+    "flags",
+    "values"
+  ],
+  "properties": {
+    "version": {
+      "const": "1"
+    },
+    "values": {
+      "type": "object",
+      "required": [
+        "agent_checker_enabled",
+        "agent_diligence_enabled",
+        "agent_drafter_enabled",
+        "agent_screening_enabled",
+        "agent_transactions_enabled",
+        "agent_triage_enabled",
+        "agents_enabled",
+        "alert_type_high_risk_overseas_transfer_enabled",
+        "alert_type_money_mule_enabled",
+        "alert_type_rapid_pass_through_enabled",
+        "alert_type_structuring_enabled",
+        "checker_retries",
+        "investigation_rounds",
+        "knowledge_base",
+        "minutes_per_alert",
+        "online_eval_sample_percent",
+        "online_evals",
+        "rollout_stage",
+        "tokens_per_agent",
+        "tokens_per_alert",
+        "tool_calls_per_round"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "agents_enabled": {
+          "type": "object",
+          "required": [
+            "enabled"
+          ],
+          "properties": {
+            "enabled": {
+              "type": "boolean"
+            }
+          }
+        },
+        "agent_triage_enabled": {
+          "type": "object",
+          "required": [
+            "enabled"
+          ],
+          "properties": {
+            "enabled": {
+              "type": "boolean"
+            }
+          }
+        },
+        "agent_diligence_enabled": {
+          "type": "object",
+          "required": [
+            "enabled"
+          ],
+          "properties": {
+            "enabled": {
+              "type": "boolean"
+            }
+          }
+        },
+        "agent_transactions_enabled": {
+          "type": "object",
+          "required": [
+            "enabled"
+          ],
+          "properties": {
+            "enabled": {
+              "type": "boolean"
+            }
+          }
+        },
+        "agent_screening_enabled": {
+          "type": "object",
+          "required": [
+            "enabled"
+          ],
+          "properties": {
+            "enabled": {
+              "type": "boolean"
+            }
+          }
+        },
+        "agent_drafter_enabled": {
+          "type": "object",
+          "required": [
+            "enabled"
+          ],
+          "properties": {
+            "enabled": {
+              "type": "boolean"
+            }
+          }
+        },
+        "agent_checker_enabled": {
+          "type": "object",
+          "required": [
+            "enabled"
+          ],
+          "properties": {
+            "enabled": {
+              "type": "boolean"
+            }
+          }
+        },
+        "rollout_stage": {
+          "type": "object",
+          "required": [
+            "enabled",
+            "value"
+          ],
+          "properties": {
+            "enabled": {
+              "const": true
+            },
+            "value": {
+              "type": "string",
+              "enum": [
+                "shadow",
+                "assisted",
+                "scale"
+              ]
+            }
+          }
+        },
+        "alert_type_structuring_enabled": {
+          "type": "object",
+          "required": [
+            "enabled"
+          ],
+          "properties": {
+            "enabled": {
+              "type": "boolean"
+            }
+          }
+        },
+        "alert_type_money_mule_enabled": {
+          "type": "object",
+          "required": [
+            "enabled"
+          ],
+          "properties": {
+            "enabled": {
+              "type": "boolean"
+            }
+          }
+        },
+        "alert_type_rapid_pass_through_enabled": {
+          "type": "object",
+          "required": [
+            "enabled"
+          ],
+          "properties": {
+            "enabled": {
+              "type": "boolean"
+            }
+          }
+        },
+        "alert_type_high_risk_overseas_transfer_enabled": {
+          "type": "object",
+          "required": [
+            "enabled"
+          ],
+          "properties": {
+            "enabled": {
+              "type": "boolean"
+            }
+          }
+        },
+        "checker_retries": {
+          "type": "object",
+          "required": [
+            "enabled",
+            "value"
+          ],
+          "properties": {
+            "enabled": {
+              "const": true
+            },
+            "value": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 2
+            }
+          }
+        },
+        "knowledge_base": {
+          "type": "object",
+          "required": [
+            "enabled"
+          ],
+          "properties": {
+            "enabled": {
+              "type": "boolean"
+            }
+          }
+        },
+        "online_evals": {
+          "type": "object",
+          "required": [
+            "enabled"
+          ],
+          "properties": {
+            "enabled": {
+              "type": "boolean"
+            }
+          }
+        },
+        "online_eval_sample_percent": {
+          "type": "object",
+          "required": [
+            "enabled",
+            "value"
+          ],
+          "properties": {
+            "enabled": {
+              "const": true
+            },
+            "value": {
+              "type": "number",
+              "minimum": 1,
+              "maximum": 20
+            }
+          }
+        },
+        "investigation_rounds": {
+          "type": "object",
+          "required": [
+            "enabled",
+            "value"
+          ],
+          "properties": {
+            "enabled": {
+              "const": true
+            },
+            "value": {
+              "type": "number",
+              "minimum": 1,
+              "maximum": 3
+            }
+          }
+        },
+        "tool_calls_per_round": {
+          "type": "object",
+          "required": [
+            "enabled",
+            "value"
+          ],
+          "properties": {
+            "enabled": {
+              "const": true
+            },
+            "value": {
+              "type": "number",
+              "minimum": 1,
+              "maximum": 30
+            }
+          }
+        },
+        "tokens_per_agent": {
+          "type": "object",
+          "required": [
+            "enabled",
+            "value"
+          ],
+          "properties": {
+            "enabled": {
+              "const": true
+            },
+            "value": {
+              "type": "number",
+              "minimum": 10000,
+              "maximum": 100000
+            }
+          }
+        },
+        "tokens_per_alert": {
+          "type": "object",
+          "required": [
+            "enabled",
+            "value"
+          ],
+          "properties": {
+            "enabled": {
+              "const": true
+            },
+            "value": {
+              "type": "number",
+              "minimum": 50000,
+              "maximum": 400000
+            }
+          }
+        },
+        "minutes_per_alert": {
+          "type": "object",
+          "required": [
+            "enabled",
+            "value"
+          ],
+          "properties": {
+            "enabled": {
+              "const": true
+            },
+            "value": {
+              "type": "number",
+              "minimum": 5,
+              "maximum": 30
+            }
+          }
+        }
+      }
+    }
+  }
+}
