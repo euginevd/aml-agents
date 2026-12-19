@@ -78,3 +78,7 @@ def main() -> None:  # pragma: no cover - runs inside the AgentCore Runtime cont
         return dispatch(payload, make_model(cfg), tools, os.environ.get("AML_MODEL_ID", cfg.model_id))
 
     app.run()
+
+
+if __name__ == "__main__":  # pragma: no cover
+    main()

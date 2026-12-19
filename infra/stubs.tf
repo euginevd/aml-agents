@@ -13,6 +13,12 @@ resource "aws_iam_role" "stubs" {
   assume_role_policy = data.aws_iam_policy_document.lambda_trust.json
 }
 
+resource "aws_iam_role_policy_attachment" "stubs_vpc" {
+  count      = local.stubs ? 1 : 0
+  role       = aws_iam_role.stubs[0].name
+  policy_arn = "arn:aws:iam::aws:policy/service-role/AWSLambdaVPCAccessExecutionRole"
+}
+
 resource "aws_iam_role_policy" "stubs" {
   count = local.stubs ? 1 : 0
   name  = "stubs"
@@ -50,6 +56,14 @@ resource "aws_lambda_function" "stub" {
     variables = {
       STUB_SYSTEM   = each.key
       AML_EVENT_BUS = aws_cloudwatch_event_bus.intake.name
+    }
+  }
+
+  dynamic "vpc_config" {
+    for_each = local.in_vpc ? [1] : []
+    content {
+      subnet_ids         = var.subnet_ids
+      security_group_ids = [aws_security_group.app[0].id]
     }
   }
 

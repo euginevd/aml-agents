@@ -7,6 +7,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
+import pytest
 from aml_stubs.local_workflow import LocalSystem
 from aml_workflow import deadline, metrics
 from conftest import scenario_alert, store
@@ -121,3 +122,46 @@ def test_kill_switch_changes_only_agents_enabled() -> None:
     assert new == old, "nothing but the kill switch changes"
     assert ac.deployed["ConfigurationVersion"] == "8" and ac.deployed["DeploymentStrategyId"] == "str1"
     assert out == {"environment": "dev", "agents_enabled": False, "version": 8, "deployment": 3}
+
+
+class _Body:
+    def __init__(self, data: bytes) -> None:
+        self.data = data
+
+    def read(self) -> bytes:
+        return self.data
+
+
+class _FakeAppConfigData:
+    def __init__(self, bodies: list[bytes]) -> None:
+        self.bodies, self.sessions, self.tokens = bodies, [], []
+
+    def start_configuration_session(self, **kwargs: object) -> dict[str, str]:
+        self.sessions.append(kwargs)
+        return {"InitialConfigurationToken": "t0"}
+
+    def get_latest_configuration(self, ConfigurationToken: str) -> dict[str, object]:  # noqa: N803 - boto3 shape
+        self.tokens.append(ConfigurationToken)
+        n = len(self.tokens)
+        return {"NextPollConfigurationToken": f"t{n}", "Configuration": _Body(self.bodies[n - 1])}
+
+
+def test_appconfig_reader_keeps_last_flags_when_unchanged() -> None:
+    from aml_workflow.flags import AppConfigReader
+
+    on = json.dumps({"agents_enabled": {"enabled": True}, "agent_triage_enabled": {"enabled": True}}).encode()
+    off = json.dumps({"agents_enabled": {"enabled": False}, "agent_triage_enabled": {"enabled": True}}).encode()
+    fake = _FakeAppConfigData([on, b"", off])
+    read = AppConfigReader(fake, "aml-agents-dev", "dev", "flags")
+    assert read().agent_on("triage")
+    assert read().agent_on("triage")  # empty body: nothing changed
+    assert not read().agent_on("triage")  # kill switch flipped
+    assert len(fake.sessions) == 1
+    assert fake.tokens == ["t0", "t1", "t2"]
+
+
+def test_appconfig_reader_fails_without_flags() -> None:
+    from aml_workflow.flags import AppConfigReader
+
+    with pytest.raises(RuntimeError):
+        AppConfigReader(_FakeAppConfigData([b""]), "a", "e", "p")()

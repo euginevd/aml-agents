@@ -72,3 +72,6 @@ Each has five headings: Context, Decision, Why, Consequences and Status.
 | 0064 | [Runtime wiring](0064-runtime-wiring.md) | Platform | Accepted |
 | 0065 | [Monitoring and alarms](0065-monitoring.md) | Operations | Accepted |
 | 0066 | [Kill switch](0066-kill-switch.md) | Operations | Accepted |
+| 0067 | [Pipeline and images](0067-pipeline.md) | Delivery | Accepted |
+| 0068 | [Flags through the AppConfigData API](0068-flags-appconfigdata.md) | Platform | Accepted |
+| 0069 | [Policy checks shipped switched off](0069-policy-checks-off.md) | Delivery | Accepted |

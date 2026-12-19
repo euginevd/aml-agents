@@ -2,6 +2,22 @@
 
 One entry per build phase, newest first. The build order is in [docs/decisions/0038-build-order.md](docs/decisions/0038-build-order.md).
 
+## Phase 8: infrastructure and operations, 19 December 2026
+
+Done:
+
+- [Terraform in infra/](infra/README.md) for one environment at a time, on what the landing zone vends: its roles, key, inference profile, gateway, memory, VPC and state bucket are looked up by name, never rebuilt. It builds the audit and artefacts buckets with Melbourne copies, ECR with Melbourne replication, AppConfig flags, the Haiku and Opus profiles, guardrails, prompts, the policy knowledge base, the tools Lambda and its gateway target, six AgentCore runtimes, the step Lambdas and state machine, the intake rule and (in dev and test) the stub bank behind a private API. Every resource carries the eight tags.
+- `terraform test` with mocked providers: 28 runs covering the guards, tags, vended lookups, Melbourne copies, wiring and alarms. No AWS account needed.
+- [Alarms and a dashboard](infra/observability.tf) for every signal in Operations 2, run metrics from the workflow steps, an hourly SMR deadline watch and tool-call audit lines copied to the locked audit bucket.
+- [Nine runbooks](docs/runbooks/README.md) on the spec's template, and [the kill switch](.github/workflows/kill-switch.yml) as a manual workflow that flips only `agents_enabled`.
+- [The deploy workflow](.github/workflows/deploy.yml): checks, tests and evals on every change; a plan of dev on pull requests; dev then test on main; prod wired but switched off. [Images](app/agents/Dockerfile) for each agent, the Lambdas and the stubs, built for arm64. Cloud jobs wait until the landing zone sets the repo's variables.
+- The landing zone's policy checks (Checkov with the CKV_LZ checks, OPA guardrails on the plan, trivy, gitleaks, semgrep, actionlint and zizmor) built and shipped as `.disabled` workflows. Checkov passes infra/ cleanly; running it found missing X-Ray permissions and two Lambdas outside the VPC, both fixed.
+- Flags now come through the AppConfigData API rather than the Lambda extension, and golden alerts with no named counterparty no longer come back incomplete. Decision records 0059 to 0069.
+
+Nothing has been deployed or run against AWS. Asks to the landing zone are in decisions 0060 to 0064: gateway and memory IDs as variables, a policy engine on the gateway, the execute-api endpoint for the stub API, Titan v2 on the approved-model list, and state bucket replication.
+
+Next: phase 9, the hand-over: README sections for how it works, what it builds and how to test it, in the landing zone's structure, and the justfile recipes to match.
+
 ## Phase 7: evals, 19 December 2026
 
 Done:

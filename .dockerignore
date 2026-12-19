@@ -1,0 +1,12 @@
+# Keep build contexts small and free of local state. Nothing here should ever reach an image.
+.git
+.venv
+**/__pycache__
+**/node_modules
+**/.terraform
+**/*.tfstate*
+data/out
+evals/out
+infra
+docs
+.github
