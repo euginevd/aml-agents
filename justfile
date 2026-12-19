@@ -53,3 +53,8 @@ web-install:
 [private]
 tf-init:
     [ -d infra/.terraform ] || terraform -chdir=infra init -backend=false -input=false -no-color >/dev/null
+
+# Pipeline only: needs the vended plan role and variables. Locally, `just test` plans with mocked providers.
+# Plan one environment against its account
+plan env="dev":
+    TARGET_ENVIRONMENT={{env}} infra/scripts/plan.sh

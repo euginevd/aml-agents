@@ -1,0 +1,28 @@
+# Lints the workflows themselves, as the landing zone does (decision 0069). Rename to workflows.yml to switch on.
+name: workflows
+on:
+  pull_request:
+permissions: {}
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  actionlint-and-zizmor:
+    name: actionlint-and-zizmor
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      security-events: write # zizmor uploads its findings to code scanning
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: actionlint (also checks the .disabled files)
+        run: |
+          curl -sSfL -o /tmp/actionlint.tgz https://github.com/rhysd/actionlint/releases/download/v1.7.12/actionlint_1.7.12_linux_amd64.tar.gz
+          echo "8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8  /tmp/actionlint.tgz" | sha256sum -c -
+          tar -xzf /tmp/actionlint.tgz -C /tmp actionlint
+          for f in .github/workflows/*.yml*; do /tmp/actionlint -stdin-filename "${f%.disabled}" - < "$f"; done
+      - uses: zizmorcore/zizmor-action@1b4550e929643b8b26a62303c6bd64814271a4f1 # v0.9.2
+        with:
+          persona: auditor

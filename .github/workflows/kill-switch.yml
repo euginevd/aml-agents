@@ -20,9 +20,7 @@ on:
         type: string
         required: true
 
-permissions:
-  contents: read
-  id-token: write
+permissions: {}
 
 concurrency:
   group: kill-switch-${{ inputs.environment }}
@@ -30,7 +28,11 @@ concurrency:
 
 jobs:
   switch:
+    name: kill switch ${{ inputs.environment }} ${{ inputs.state }}
     runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      id-token: write # OIDC to the role the landing zone vends; no stored keys
     environment: ${{ inputs.environment }}
     timeout-minutes: 10
     steps:

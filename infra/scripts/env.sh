@@ -1,0 +1,44 @@
+#!/usr/bin/env bash
+# Shared by plan.sh and deploy.sh (decision 0067). Turns the landing zone's GitHub environment variables into
+# Terraform inputs, looks up the vended IDs the landing zone doesn't publish, and initialises the vended backend.
+# Only the pipeline runs this, with the role the landing zone vends. Never run it with your own credentials.
+set -euo pipefail
+
+: "${TARGET_ENVIRONMENT:?the environment to plan or deploy: dev, test or prod}"
+: "${AWS_REGION:?vended AWS_REGION}"
+: "${STATE_BUCKET:?vended STATE_BUCKET}"
+: "${GITHUB_REPOSITORY:?set by GitHub Actions}"
+: "${GITHUB_SHA:?set by GitHub Actions}"
+: "${TAGS_JSON:?vended TAGS_JSON}"
+: "${VPC_ID:?vended VPC_ID}"
+: "${SUBNET_IDS_JSON:?vended SUBNET_IDS_JSON}"
+
+INFRA="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+export TF_IN_AUTOMATION=1 CHECKPOINT_DISABLE=1
+
+# TAGS_JSON carries seven of the eight mandatory tags; the commit comes from the pipeline (decision 0059).
+export TF_VAR_environment="$TARGET_ENVIRONMENT"
+export TF_VAR_region="$AWS_REGION"
+export TF_VAR_tags="$TAGS_JSON"
+export TF_VAR_commit="$GITHUB_SHA"
+export TF_VAR_image_tag="$GITHUB_SHA"
+export TF_VAR_vpc_id="$VPC_ID"
+export TF_VAR_subnet_ids="$SUBNET_IDS_JSON"
+
+# The landing zone names the gateway and memory but doesn't publish their IDs yet (asked for in decision 0060).
+gateway_name="aml-agents-${TARGET_ENVIRONMENT}-syd-tools"
+memory_prefix="aml_agents_${TARGET_ENVIRONMENT}_syd_memory-"
+TF_VAR_gateway_id="${GATEWAY_ID:-$(aws bedrock-agentcore-control list-gateways --region "$AWS_REGION" \
+  --query "items[?name=='${gateway_name}'].gatewayId | [0]" --output text)}"
+TF_VAR_memory_id="${MEMORY_ID:-$(aws bedrock-agentcore-control list-memories --region "$AWS_REGION" \
+  --query "memories[?starts_with(id, '${memory_prefix}')].id | [0]" --output text)}"
+export TF_VAR_gateway_id TF_VAR_memory_id
+for v in TF_VAR_gateway_id TF_VAR_memory_id; do
+  case "${!v}" in "" | None) echo "::error::${v#TF_VAR_} not found: has the landing zone vended ${TARGET_ENVIRONMENT}?" >&2; exit 1 ;; esac
+done
+
+terraform -chdir="$INFRA" init -input=false \
+  -backend-config="bucket=${STATE_BUCKET}" \
+  -backend-config="key=${GITHUB_REPOSITORY}/${TARGET_ENVIRONMENT}.tfstate" \
+  -backend-config="region=${AWS_REGION}" \
+  -backend-config="use_lockfile=true"

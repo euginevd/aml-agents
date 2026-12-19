@@ -22,12 +22,24 @@ Terraform for one environment at a time, on top of what the landing zone vends. 
 | `audit_log.tf` | Copies tool-call audit lines to the audit bucket |
 | `network.tf`, `logs.tf` | The app's security group and log groups (no network is built) |
 | `settings/<env>.yaml` | Deploy flags and the settings that differ by environment. No secrets |
+| `scripts/` | `plan.sh` and `deploy.sh`, which the pipeline runs (decision 0067), and `env.sh`, which they share |
+| `.checkov.yaml` | Checkov settings for the landing zone's policy checks, with a reason beside every skip (decision 0069) |
 
-Inputs come from the landing zone's GitHub environment variables (decision 0040). The pipeline sets them as
-`TF_VAR_*`, adds `commit` and `image_tag`, and looks up the gateway and memory IDs by name first (decision 0060).
+Inputs come from the landing zone's GitHub environment variables (decision 0040). `scripts/env.sh` sets them as
+`TF_VAR_*`, adds `commit` and `image_tag` (both the commit SHA), and looks up the gateway and memory IDs by name
+first (decision 0060). A deploy creates the image repositories, pushes the arm64 images, applies, cuts a version of
+each prompt and re-syncs the knowledge base. Prod's deploy job is wired but switched off.
 `gateway-tools.json` is generated (`just generate`); `just check` fails if it's stale.
 
 ```bash
 just check   # fmt and validate
 just test    # terraform test with mocked providers, no AWS needed
+just plan    # pipeline only: needs the vended plan role and variables
+```
+
+To run the landing zone's Checkov checks locally, with a checkout of euginevd/landing-zones beside this repo:
+
+```bash
+uvx --from checkov==3.4.15 checkov -d infra --config-file infra/.checkov.yaml \
+  --external-checks-dir ../landing-zones/policies/checkov --skip-download
 ```

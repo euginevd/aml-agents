@@ -241,6 +241,11 @@ resource "aws_iam_role" "deadline" {
   assume_role_policy = data.aws_iam_policy_document.lambda_trust.json
 }
 
+resource "aws_iam_role_policy_attachment" "deadline_vpc" {
+  role       = aws_iam_role.deadline.name
+  policy_arn = "arn:aws:iam::aws:policy/service-role/AWSLambdaVPCAccessExecutionRole"
+}
+
 resource "aws_iam_role_policy" "deadline" {
   name = "deadline-watch"
   role = aws_iam_role.deadline.name
@@ -272,6 +277,16 @@ resource "aws_lambda_function" "deadline" {
       AML_STATE_MACHINE_ARN = aws_sfn_state_machine.workflow.arn
       AML_ENVIRONMENT       = var.environment
     }
+  }
+  dynamic "vpc_config" {
+    for_each = local.in_vpc ? [1] : []
+    content {
+      subnet_ids         = var.subnet_ids
+      security_group_ids = [aws_security_group.app[0].id]
+    }
+  }
+  tracing_config {
+    mode = "Active"
   }
   logging_config {
     log_format = "JSON"
@@ -331,4 +346,18 @@ resource "aws_cloudwatch_dashboard" "this" {
       }
     }]
   })
+}
+
+# Every Lambda here traces to X-Ray (spec Platform 9), which needs write access on its role. -------------------------
+locals {
+  lambda_roles = merge(
+    { steps = aws_iam_role.steps.name, tools = aws_iam_role.tools.name, deadline = aws_iam_role.deadline.name },
+    local.stubs ? { stubs = aws_iam_role.stubs[0].name } : {},
+  )
+}
+
+resource "aws_iam_role_policy_attachment" "traces" {
+  for_each   = local.lambda_roles
+  role       = each.value
+  policy_arn = "arn:aws:iam::aws:policy/AWSXRayDaemonWriteAccess"
 }

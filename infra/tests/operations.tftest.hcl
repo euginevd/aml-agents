@@ -101,3 +101,20 @@ run "dashboard_and_audit_copy" {
     error_message = "Denials are counted wherever the gateway audits."
   }
 }
+
+run "every_lambda_traces_and_sits_in_the_vended_subnets" {
+  command = apply
+
+  assert {
+    condition     = toset(keys(aws_iam_role_policy_attachment.traces)) == toset(["steps", "tools", "deadline"])
+    error_message = "Every Lambda role can write X-Ray traces (prod has no stubs)."
+  }
+  assert {
+    condition     = one(aws_lambda_function.deadline.tracing_config).mode == "Active"
+    error_message = "The deadline watch is traced."
+  }
+  assert {
+    condition     = toset(one(aws_lambda_function.deadline.vpc_config).subnet_ids) == toset(var.subnet_ids)
+    error_message = "The deadline watch runs in the vended subnets."
+  }
+}

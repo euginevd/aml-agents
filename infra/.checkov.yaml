@@ -1,0 +1,28 @@
+# Checkov for this repo's Terraform (decision 0069): Checkov's built-in checks plus the landing zone's CKV_LZ ones.
+# Run by .github/workflows/policy.yml.disabled, so off until that is switched on. A check is skipped only when
+# something else covers it or it contradicts a decision; the reason sits next to it. The landing zone skips the
+# same IDs in its policies/checkov-plan.yaml where the reasons match.
+framework: [terraform]
+compact: true
+quiet: true
+skip-path: [tests]
+skip-check:
+  # Covered by something stronger
+  - CKV_LZ_7      # Tags come from the provider's default_tags, which Checkov can't see. A check in locals.tf and OPA GR-07 on the plan cover them
+  - CKV2_AWS_64   # The workload key is the landing zone's (stood in only for the sandbox); the Melbourne key uses the account default policy, as the landing zone does
+  - CKV_AWS_18    # S3 access is logged by the landing zone's CloudTrail data events
+  - CKV_AWS_272   # Code signing works only for .zip Lambdas. These are container images: immutable ECR tags, scanned, with build provenance
+  # Deliberate designs
+  - CKV2_AWS_61   # The audit bucket keeps everything under Object Lock; the artefacts bucket is versioned prompts, flags and knowledge
+  - CKV2_AWS_62   # Nothing consumes bucket events
+  - CKV_AWS_115   # Step Functions and the intake rule bound how many runs start; reserved concurrency is set only where it matters (the case-system stub)
+  - CKV_AWS_116   # A DLQ only catches async invokes. Steps are called synchronously by Step Functions, which retries and catches; the deadline watch runs again within the hour
+  - CKV_AWS_285   # The state machine logs errors without execution data, which holds customer details. Runs are recorded in the audit bucket instead (decision 0055)
+  # The stub API: synthetic data, test environments only, private to the app's VPC (decision 0063)
+  - CKV_AWS_59    # No authoriser: the resource policy only lets the app's VPC call it
+  - CKV2_AWS_51   # Client certificates aren't needed for a private stub API
+  - CKV2_AWS_53   # The stubs check what they receive against the shared JSON schemas themselves
+  - CKV_AWS_120   # Caching would hide the stub's state changes from tests
+  - CKV_AWS_237   # Replacing the stub API with a short gap is fine
+  - CKV_AWS_76    # Access logs need the account-wide API Gateway logging role, which is the landing zone's to set
+  - CKV2_AWS_4    # Same

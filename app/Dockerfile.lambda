@@ -1,0 +1,28 @@
+# Lambda image for the workflow steps and the tools (decision 0067). Built from the repo root for linux/arm64:
+#   docker buildx build --platform linux/arm64 -f app/Dockerfile.lambda --build-arg PACKAGE=aml-workflow .
+# The Lambda function sets the handler (image_config.command), so one image serves every step.
+ARG PYTHON_IMAGE=public.ecr.aws/lambda/python:3.12
+
+FROM --platform=$BUILDPLATFORM ${PYTHON_IMAGE} AS build
+ARG TARGETARCH
+ARG PACKAGE
+RUN pip install --no-cache-dir uv==0.11.32
+WORKDIR /src
+COPY pyproject.toml uv.lock ./
+COPY app ./app
+COPY data/pyproject.toml ./data/pyproject.toml
+COPY stubs/pyproject.toml ./stubs/pyproject.toml
+COPY evals/pyproject.toml ./evals/pyproject.toml
+RUN uv export --frozen --no-dev --no-editable --no-hashes --package "${PACKAGE}" -o /tmp/requirements.txt \
+ && uv pip install --no-sources --no-cache --python-platform "$([ "$TARGETARCH" = amd64 ] && echo x86_64 || echo aarch64)-manylinux2014" --python-version 3.12 \
+      --target /opt/app -r /tmp/requirements.txt
+
+FROM ${PYTHON_IMAGE}
+COPY --from=build /opt/app ${LAMBDA_TASK_ROOT}
+COPY schemas /opt/aml/schemas
+COPY policies/cedar /opt/aml/policies/cedar
+ENV AML_SCHEMAS_DIR=/opt/aml/schemas \
+    AML_POLICY_DIR=/opt/aml/policies/cedar \
+    AML_AGENTS_DIR=/opt/aml/agents
+COPY app/agents /opt/aml/agents
+CMD ["aml_workflow.lambda_handler.handler"]
