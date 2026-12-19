@@ -8,7 +8,7 @@ trace_retention_days: 90
 audit_retention_years: 7
 audit_lock_mode: COMPLIANCE
 agent_concurrency: 50
-page_on_call: true
+alarm_emails: [aml-agents-oncall@bank.example.com, aml-agents@bank.example.com]
 # The bank's systems, reached over the hub's private network (fictional hostnames).
 bank_urls:
   case-system: https://case-system.aml.bank.internal/api

@@ -1,6 +1,7 @@
 """One Lambda package for every step; Terraform sets AML_STEP per function. AWS clients are built once per cold
 start."""
 
+import json
 import os
 from functools import cache
 from typing import Any
@@ -26,18 +27,26 @@ def deps() -> Deps:  # pragma: no cover - needs AWS
 
     class Grants:
         def put(self, grant_id: str, grant: dict[str, Any]) -> None:
-            import json
-
             table.put_item(Item={"grant_id": grant_id, "grant": json.dumps(grant), "ttl": int(grant["expires_at"])})
 
     def tools(scope: Scope) -> ToolGateway:
-        import json
         from datetime import UTC, datetime
 
         today = datetime.now(UTC).date().isoformat()
         return ToolGateway("aml-workflow", scope, transport, today, kb=kb, audit=lambda r: print(json.dumps(r)))  # noqa: T201 - audit lines go to CloudWatch
 
-    return Deps(store=S3Store(), flags=appconfig, workflow_tools=tools, invoker=RuntimeInvoker(), grants=Grants())
+    def emit(line: dict[str, Any]) -> None:
+        print(json.dumps(line))  # noqa: T201 - EMF line, read by CloudWatch
+
+    return Deps(
+        store=S3Store(),
+        flags=appconfig,
+        workflow_tools=tools,
+        invoker=RuntimeInvoker(),
+        grants=Grants(),
+        emit=emit,
+        environment=os.environ.get("AML_ENVIRONMENT", "local"),
+    )
 
 
 def handler(event: dict[str, Any], context: Any) -> Any:  # pragma: no cover - needs AWS

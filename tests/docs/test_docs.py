@@ -45,3 +45,40 @@ def test_relative_links_resolve() -> None:
             if not (md.parent / target).exists():
                 broken.append(f"{md.relative_to(ROOT)} -> {target}")
     assert not broken, "\n".join(broken)
+
+
+RUNBOOKS = ROOT / "docs" / "runbooks"
+RUNBOOK_HEADINGS = [
+    "## When to use",
+    "## Who runs it",
+    "## Steps",
+    "## How to confirm it worked",
+    "## How to undo it",
+    "## Who to tell",
+]
+REQUIRED_RUNBOOKS = {
+    "kill-switch.md",
+    "turn-off-one-agent.md",
+    "roll-back.md",
+    "replay-alerts.md",
+    "suspected-prompt-injection.md",
+    "suspected-tipping-off.md",
+    "fail-over-to-melbourne.md",
+    "rotate-credentials.md",
+    "rebuild-knowledge-base.md",
+}
+
+
+def test_every_runbook_in_spec_operations_6_exists_and_is_listed() -> None:
+    present = {p.name for p in RUNBOOKS.glob("*.md")} - {"README.md", "template.md"}
+    assert present == REQUIRED_RUNBOOKS
+    index = (RUNBOOKS / "README.md").read_text()
+    assert all(f"({name})" in index for name in REQUIRED_RUNBOOKS)
+
+
+def test_runbooks_follow_the_template() -> None:
+    for name in [*REQUIRED_RUNBOOKS, "template.md"]:
+        text = (RUNBOOKS / name).read_text()
+        positions = [text.find(h + "\n") for h in RUNBOOK_HEADINGS]
+        assert all(p >= 0 for p in positions), f"{name} is missing a heading"
+        assert positions == sorted(positions), f"{name} has headings out of order"

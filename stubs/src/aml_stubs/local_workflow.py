@@ -44,6 +44,7 @@ class LocalSystem:
     tokens: dict[str, tuple[str, str]] = field(default_factory=dict)
     audit: list[dict[str, Any]] = field(default_factory=list)
     grants: dict[str, dict[str, Any]] = field(default_factory=dict)
+    metrics: list[dict[str, Any]] = field(default_factory=list)
 
     def __post_init__(self) -> None:
         self.docs = MemoryStore()
@@ -79,6 +80,8 @@ class LocalSystem:
             invoker=invoker,
             grants=Grants(),
             now=self.now,
+            emit=self.metrics.append,
+            environment="local",
         )
 
     def _on_event(self, event: dict[str, Any]) -> None:

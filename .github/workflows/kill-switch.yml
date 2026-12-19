@@ -1,0 +1,53 @@
+# The app's kill switch (docs/runbooks/kill-switch.md): turns the agents off, or back on, in one environment by
+# deploying the live AppConfig flags with only agents_enabled changed. Run by hand from the Actions tab.
+name: kill-switch
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: Environment
+        type: choice
+        options: [dev, test, prod]
+        required: true
+      state:
+        description: off stops the agents; on lets them run again
+        type: choice
+        options: ["off", "on"]
+        required: true
+      reason:
+        description: Incident or change number
+        type: string
+        required: true
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: kill-switch-${{ inputs.environment }}
+  cancel-in-progress: false
+
+jobs:
+  switch:
+    runs-on: ubuntu-24.04
+    environment: ${{ inputs.environment }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - run: pip install boto3==1.45.5
+      - name: Switch
+        env:
+          ENVIRONMENT: ${{ inputs.environment }}
+          STATE: ${{ inputs.state }}
+          REASON: ${{ inputs.reason }}
+        run: python flags/kill_switch.py --env "$ENVIRONMENT" --state "$STATE" --reason "$REASON"

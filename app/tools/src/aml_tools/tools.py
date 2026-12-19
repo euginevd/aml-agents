@@ -195,7 +195,15 @@ def screen_counterparty(ctx: ToolContext, account_id: str, transaction_id: str) 
     t = _scoped_txn(ctx, account_id, transaction_id)
     cp = t.get("counterparty") or {}
     if not cp.get("name"):
-        raise NotFound(f"{transaction_id} has no named counterparty")
+        # A cash deposit or withdrawal has nobody to screen: that's a finished check, not a missing one.
+        return {
+            "transaction_id": transaction_id,
+            "name": None,
+            "screened": False,
+            "list_version": None,
+            "matches": [],
+            "reason": f"{transaction_id} has no named counterparty, so there's nothing to screen",
+        }
     return {"transaction_id": transaction_id, "name": cp["name"], "country": cp.get("country")} | _screen(
         ctx, cp["name"], None, cp.get("country")
     )
@@ -209,7 +217,12 @@ def media_search(
     elif account_id and transaction_id:
         name = (_scoped_txn(ctx, account_id, transaction_id).get("counterparty") or {}).get("name")
         if not name:
-            raise NotFound(f"{transaction_id} has no named counterparty")
+            return {
+                "transaction_id": transaction_id,
+                "name": None,
+                "articles": [],
+                "reason": f"{transaction_id} has no named counterparty, so there's nothing to search",
+            }
     else:
         raise ValueError("give customer_id, or account_id with transaction_id")
     body = ctx.get("screening", "/media", {"name": name})
