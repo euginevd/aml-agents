@@ -1,0 +1,47 @@
+# Decisions
+
+One record per decision, from the spec's Decisions tab. Records from 0037 on were made during the build where the spec was silent or contradicted itself.
+
+Each has five headings: Context, Decision, Why, Consequences and Status.
+
+| # | Decision | Area | Status |
+| --- | --- | --- | --- |
+| 0001 | [Workflow pattern](0001-workflow-pattern.md) | Agents | Accepted |
+| 0002 | [Six agents](0002-six-agents.md) | Agents | Accepted |
+| 0003 | [Maker-checker](0003-maker-checker.md) | Agents | Accepted |
+| 0004 | [Human decision](0004-human-decision.md) | Agents | Accepted |
+| 0005 | [Agent isolation](0005-agent-isolation.md) | Agents | Accepted |
+| 0006 | [Repo split](0006-repo-split.md) | Agents | Accepted |
+| 0007 | [Security spine](0007-security-spine.md) | Agents | Accepted |
+| 0008 | [Agent anatomy](0008-agent-anatomy.md) | Build | Accepted |
+| 0009 | [Prompts in Git](0009-prompts-in-git.md) | Build | Accepted |
+| 0010 | [Releases](0010-releases.md) | Build | Accepted |
+| 0011 | [Code](0011-code.md) | Build | Accepted |
+| 0012 | [Step Functions workflow](0012-step-functions.md) | Build | Accepted |
+| 0013 | [Model tiering](0013-models.md) | Build | Accepted |
+| 0014 | [Endpoint](0014-endpoint.md) | Build | Accepted |
+| 0015 | [Knowledge](0015-knowledge.md) | Build | Accepted |
+| 0016 | [Memory](0016-memory.md) | Build | Accepted |
+| 0017 | [Data](0017-data.md) | Delivery | Accepted |
+| 0018 | [Evaluation](0018-evaluation.md) | Delivery | Accepted |
+| 0019 | [Go-live bar](0019-go-live-bar.md) | Delivery | Accepted |
+| 0020 | [Analyst interface](0020-analyst-interface.md) | Delivery | Accepted |
+| 0021 | [Resilience](0021-resilience.md) | Delivery | Accepted |
+| 0022 | [Cost](0022-cost.md) | Delivery | Accepted |
+| 0023 | [Packaging](0023-packaging.md) | Delivery | Accepted |
+| 0024 | [Stack](0024-stack.md) | Delivery | Accepted |
+| 0025 | [Intake](0025-intake.md) | Delivery | Accepted |
+| 0026 | [Inference](0026-inference.md) | Delivery | Accepted |
+| 0027 | [Retention](0027-retention.md) | Delivery | Accepted |
+| 0028 | [How it's built](0028-how-its-built.md) | Delivery | Accepted |
+| 0029 | [Alert types](0029-alert-types.md) | Delivery | Accepted |
+| 0030 | [Rungs](0030-rungs.md) | Delivery | Accepted |
+| 0031 | [Deploy flags](0031-deploy-flags.md) | Flags | Accepted |
+| 0032 | [Sandbox](0032-sandbox.md) | Flags | Accepted |
+| 0033 | [Standalone](0033-standalone.md) | Flags | Accepted |
+| 0034 | [Sandbox guard](0034-sandbox-guard.md) | Flags | Accepted |
+| 0035 | [Runtime flags](0035-runtime-flags.md) | Flags | Accepted |
+| 0036 | [Flag changes](0036-flag-changes.md) | Flags | Accepted |
+| 0037 | [AUSTRAC submission API](0037-austrac-submission-api.md) | Delivery | Open |
+| 0038 | [Build order and local exit tests](0038-build-order.md) | Build | Accepted |
+| 0039 | [Local model double](0039-local-model-double.md) | Build | Accepted |
