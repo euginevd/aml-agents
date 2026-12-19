@@ -31,12 +31,18 @@ Coming with the build: the six agents, the workflow that runs them, and the AWS 
 
 | Folder | What it will hold |
 | --- | --- |
-| [`app/`](app/) | Agents, workflow, tools and stub bank systems |
+| [`app/`](app/) | The app itself: `agents/`, `workflow/`, `tools/` and `shared/` code |
 | [`infra/`](infra/) | Terraform, one state per environment |
-| [`evals/`](evals/) | Test cases and scorers that gate each release |
+| [`policies/`](policies/) | Which agent may call which tool, and each agent's guardrails profile |
+| [`knowledge/`](knowledge/) | Policy and typology guides the agents can search |
 | [`schemas/`](schemas/) | Handoff and SMR schemas |
 | [`flags/`](flags/) | Feature flag definitions |
-| [`docs/`](docs/) | Intent, decision records, specs and runbooks |
+| [`evals/`](evals/) | What gates each release: `cases/`, `scorers/` and `red-team/` |
+| [`tests/`](tests/) | Unit, contract and integration tests |
+| [`stubs/`](stubs/) | Stand-ins for the bank's systems |
+| [`data/`](data/) | Synthetic data generator |
+| [`docs/`](docs/) | Intent, `decisions/`, `spec/`, `runbooks/` and `guides/` |
+| [`AGENTS.md`](AGENTS.md) | Rules for coding agents |
 
 ## Test it
 
