@@ -141,7 +141,7 @@ Pilot targets, measured against today's manual process for the same alert type.
 
 The app asks for its accounts through the landing-zones repo, as a request file, and gets:
 
-- Accounts aml-agents-dev, aml-agents-test and aml-agents-prod, with the guardrails, tags and budgets that come with vending.
+- Accounts amla-dev, amla-test and amla-prod (app code `amla`), with the guardrails, tags and budgets that come with vending.
 - The deploy role trusting only the aml-agents repo, and Entra groups for the team.
 - Agent identities, a tool gateway, a model inference profile and memory, in each account (table below).
 - Logs flowing to the central archive and the bank's SIEM, keys held by the bank for restricted data, and the shared security tooling set in the landing zone.

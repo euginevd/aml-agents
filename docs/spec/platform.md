@@ -126,9 +126,9 @@ Only the agents and Lambda functions sit inside the VPC; managed services are re
 
 | Environment | Account | Data | Purpose |
 | --- | --- | --- | --- |
-| Dev | aml-agents-dev | Synthetic | Build and unit tests |
-| Test | aml-agents-test | Synthetic | Integration, golden-set evals, red teaming |
-| Prod | aml-agents-prod | Real bank systems; in this repo prod is code only and never applied | Shadow, assisted and scale stages |
+| Dev | amla-dev | Synthetic | Build and unit tests |
+| Test | amla-test | Synthetic | Integration, golden-set evals, red teaming |
+| Prod | amla-prod | Real bank systems; in this repo prod is code only and never applied | Shadow, assisted and scale stages |
 | Sandbox | Any standalone account | Synthetic | Optional demo; parked for now |
 
 One repo deploys the same code to all three accounts. The Terraform is written once; each environment has its own small settings file, its own state and its own deploy role that trusts only this repo. The pipeline promotes a release dev, then test, then prod, with a person approving before prod.
@@ -137,9 +137,9 @@ One repo deploys the same code to all three accounts. The Terraform is written o
 
 ```mermaid
 flowchart LR
-  M[Merge] --> DEV[aml-agents-dev: stubs, changed-agent evals]
-  DEV --> TEST[aml-agents-test: stubs, full golden set and red team]
-  TEST -->|approval and change record; disabled in this repo| PROD[aml-agents-prod: real systems, shadow first]
+  M[Merge] --> DEV[amla-dev: stubs, changed-agent evals]
+  DEV --> TEST[amla-test: stubs, full golden set and red team]
+  TEST -->|approval and change record; disabled in this repo| PROD[amla-prod: real systems, shadow first]
 ```
 
 The resources are the same in all three: six agent containers, one workflow, the same tools, guardrails and network. AgentCore Runtime starts a microVM per session, so nothing sits idle and there's no fixed container count to size; prod just runs more sessions because it gets real alert volume. Settings differ by environment: dev and test have lower concurrency limits and budgets and short log retention; prod has higher concurrency, seven-year audit retention, and alarms that page on-call. What differs is the data behind the tools, how deeply each one is tested, who can touch it, and the gate to get in.
@@ -224,7 +224,7 @@ GitHub Actions, using the landing zone's deploy role for each account, with the 
 | Stub case system | React and TypeScript, built with Vite |
 | Infrastructure | Terraform, one S3 backend per account with native state locking |
 | Containers | ARM64, built in GitHub Actions, pushed to ECR |
-| Pull request evals | Run in aml-agents-dev through the GitHub OIDC role, with their own token budget |
+| Pull request evals | Run in amla-dev through the GitHub OIDC role, with their own token budget |
 | Eval judge | Claude Opus, never the same model as the agent it scores, where the profile allows |
 
 ## 13. Limits
