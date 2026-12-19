@@ -1,0 +1,5 @@
+* text=auto eol=lf
+*.tf linguist-language=HCL
+*.tftest.hcl linguist-language=HCL
+*.png binary
+*.jpg binary
