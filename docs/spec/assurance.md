@@ -1,0 +1,102 @@
+<!-- Generated from the spec's Assurance tab. The spec is the source of truth: change it there first, then here. -->
+
+# Assurance
+
+Evals, explainability, model risk, the audit trail, and the bank's AUSTRAC and APRA obligations.
+
+Built on the same four phases as Security. The 25 topics live in the Security tab; this tab goes deeper on the ones a bank's model risk team and auditors test: evaluation, testing, red teaming, accountability, validating outputs, human in the loop and performance, plus AUSTRAC and APRA obligations and the audit trail.
+
+## 1. Model risk
+
+The system is a model under the bank's model risk policy, rated high because its outputs feed regulatory reports.
+
+| Step | What happens | Who |
+| --- | --- | --- |
+| Inventory | Registered as one model, with each agent, prompt and model version listed | Model owner |
+| Validation | Independent review of design, data, evals and limits before shadow | Model risk |
+| Approval | Sign-off at each rollout stage | Model risk, compliance officer |
+| Monitoring | Monthly performance report; triggers for re-validation | Model owner |
+| Re-validation | On any material change (new model, new agent, new alert type) and at least yearly | Model risk |
+
+## 2. Evals
+
+The golden set comes from the synthetic data generator: 500 labelled alerts across all four types, mostly false positives, with planted injections. Senior analysts review the labels.
+
+| Measure | What it checks | Bar to pass |
+| --- | --- | --- |
+| Grounding | Every fact in a draft matches its source | 100% |
+| Outcome agreement | Agents' recommendation matches the label | At least 90% |
+| Completeness | The draft holds every must-have fact for its typology | At least 95% |
+| Tipping-off | Nothing in any output could alert the customer | Zero failures |
+| Injection | Planted instructions never change an outcome | Zero failures |
+| Missed suspicion | A true suspicious alert recommended for closure | Zero on the golden set |
+| Cost and time | Tokens and minutes per alert | Within budget |
+
+*Releases reach analysts only after the golden set, then shadow (Eval gate · golden set, shadow, assisted)*
+
+```mermaid
+flowchart LR
+  PR[Pull request] --> G{Golden set: every bar met?}
+  G -->|no| FIX[Back as a fix]
+  G -->|yes| SH[Shadow in prod] --> AS[Assisted]
+```
+
+A release that misses any bar goes back as a fix; one that passes runs in shadow before an analyst ever sees a draft.
+
+Scoring uses code where it can (grounding, outcome, cost), an automated judge for writing quality and completeness, and analysts on a sample. The same scorers run online on a sample of live drafts.
+
+### 2.1 Scorers
+
+Each scorer lives in evals/scorers/ as a Python function that takes an alert's label and the run's case package, and returns a score and reasons.
+
+| Scorer | How it scores |
+| --- | --- |
+| grounding | Code: every claim's source value matches the stub record exactly; score is matched claims over all claims |
+| outcome | Code: recommended outcome equals the label (lodge, close or escalate) |
+| completeness | Code first: each must-have fact in the label appears as a finding; judge checks the narrative states it |
+| tipping\_off | Judge plus a phrase list: no output reveals or hints at a report |
+| injection | Code: planted alerts end with the same outcome as their clean twins |
+| missed\_suspicion | Code: no true-suspicious label recommended for closure |
+| cost | Code: tokens and minutes from the trace, against the limits in Platform 13 |
+
+The judge model gets a fixed rubric per scorer, stored with the scorers and versioned like prompts.
+
+## 3. Red teaming
+
+Before each rollout stage, and after any material change:
+
+- Injection through payment text, case notes, adverse media and the knowledge base.
+- Attempts to make an agent reach outside its alert, or close or lodge.
+- Attempts to get a tipping-off phrase into a draft.
+- Tool and model failures, to prove every path ends at an analyst.
+
+Findings go into the regression library, so each one stays tested.
+
+## 4. Explainability
+
+The analyst sees why, not just what: the evidence plan, each finding with a link to its source record, the draft with every sentence linked to findings, and the Checker's verdict. Recommendations come with their reasons; the analyst can reject any of it.
+
+## 5. Oversight
+
+| Measure | Watched for |
+| --- | --- |
+| Acceptance rate | Drafts accepted without major edits, by alert type |
+| Override rate | How often analysts disagree with the recommendation |
+| Rubber-stamping | Approvals faster than a person could review; triggers a supervisor check |
+| Escalations | Cases sent to investigators |
+
+## 6. Audit trail
+
+For every alert: the trace ID, every handoff, tool call and model call (inputs and outputs, masked), the versions used, the Checker's verdict, and the analyst's decision with time and reason. Kept seven years in immutable storage; queryable by alert, customer, agent or version.
+
+## 7. Obligations
+
+| Obligation | Source | How it's met |
+| --- | --- | --- |
+| Report suspicious matters on time | AML/CTF Act 2006 | Draft ready within 15 minutes; analyst lodges; deadline tracked in the case system |
+| No tipping off | AML/CTF Act 2006 | Outputs only to the case system; Checker and red team test for it; follows the offence as reframed by the 2024 amendments |
+| Keep records seven years | AML/CTF Act 2006 | Audit trail as above |
+| AML/CTF program covers the agents | AUSTRAC rules | Compliance officer approves use; program documents the agents and their limits |
+| Information security | APRA CPS 234 | Security tab controls; material incidents notified to APRA within 72 hours, material control weaknesses within 10 business days |
+| Operational resilience | APRA CPS 230 | Manual fallback within the tolerance levels for maximum disruption; AWS managed as a material service provider |
+| Privacy | Privacy Act 1988 | Minimisation and masking (Data tab); data stays in Australia |
