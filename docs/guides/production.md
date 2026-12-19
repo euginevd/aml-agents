@@ -25,7 +25,9 @@ The app builds on what [landing-zones](https://github.com/euginevd/landing-zones
 | Publish the gateway and memory IDs as `GATEWAY_ID` and `MEMORY_ID` | Saves looking them up by name on every run | 0060 |
 | Add the `execute-api` interface endpoint to the hub | The stub API is private; dev and test can't reach it without it | 0063 |
 | Put Titan Text Embeddings v2 on the approved-model list (GR-13) | The knowledge base can't sync without it | 0064 |
-| Attach a policy engine to the vended gateway | A second Cedar check at the Gateway, on top of the one in the tools Lambda | 0062 |
+| Vend a policy engine named `amla_<env>_syd_tools_policy` and attach it to the gateway, in `LOG_ONLY` first, then `ENFORCE` once dev shows no unexpected denials. Give the gateway role `GetPolicyEngine`, `AuthorizeAction` and `PartiallyAuthorizeActions` on it, and the deploy role policy management on it plus `InvokeGateway` on the gateway | Cedar enforced at the Gateway, outside this repo's code, in front of the check in the tools Lambda. Until it exists the pipeline writes no gateway policies | 0073 |
+| Turn on CloudWatch Transaction Search in each account | Agent spans reach `aws/spans`, which online evaluation and the AgentCore Observability dashboards read | 0075 |
+| Put the Opus judge (`au.anthropic.claude-opus-5-5-v1:0`) and the built-in evaluators' judge on the approved-model list (GR-13) | Online evaluation can't score without them | 0074 |
 | Replicate the state bucket to Melbourne | Recovery of Terraform state if Sydney is lost | 0061 |
 | Set the account-wide API Gateway logging role | Access logs on the stub API | 0069 |
 
@@ -48,6 +50,7 @@ Merging to main deploys dev, then test. In dev and test the bank's systems are s
 3. `just eval` passes against Bedrock rather than the model double. This is the first real measure of model quality; expect to tune prompts, and remember every prompt change is a pull request that runs the golden set.
 4. The kill switch drill: turn the agents off mid-run with the kill-switch workflow and check the run ends with the analyst ([runbook](../runbooks/kill-switch.md)).
 5. Every alarm fires at least once, on purpose.
+6. Online evaluation scores dev and test traces (decision 0074). Read a week of scores, and especially any tipping-off `Fail`, before relying on them as a drift signal.
 
 ## 5. Connect the real systems
 
@@ -55,7 +58,7 @@ Prod has no stubs. Each stub in `stubs/` has an OpenAPI contract; the bank's rea
 
 ## 6. Switch on prod
 
-1. Get sign-off from the model risk owner on the eval results from step 4, and from the AML/CTF compliance officer on the runbooks.
+1. Get sign-off from the model risk owner on the eval results from step 4, including the online judges, and from the AML/CTF compliance officer on the runbooks. Then set `online_evals: true` in `infra/settings/prod.yaml`, by pull request, so prod scores 10% of its traces.
 2. Add required reviewers to the prod GitHub environment.
 3. In `.github/workflows/deploy.yml`, remove `false &&` from the `deploy-prod` job, by pull request.
 4. Start with the `rollout_stage` flag at `shadow` (its default): agents draft for live alerts, but analysts see a draft only after they've decided. Compare drafts with analysts' decisions before moving to `assisted`, with the compliance owner's approval.

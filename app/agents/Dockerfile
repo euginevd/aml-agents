@@ -29,4 +29,5 @@ ENV PATH=/opt/venv/bin:$PATH \
     AML_MODEL=bedrock
 USER 10001
 EXPOSE 8080
-CMD ["python", "-m", "aml_runtime.serve"]
+# opentelemetry-instrument sends the Strands spans to AgentCore Observability, which online evaluation reads (decision 0075).
+CMD ["opentelemetry-instrument", "python", "-m", "aml_runtime.serve"]

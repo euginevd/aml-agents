@@ -24,6 +24,11 @@ variable "gateway_id" {
   default = ""
 }
 
+variable "policy_engine_id" {
+  type    = string
+  default = ""
+}
+
 variable "memory_id" {
   type    = string
   default = ""

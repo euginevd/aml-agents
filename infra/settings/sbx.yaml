@@ -9,3 +9,6 @@ audit_retention_years: 1
 audit_lock_mode: GOVERNANCE
 agent_concurrency: 5
 alarm_emails: [aml-agents@bank.example.com]
+# Online evaluation (decision 0074): built but off in the parked sandbox.
+online_evals: false
+online_eval_sample_percent: 100

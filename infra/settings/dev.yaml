@@ -8,3 +8,6 @@ audit_retention_years: 7
 audit_lock_mode: GOVERNANCE
 agent_concurrency: 10
 alarm_emails: [aml-agents@bank.example.com]
+# Online evaluation (decision 0074): every agent trace is scored, on synthetic data.
+online_evals: true
+online_eval_sample_percent: 100

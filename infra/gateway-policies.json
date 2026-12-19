@@ -1,0 +1,17 @@
+[
+  {
+    "name": "diligence_tools",
+    "description": "Diligence may call only its own tools, and only with a run grant",
+    "statement": "permit (\n  principal == AgentCore::IamEntity::\"arn:aws:sts::{{account_id}}:assumed-role/{{name}}-agent-diligence\",\n  action in [AgentCore::Action::\"tools___customer_lookup\", AgentCore::Action::\"tools___linked_parties\"],\n  resource == AgentCore::Gateway::\"{{gateway_arn}}\"\n) when { context.input has \"_run\" };"
+  },
+  {
+    "name": "screening_tools",
+    "description": "Screening may call only its own tools, and only with a run grant",
+    "statement": "permit (\n  principal == AgentCore::IamEntity::\"arn:aws:sts::{{account_id}}:assumed-role/{{name}}-agent-screening\",\n  action in [AgentCore::Action::\"tools___screen_party\", AgentCore::Action::\"tools___screen_counterparty\", AgentCore::Action::\"tools___media_search\"],\n  resource == AgentCore::Gateway::\"{{gateway_arn}}\"\n) when { context.input has \"_run\" };"
+  },
+  {
+    "name": "transactions_tools",
+    "description": "Transactions may call only its own tools, and only with a run grant",
+    "statement": "permit (\n  principal == AgentCore::IamEntity::\"arn:aws:sts::{{account_id}}:assumed-role/{{name}}-agent-transactions\",\n  action in [AgentCore::Action::\"tools___account_lookup\", AgentCore::Action::\"tools___transaction_query\", AgentCore::Action::\"tools___transaction_summary\", AgentCore::Action::\"tools___trace_flow\"],\n  resource == AgentCore::Gateway::\"{{gateway_arn}}\"\n) when { context.input has \"_run\" };"
+  }
+]

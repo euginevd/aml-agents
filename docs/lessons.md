@@ -2,6 +2,11 @@
 
 Things that went wrong or surprised us, so the next person or agent doesn't repeat them. Newest first. Each fix adds a line here in the same pull request, and a test that catches it where one can.
 
+## 2026-12-19: AgentCore blocks
+
+- A record that says "the platform enforces it" needs a resource behind it. The Cedar policy's comments said AgentCore Policy enforced it at the Gateway, but no engine was ever attached. Check each named service against the Terraform before trusting the docs.
+- Online evaluation reads spans, and an agent emits none unless something exports them. Strands traced every call into nothing until the image ran under `opentelemetry-instrument`.
+
 ## 2026-12-20: independent audit
 
 - A fact check is only as strict as its loosest comparison. Matching a cited value as a substring of any list item let $500 pass against $5,000 and an empty value pass against anything. Compare amounts, dates and IDs as whole values; allow a fragment only for a long quoted passage.

@@ -1,5 +1,5 @@
-"""Evaluates the Cedar policy in policies/cedar/. AgentCore Policy enforces it at the Gateway; the tools check it again
-so a misconfigured gateway can't widen access (defence in depth)."""
+"""Evaluates the Cedar policy in policies/cedar/. The tools Lambda checks it on every call, behind
+AgentCore Policy at the Gateway (infra/gateway-policies.json), so neither layer alone decides (decision 0073)."""
 
 import os
 from functools import cache

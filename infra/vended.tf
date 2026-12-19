@@ -7,6 +7,8 @@ module "vended" {
   region     = var.region
   gateway_id = var.gateway_id
   memory_id  = var.memory_id
+
+  policy_engine_id = var.policy_engine_id
 }
 
 locals {
@@ -26,6 +28,10 @@ resource "terraform_data" "vended_ids" {
     precondition {
       condition     = can(regex("^[A-Za-z0-9_-]+$", var.memory_id))
       error_message = "memory_id is empty: the pipeline looks up ${module.vended.names.memory} by name before plan."
+    }
+    precondition {
+      condition     = var.policy_engine_id == "" || can(regex("^[A-Za-z][A-Za-z0-9_]*-[a-z0-9_]{10}$", var.policy_engine_id))
+      error_message = "policy_engine_id isn't a policy engine ID: the pipeline looks up amla_<env>_syd_tools_policy by name."
     }
     precondition {
       condition     = module.vended.profile_found

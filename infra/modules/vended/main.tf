@@ -15,6 +15,7 @@ locals {
     gateway    = "${var.name}-syd-tools"
     profile    = "${var.name}-syd"
     memory     = replace("${var.name}_syd_memory", "-", "_")
+    engine     = replace("${var.name}_syd_tools_policy", "-", "_")
     kms_alias  = "alias/${var.name}"
   }
 }
@@ -124,6 +125,39 @@ resource "aws_bedrockagentcore_gateway" "tools" {
   protocol_type   = "MCP"
   role_arn        = aws_iam_role.gateway[0].arn
   kms_key_arn     = aws_kms_key.workload[0].arn
+
+  # What the landing zone is asked to add to its gateway (decision 0073), enforced from the start here.
+  policy_engine_configuration {
+    arn  = aws_bedrockagentcore_policy_engine.tools[0].policy_engine_arn
+    mode = "ENFORCE"
+  }
+
+  depends_on = [aws_iam_role_policy.gateway_policy_engine]
+}
+
+resource "aws_bedrockagentcore_policy_engine" "tools" {
+  count              = var.standalone ? 1 : 0
+  name               = local.names.engine
+  description        = "Stand-in for the landing zone's policy engine on the tool gateway (sandbox only)"
+  encryption_key_arn = aws_kms_key.workload[0].arn
+}
+
+resource "aws_iam_role_policy" "gateway_policy_engine" {
+  count = var.standalone ? 1 : 0
+  name  = "policy-engine"
+  role  = aws_iam_role.gateway[0].name
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      { Sid = "Engine", Effect = "Allow", Action = ["bedrock-agentcore:GetPolicyEngine"], Resource = aws_bedrockagentcore_policy_engine.tools[0].policy_engine_arn },
+      {
+        Sid      = "Authorize"
+        Effect   = "Allow"
+        Action   = ["bedrock-agentcore:AuthorizeAction", "bedrock-agentcore:PartiallyAuthorizeActions"]
+        Resource = [aws_bedrockagentcore_policy_engine.tools[0].policy_engine_arn, "arn:aws:bedrock-agentcore:${var.region}:${var.account_id}:gateway/*"]
+      },
+    ]
+  })
 }
 
 resource "aws_bedrockagentcore_memory" "this" {

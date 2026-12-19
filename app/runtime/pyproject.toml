@@ -3,7 +3,7 @@ name = "aml-runtime"
 version = "0.1.0"
 description = "The harness every agent runs in: config, model, limits, schema-checked output and tool wiring"
 requires-python = "==3.12.*"
-dependencies = ["aml-shared", "aml-tools", "strands-agents==1.70.0", "bedrock-agentcore==1.30.0"]
+dependencies = ["aml-shared", "aml-tools", "strands-agents==1.70.0", "bedrock-agentcore==1.30.0", "aws-opentelemetry-distro==0.24.0"]
 
 [build-system]
 requires = ["hatchling==1.27.0"]

@@ -37,6 +37,17 @@ for v in TF_VAR_gateway_id TF_VAR_memory_id; do
   case "${!v}" in "" | None) echo "::error::${v#TF_VAR_} not found: has the landing zone vended ${TARGET_ENVIRONMENT}?" >&2; exit 1 ;; esac
 done
 
+# The policy engine is optional until the landing zone vends it (decision 0073): empty means the Lambda's Cedar check
+# stands alone and no gateway policies are written.
+engine_name="amla_${TARGET_ENVIRONMENT}_syd_tools_policy"
+TF_VAR_policy_engine_id="${POLICY_ENGINE_ID:-$(aws bedrock-agentcore-control list-policy-engines --region "$AWS_REGION" \
+  --query "policyEngines[?name=='${engine_name}'].policyEngineId | [0]" --output text)}"
+case "$TF_VAR_policy_engine_id" in None) TF_VAR_policy_engine_id="" ;; esac
+export TF_VAR_policy_engine_id
+if [ -z "$TF_VAR_policy_engine_id" ]; then
+  echo "::notice::No policy engine named ${engine_name}: Cedar is checked in the tools Lambda only." >&2
+fi
+
 terraform -chdir="$INFRA" init -input=false \
   -backend-config="bucket=${STATE_BUCKET}" \
   -backend-config="key=${GITHUB_REPOSITORY}/${TARGET_ENVIRONMENT}.tfstate" \

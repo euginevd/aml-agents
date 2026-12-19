@@ -24,7 +24,7 @@ Rules for the AI coding agents and the people who work in this repo. Both follow
 just check   # lint, format, types, generated files, terraform fmt and validate
 just test    # pytest, the web app's tests and terraform test on mocked providers
 just eval    # 500 golden alerts and the red-team library through the real workflow
-just generate  # rebuild the flag files and the Gateway's tool schema
+just generate  # rebuild the flag files, the Gateway's tool schema and its Cedar policies
 ```
 
 9. Test what a change touches. Don't rerun a check that passed if nothing it covers has changed. Docs-only changes need no runs beyond the docs tests.

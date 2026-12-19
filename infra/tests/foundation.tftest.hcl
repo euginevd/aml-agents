@@ -324,4 +324,8 @@ run "sandbox_builds_stand_ins_with_the_same_names" {
     condition     = module.vended.lookups == 0
     error_message = "No lookups in standalone mode."
   }
+  assert {
+    condition     = module.vended.stand_ins.engine == ["amla_sbx_syd_tools_policy"] && length(aws_bedrockagentcore_policy.gateway) == 3
+    error_message = "The stand-in gateway gets its own policy engine and the three agents' policies (decision 0073)."
+  }
 }
