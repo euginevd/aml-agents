@@ -13,3 +13,5 @@ Every change starts from an issue, except small fixes such as a typo.
 - Synthetic data only. No real customers, accounts or alerts.
 - Accounts, networks and agent identities come from [landing-zones](https://github.com/euginevd/landing-zones). Ask for them there, and don't build them here.
 - No secrets, state, `.tfvars` or real account IDs in the repo.
+
+AI coding agents follow [AGENTS.md](AGENTS.md).

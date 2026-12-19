@@ -1,0 +1,19 @@
+# Who approves what. The teams are placeholders for the fictional bank.
+# GitHub uses the last line that matches, so the catch-all comes first.
+
+*                        @bank/aml-agents
+
+# What the agents are told, and how they're scored
+/app/agents/*/prompt.md  @bank/aml-model-owners
+/evals/                  @bank/aml-model-owners
+
+# AML policy knowledge and the report format
+/knowledge/              @bank/aml-compliance
+/schemas/smr.v1.json     @bank/aml-compliance
+
+# Tool rules
+/policies/               @bank/security
+
+# Infrastructure and the pipeline
+/infra/                  @bank/platform
+/.github/                @bank/platform
