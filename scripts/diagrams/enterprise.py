@@ -267,118 +267,128 @@ label(rx - 12, y1 + h1 + 36, "lz-deploy role", "end")
 y2 = y1 + h1 + 80
 ax = M
 aw = W - 2 * M
-# column split
-LX = ax + 30
-LWc = 650
-RX = LX + LWc + 70
-RW = ax + aw - 30 - RX
-top2 = y2 + 80
-
-# platform OUs (left)
 AWS_AT = len(o)
-ous = [
-    ("Management", "aws-organizations", [("org-management", "Organizations, Control Tower, SCPs")]),
-    (
-        "Security OU",
-        "aws-organizational-unit",
-        [
-            ("sec-log-archive", "logs, Security Lake"),
-            ("sec-security-tooling", "Security Hub, GuardDuty"),
-            ("sec-backup-admin, sec-forensics, sec-recovery", ""),
-        ],
-    ),
-    (
-        "Infrastructure OU",
-        "aws-organizational-unit",
-        [
-            ("infra-identity", "Identity Center, Entra ID"),
-            ("infra-network", "Cloud WAN, firewall, Direct Connect"),
-            ("infra-ai-platform", "approved models"),
-            ("infra-shared-services, infra-observability", ""),
-        ],
-    ),
-    ("Other OUs", "aws-organizational-unit", [("", "Sandbox, Policy Staging, Exceptions, Transitional, Suspended")]),
-]
-RH = 38
-oy = top2
-ou_y = {}
-for name, ic, accts in ous:
-    hgt = 58 + len(accts) * RH + 10
-    rect(LX, oy, LWc, hgt, *LZS, 10)
-    img(ic, LX + 16, oy + 14, 30)
-    text(LX + 56, oy + 36, name, 20, 700)
-    ry = oy + 58
-    for a, d in accts:
-        if a:
-            text(LX + 56, ry + 20, a, 15, 600, INK, mono=True)
-            ou_y[a] = ry + 15
-        if d:
-            text(LX + (290 if a else 56), ry + 20, d, 14, 500, SUB)
-        ry += RH
-    oy += hgt + 26
-left_bottom = oy - 26
 
-# workloads OU (right)
-wy = top2
+
+def acct(x, y, w, name, hl=False, sub=None):
+    h = 64 if sub else 42
+    rect(x, y, w, h, "#fff", TEAL if hl else TBOR, 8, None, 2 if hl else 1.2)
+    img("aws-account", x + 10, y + 9, 24)
+    text(x + 44, y + 27, name, 16 if hl else 15, 600, INK, mono=True)
+    if sub:
+        text(x + 44, y + 50, sub, 14, 500, SUB)
+    return h
+
+
+# management account and the bus to the OUs
+my = y2 + 78
+mw = 560
+rect(ax + 30, my, mw, 62, *LZS, 10, None, 1.4)
+img("aws-organizations", ax + 46, my + 15, 32)
+text(ax + 90, my + 28, "org-management", 17, 600, INK, mono=True)
+text(ax + 90, my + 49, "Organizations, Control Tower, SCPs and RCPs, billing", 14, 500, SUB)
+COLS = [
+    ("Security OU", 70, 300),
+    ("Infrastructure OU", 390, 300),
+    ("Other OUs", 710, 260),
+    ("Workloads OU", 990, W - M - 30 - 990),
+]
+by = my + 62 + 34
+oy = by + 30
+pth(f"M{ax + 30 + mw / 2} {my + 66} V{by}", head=False)
+pth(f"M{COLS[0][1] + COLS[0][2] / 2} {by} H{COLS[3][1] + 220}", head=False)
+for name, x, w in COLS:
+    cx = x + w / 2 if name != "Workloads OU" else x + 220
+    line(cx, by, cx, oy - 6)
+OH = 300
+SEC = ["sec-log-archive", "sec-security-tooling", "sec-backup-admin", "sec-forensics", "sec-recovery"]
+INF = ["infra-identity", "infra-network", "infra-shared-services", "infra-ai-platform", "infra-observability"]
+for (name, x, w), accts in ((COLS[0], SEC), (COLS[1], INF)):
+    rect(x, oy, w, OH, *LZS, 10, None, 1.4)
+    img("aws-organizational-unit", x + 14, oy + 14, 28)
+    text(x + 50, oy + 36, name, 20, 700)
+    for i, a in enumerate(accts):
+        acct(x + 14, oy + 58 + i * 46, w - 28, a)
+name, x, w = COLS[2]
+rect(x, oy, w, OH, *LZS, 10, None, 1.4)
+img("aws-organizational-unit", x + 14, oy + 14, 28)
+text(x + 50, oy + 36, name, 20, 700)
+for i, n in enumerate(["Sandbox", "Policy Staging", "Exceptions", "Transitional", "Suspended"]):
+    text(x + 22, oy + 84 + i * 44, n, 16, 500, SUB)
+# workloads OU, the focal point
+name, wx, ww = COLS[3]
+wy = oy
+rect(wx, wy, ww, OH, "#fff", TEAL, 10, None, 2.2)
+img("aws-organizational-unit", wx + 14, wy + 14, 28)
+text(wx + 50, wy + 36, name, 20, 700)
+text(wx + 196, wy + 36, "one account per environment, Sydney with copies in Melbourne", 14, 500, SUB)
+sy = wy + 60
+nw = 450
+rect(wx + 16, sy, nw, 160, "#fff", BOR, 8, "5 4", 1.2)
+text(wx + 30, sy + 26, "NonProd", 16, 700, TEAL)
+cw2 = (nw - 28 - 12) / 2
+acct(wx + 30, sy + 44, cw2, "amla-dev", True, "on merge")
+acct(wx + 30 + cw2 + 12, sy + 44, cw2, "amla-test", True, "after dev")
+text(wx + 30, sy + 140, "other teams' nonprod accounts", 14, 500, MUTE)
+px = wx + 16 + nw + 16
+pw = wx + ww - 16 - px
+rect(px, sy, pw, 160, "#fff", BOR, 8, "5 4", 1.2)
+text(px + 14, sy + 26, "Prod", 16, 700, TEAL)
+acct(px + 14, sy + 44, pw - 28, "amla-prod", True, "after approval")
+text(px + 14, sy + 140, "other teams' prod accounts", 14, 500, MUTE)
+
+# inside each amla account: who manages what
+iy = oy + OH + 56
+iw = aw - 60
+ih = 410
+rect(ax + 30, iy, iw, ih, "#fff", TEAL, 12, None, 2.2)
+img("aws-account", ax + 48, iy + 16, 30)
+text(ax + 90, iy + 38, "Inside each amla account: who manages what", 22, 700)
+text(ax + 90 + 520, iy + 38, "the app looks up what was vended by name and never changes it", 16, 500, SUB)
+line(wx + ww / 2, wy + OH + 4, wx + ww / 2, iy - 6)
 VEND = [
-    ("aws-account", "Account and budget"),
-    ("aws-vpc", "Private VPC, no internet"),
-    ("aws-iam-role", "Plan and deploy roles"),
-    ("aws-iam", "Permissions boundary"),
-    ("aws-s3", "State bucket"),
-    ("aws-kms", "KMS key"),
-    ("aws-bedrock", "Sonnet inference profile"),
-    ("aws-agentcore", "AgentCore Gateway and Cedar engine"),
-    ("aws-agentcore", "Short-term memory, case-scoped"),
-    ("aws-backup", "Backup vault"),
+    ("aws-account", "Account and|budget"),
+    ("aws-vpc", "Private VPC,|no internet"),
+    ("aws-iam-role", "Plan and|deploy roles"),
+    ("aws-iam", "Permissions|boundary"),
+    ("aws-s3", "State|bucket"),
+    ("aws-kms", "KMS|key"),
+    ("aws-bedrock", "Sonnet|inference profile"),
+    ("aws-agentcore", "AgentCore Gateway|and Cedar engine"),
+    ("aws-agentcore", "Short-term memory,|case-scoped"),
+    ("aws-backup", "Backup|vault"),
 ]
 BUILT = [
-    ("aws-agentcore", "Six agents on AgentCore Runtime"),
-    ("aws-iam-role", "App roles inside the boundary"),
-    ("aws-lambda", "Nine read-only tools"),
-    ("aws-step-functions", "Workflow and event intake"),
-    ("aws-bedrock", "Haiku and Opus inference profiles"),
-    ("aws-bedrock", "Guardrails and prompts"),
-    ("aws-s3", "Knowledge base on S3 Vectors"),
-    ("aws-appconfig", "Flags and kill switch"),
-    ("aws-s3", "Audit record, seven-year lock"),
-    ("aws-ecr", "Signed agent images, alarms"),
+    ("aws-agentcore", "Six agents on|AgentCore Runtime"),
+    ("aws-iam-role", "App roles inside|the boundary"),
+    ("aws-lambda", "Nine read-only|tools"),
+    ("aws-step-functions", "Workflow and|event intake"),
+    ("aws-bedrock", "Haiku and Opus|inference profiles"),
+    ("aws-bedrock", "Guardrails|and prompts"),
+    ("aws-s3", "Knowledge base|on S3 Vectors"),
+    ("aws-appconfig", "Flags and|kill switch"),
+    ("aws-s3", "Audit record,|seven-year lock"),
+    ("aws-ecr", "Signed images|and alarms"),
 ]
-IR = 54
-inner_h = 90 + 72 + len(VEND) * IR + 24
-rect(RX, wy, RW, inner_h, "#fff", TEAL, 10, None, 2.2)
-img("aws-organizational-unit", RX + 16, wy + 14, 30)
-text(RX + 56, wy + 36, "Workloads OU", 20, 700)
-text(RX + 210, wy + 36, "amla-dev and amla-test in NonProd, amla-prod in Prod", 16, 500, SUB)
-text(
-    RX + 56,
-    wy + 66,
-    "One account per environment. The app looks up what was vended by name and never changes it.",
-    14,
-    500,
-    SUB,
-)
-hw = (RW - 48 - 20) / 2
-cx1 = RX + 24
-cx2 = cx1 + hw + 20
-cy = wy + 90
-rect(cx1, cy, hw, 72 + len(VEND) * IR, *LZS, 10, None, 1.6)
-rect(cx2, cy, hw, 72 + len(BUILT) * IR, "#fff", TEAL, 10, None, 1.6)
-text(cx1 + 18, cy + 34, "Vended by the landing zone", 20, 700, TEAL)
-text(cx1 + 18, cy + 56, "blueprints/ai-agent, via tenants/amla", 14, 400, MUTE, mono=True)
-text(cx2 + 18, cy + 34, "Built by the AML agents repo", 20, 700, TEAL)
-text(cx2 + 18, cy + 56, "infra/, app/, prompts, flags, knowledge", 14, 400, MUTE, mono=True)
-for col, items in ((cx1, VEND), (cx2, BUILT)):
+half = (iw - 40 - 20) / 2
+hy = iy + 62
+for hx, items, title, path, style in (
+    (ax + 50, VEND, "Vended by the landing zone", "blueprints/ai-agent", LZS),
+    (ax + 50 + half + 20, BUILT, "Built by the AML agents repo", "infra/ and app/", ("#fff", TEAL)),
+):
+    rect(hx, hy, half, ih - 80, *style, 10, None, 1.8)
+    text(hx + 18, hy + 34, title, 20, 700, TEAL)
+    text(hx + half - 18, hy + 34, path, 14, 400, MUTE, "end", mono=True)
+    tw = (half - 36 - 4 * 10) / 5
     for i, (ic, t) in enumerate(items):
-        yy = cy + 72 + i * IR
-        if i:
-            line(col + 16, yy, col + hw - 16, yy, head=False, sw=1, c=RULE)
-        img(ic, col + 18, yy + 10, 34)
-        text(col + 64, yy + 33, t, 18, 600)
-right_bottom = wy + inner_h
+        tx = hx + 18 + (i % 5) * (tw + 10)
+        ty = hy + 52 + (i // 5) * 136
+        rect(tx, ty, tw, 124, "#fff", RULE, 8)
+        img(ic, tx + tw / 2 - 20, ty + 12, 40)
+        for j, tt in enumerate(t.split("|")):
+            text(tx + tw / 2, ty + 80 + j * 19, tt, 15, 600, INK, "middle")
 
-body_bottom = max(left_bottom, right_bottom)
-gy = body_bottom + 56
+gy = iy + ih + 24
 gh = 64
 h2 = gy + gh + 26 - y2
 rect(ax, y2, aw, h2, AWSF, AWSB, 12, None, 1.6)
@@ -392,27 +402,17 @@ head(
 )
 img("aws", ax + aw - 80, y2 + 18, 52)
 text((xb[3] + xb[4] + CW) / 2 - 18, y2 + 44, "Azure and Google Cloud: equivalent foundations", 14, 500, MUTE, "end")
-# guardrail band
-rect(LX, gy, aw - 60, gh, *LZS, 10, None, 1.6)
-shield(LX + 18, gy + 18, 28)
-text(LX + 60, gy + 28, "Landing zone guardrails across governed accounts", 17, 700)
+rect(ax + 30, gy, aw - 60, gh, *LZS, 10, None, 1.6)
+shield(ax + 48, gy + 18, 28)
+text(ax + 90, gy + 28, "Landing zone guardrails across governed accounts", 17, 700)
 text(
-    LX + 60,
+    ax + 90,
     gy + 50,
     "SCPs and RCPs: approved Bedrock models through VPC endpoints only (GR-13), logging protected against unauthorised changes (GR-06), no long-lived deployment credentials (GR-09).",
     14,
     500,
     SUB,
 )
-for xx in (LX + LWc / 2, cx1 + hw / 2, cx2 + hw / 2):
-    yb = left_bottom if xx < RX else right_bottom
-    line(xx, gy - 4, xx, yb + 8, dash="1.5 6", sw=3.2)
-
-# account card to platform accounts (short arrows across the gap)
-for acct, lab in (("sec-log-archive", "logs"), ("infra-network", "network")):
-    yy = ou_y[acct]
-    line(RX - 4, yy, LX + LWc + 6, yy)
-    label(LX + LWc + 35, yy - 10, lab, "middle")
 
 # app deploys: both deploy steps join, then one arrow into the Workloads OU
 d4 = xb[3] + CW / 2
