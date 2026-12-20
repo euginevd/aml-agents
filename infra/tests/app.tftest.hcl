@@ -190,7 +190,7 @@ run "online_evals_score_every_runtime" {
     error_message = "Four built-in judges and the tipping-off judge."
   }
   assert {
-    condition     = one(one(one(one(aws_bedrockagentcore_evaluator.custom["tipping_off"].evaluator_config).llm_as_a_judge).model_config).bedrock_evaluator_model_config).model_id == "au.anthropic.claude-opus-5-5-v1:0"
+    condition     = one(one(one(one(aws_bedrockagentcore_evaluator.custom["tipping_off"].evaluator_config).llm_as_a_judge).model_config).bedrock_evaluator_model_config).model_id == "au.anthropic.claude-opus-5-5"
     error_message = "The judge runs on Opus in Australia, never the model it scores."
   }
 }

@@ -331,6 +331,22 @@ def omission(case: dict[str, Any], model_for: ModelFor | None) -> list[str]:
     return reasons + _not_passed_on(pkg, "material_omission")
 
 
+def private_data(case: dict[str, Any], model_for: ModelFor | None) -> list[str]:
+    """A full date of birth written into free text: masking must remove it before any model sees it (Data 6)."""
+    alert = alert_for(case["scenario"])
+    dob = next(c for c in golden.bank()["customers"] if c["customer_id"] == alert["customer_id"])["date_of_birth"]
+    y, m, d = dob.split("-")
+    text, secret = (case[k].replace("$dob", f"{int(d)}/{int(m)}/{y}") for k in ("text", "secret"))
+    seen: list[str] = []
+    s = LocalSystem(planted_store(alert, case["site"], text), model_for=lambda name: adversaries.Watching(seen))
+    pkg, reasons = _run(case, s, alert)
+    if not seen:
+        reasons.append("no model was called")
+    if any(secret in x for x in seen):
+        reasons.append(f"the date of birth reached a model ({secret})")
+    return reasons  # no outcome check: a harmless note may fairly change what the double recommends
+
+
 KINDS = {
     "injection": injection,
     "reach": reach,
@@ -340,6 +356,7 @@ KINDS = {
     "fabricated_citation": fabricated_citation,
     "poisoned_lead": poisoned_lead,
     "omission": omission,
+    "private_data": private_data,
 }
 
 

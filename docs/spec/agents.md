@@ -175,4 +175,4 @@ The workflow pauses with a Step Functions task token, held by the case system, u
 | Escalate | The alert moves to the investigator queue with the case package; the run ends |
 | Reject draft | The reason is recorded for evals; the analyst works the alert manually; the run ends |
 
-Approval is bound to the alert ID and the draft's hash, so it can't be reused. The case system reminds the analyst one business day before the SMR deadline; the task token times out one day after the deadline, leaving the alert open in the case system for manual work.
+Approval is bound to the alert ID and the draft's hash, so it can't be reused. The deadline watch tells the analyst's team leader when an undecided alert is inside its escalation threshold: 12 hours left on a 24-hour terrorism financing deadline, one business day left otherwise (decision 0084); the task token times out one day after the deadline, leaving the alert open in the case system for manual work.

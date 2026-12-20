@@ -37,7 +37,7 @@ The kill switch stays on until every criterion below is met and recorded in the 
 | --- | --- |
 | No SMR deadline was missed, or each miss is reported to the compliance officer | Alerts whose `deadline_at` fell in or soon after the outage, against decisions recorded |
 | No deadline moved during the recovery | The case system's `deadline_at` for those alerts matches the original `alert.assigned` events |
-| Alerts within one business day of their deadline went to analysts by hand at the start of the outage | The deadline watch's metric lines, and the analysts' team leader's confirmation |
+| Alerts inside their escalation threshold (12 hours left on a 24-hour deadline, one business day otherwise) went to analysts by hand at the start of the outage | The deadline watch's metric lines, and the analysts' team leader's confirmation |
 | The compliance officer has been told if any deadline was at risk | Incident ticket |
 
 ## Then

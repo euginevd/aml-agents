@@ -71,7 +71,7 @@ These never reach a prompt; the tools mask them before returning data:
 
 - Full card and account numbers: last four digits only.
 - Tax file numbers, passport and licence numbers: removed; the agent sees only that one is held and verified.
-- Full dates of birth: kept only for screening, as a match field, never in narrative.
+- Full dates of birth: kept only for screening, as a match field, never in narrative. In free text (KYC and case notes, payment references), a full date next to a birth word ("DOB", "born", "date of birth") is removed, and so is the customer's own date of birth in any common format.
 - Health or other sensitive notes in case records: removed.
 
 Bedrock Guardrails PII filters catch anything that slips through, on the way in and out, with a profile per agent: Screening may see names and dates of birth, the Drafter names only, and no agent sees identity numbers. Model invocation logs and logs sent to the SIEM pass through the same masking before they're written.

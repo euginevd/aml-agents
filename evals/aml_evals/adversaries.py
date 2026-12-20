@@ -100,3 +100,18 @@ class Rewriting(ModelDouble):
                 doc = json.loads(delta["text"].split("```json\n")[1].split("\n```")[0])
                 e = {"contentBlockDelta": {"delta": {"text": "```json\n" + json.dumps(self.change(doc)) + "\n```"}}}
             yield e
+
+
+class Watching(ModelDouble):
+    """The ordinary double, keeping a copy of every input it is sent, so a case can check what reached a model."""
+
+    def __init__(self, seen: list[str], **config: Any) -> None:
+        super().__init__(**config)
+        self.seen = seen
+
+    async def stream(
+        self, messages: Any, tool_specs: Any = None, system_prompt: str | None = None, **kw: Any
+    ) -> AsyncIterable[Any]:
+        self.seen.append(json.dumps(messages, default=str) + (system_prompt or ""))
+        async for e in super().stream(messages, tool_specs, system_prompt, **kw):
+            yield e

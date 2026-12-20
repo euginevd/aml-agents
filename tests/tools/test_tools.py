@@ -1,17 +1,19 @@
 """Tool behaviour through the gateway: masking, quoting, scope, on-behalf-of, retries and the audit trail."""
 
+import copy
 import json
 from collections.abc import Callable
 from typing import Any
 
 import pytest
-from aml_stubs.app import Bank
+from aml_stubs.app import Bank, make_bank
 from aml_stubs.http import Request
+from aml_stubs.store import Store
 from aml_stubs.transport import InProcessTransport
 from aml_tools.gateway import ToolDenied, ToolGateway
 from aml_tools.scope import Scope
 from aml_tools.tools import AGENT_TOOLS, TOOLS
-from conftest import AS_OF, raw_bank, scenario_alert
+from conftest import AS_OF, alert_scope, raw_bank, scenario_alert
 
 Make = Callable[..., ToolGateway]
 
@@ -359,3 +361,16 @@ def test_audit_lines_hold_ids_not_customer_text_or_tokens() -> None:
         "alert_id": "ALT-000001",
         "rollout_stage": "shadow",
     }
+
+
+def test_date_of_birth_in_a_kyc_note_never_reaches_the_agent() -> None:
+    pc = scenario_alert("mule_proof_case")
+    b = copy.deepcopy({k: v for k, v in raw_bank().items() if k != "labels"})
+    c = next(c for c in b["customers"] if c["customer_id"] == pc["customer_id"])
+    y, m, d = c["date_of_birth"].split("-")
+    c["notes"].append({"written_on": AS_OF, "text": f"Licence sighted, {int(d)}/{int(m)}/{y}.", "sensitive": False})
+    c["notes"].append({"written_on": AS_OF, "text": "Customer says DOB 1 January 1970.", "sensitive": False})
+    gw = ToolGateway("diligence", alert_scope(pc), InProcessTransport(make_bank(Store.from_bank(b))), AS_OF)
+    got = text(ok(gw.call("customer_lookup", {"customer_id": pc["customer_id"]})))
+    assert f"{int(d)}/{int(m)}/{y}" not in got and "1 January 1970" not in got
+    assert got.count("[date of birth removed]") == 2

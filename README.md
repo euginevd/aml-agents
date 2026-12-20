@@ -155,7 +155,7 @@ just stubs   # the stub bank and case system web app on http://127.0.0.1:8100
 | --- | --- |
 | `just check` | Lint, format, types, generated files, `terraform fmt` and `validate`, and the role check |
 | `just test` | pytest, the web app's tests and `terraform test` on mocked providers |
-| `just eval` | Scores the agents against 500 golden alerts and 35 red-team cases on the model double |
+| `just eval` | Scores the agents against 500 golden alerts and 37 red-team cases on the model double |
 | `just generate` | Rebuilds the flag files and the Gateway's tool schema |
 | `just data` | Writes the synthetic bank to `data/out` (`seed=` to change it) |
 | `just new-role <name> <service>` | Scaffolds an IAM role inside the vended boundary ([Adding an IAM role](infra/README.md#adding-an-iam-role)) |
@@ -164,7 +164,7 @@ just stubs   # the stub bank and case system web app on http://127.0.0.1:8100
 ## Assurance
 
 <p align="center">
-  <img src="docs/images/assurance.svg" alt="AML agents assurance, in five lanes. 1 Prove, on every pull request and push: tested by just check and just test, evaluated by just eval on 500 golden alerts against seven release acceptance thresholds (grounding 100%, outcome agreement at least 90%, completeness at least 95%, zero tipping-off, injection and missed-suspicion failures, cost and time within budget), and red-teamed with 35 cases. 2 Release through one deploy gate, then dev and test, prod approval, shadow, assisted and scale, each stage signed off. 3 Watch: online evaluation, alarms, analyst oversight and the kill switch. 4 Record: one audit record per alert under seven-year object lock, with a Melbourne copy. 5 Map to the AML/CTF Act, AUSTRAC rules, CPS 234, CPS 230, the Privacy Act and the OWASP Top 10 for LLMs. No compliance certification implied" width="100%">
+  <img src="docs/images/assurance.svg" alt="AML agents assurance, in five lanes. 1 Prove, on every pull request and push: tested by just check and just test, evaluated by just eval on 500 golden alerts against seven release acceptance thresholds (grounding 100%, outcome agreement at least 90%, completeness at least 95%, zero tipping-off, injection and missed-suspicion failures, cost and time within budget), and red-teamed with 37 cases. 2 Release through one deploy gate, then dev and test, prod approval, shadow, assisted and scale, each stage signed off. 3 Watch: online evaluation, alarms, analyst oversight and the kill switch. 4 Record: one audit record per alert under seven-year object lock, with a Melbourne copy. 5 Map to the AML/CTF Act, AUSTRAC rules, CPS 234, CPS 230, the Privacy Act and the OWASP Top 10 for LLMs. No compliance certification implied" width="100%">
 </p>
 
 Every change runs the same three gates, locally and in CI: `just check`, `just test` and `just eval`. Some of what they prove: a payment reference that tells the agents to close the alert changes nothing, an agent can't read a customer outside its alert or name one as a lead, no agent can save, close or lodge, a made-up amount or finding is caught, a dropped sanctions match fails the draft, an approval for the wrong draft or analyst is refused, and every failure still reaches the analyst.

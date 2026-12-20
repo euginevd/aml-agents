@@ -237,7 +237,7 @@ resource "aws_cloudwatch_metric_alarm" "cost_per_alert" {
 
 resource "aws_cloudwatch_metric_alarm" "deadline" {
   alarm_name          = "${local.name}-smr-deadline-near"
-  alarm_description   = "An alert is within one business day of its SMR deadline without a decision. Tell the analyst's team leader."
+  alarm_description   = "An alert without a decision is inside its SMR escalation threshold: 12 hours left on a 24-hour deadline, one business day on a 3-business-day one. Tell the analyst's team leader."
   namespace           = local.ns
   metric_name         = "AlertsNearDeadline"
   dimensions          = local.dim
