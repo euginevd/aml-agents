@@ -4,7 +4,7 @@
 
 **Agents investigate. Code enforces. Analysts decide.**
 
-An end-to-end reference implementation showing how to build, secure and govern agentic AI systems in an enterprise.
+How to build, secure and govern agentic AI systems in an enterprise, shown end to end.
 
 It uses a fictional Australian bank's anti-money laundering (AML) investigations on AWS to show security controls engineered into a multi-agent system, rather than relying on the model to behave safely.
 
