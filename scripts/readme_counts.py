@@ -42,7 +42,7 @@ def render(text: str, c: dict) -> str:
     subs = [
         (r"control%20tests-\d+%20python%2C%20\d+%20terraform", f"control%20tests-{py}%20python%2C%20{tf}%20terraform"),
         (r"double-\d+%2F\d+%20held", f"double-{red}%2F{red}%20held"),
-        (r"\b\d+ pytest and \d+ `terraform test`", f"{py} pytest and {tf} `terraform test`"),
+        (r"\b\d+ Python tests and \d+ Terraform tests", f"{py} Python tests and {tf} Terraform tests"),
         (r"\b\d+ golden alerts", f"{golden} golden alerts"),
         (r"\b\d+ red-team cases", f"{red} red-team cases"),
         (r"\b\d+-case red team", f"{red}-case red team"),
