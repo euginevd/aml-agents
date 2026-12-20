@@ -59,7 +59,7 @@ The six agents and their tools:
 ## How an alert flows
 
 <p align="center">
-  <img src="docs/images/workflow.svg" alt="AML agents: alert workflow. The case system assigns an alert; a deterministic Step Functions workflow runs intake, triage, three investigators in parallel for up to three rounds with read-only tools through AgentCore Gateway, the Drafter and the Checker, then hands the case package to the analyst, who approves and lodges, closes or escalates. Whatever fails, the alert still reaches the analyst on the manual path, and every run document goes to the audit bucket under a seven-year lock." width="100%">
+  <img src="docs/images/workflow.svg" alt="AML agents: alert workflow. The case system assigns an alert; Step Functions orchestrates intake, triage, three investigators in parallel for up to three rounds with read-only tools through AgentCore Gateway, the Drafter and the Checker, then hands the case package to the analyst, who approves and lodges, closes or escalates. Failures route the alert to manual investigation, and every run document goes to the audit bucket under a seven-year lock." width="100%">
 </p>
 
 Every alert takes the same path, set by the workflow rather than by a model, so model risk and auditors can see what happened and why. Each agent uses its judgement inside its own step, with only the tools and data that step needs.
