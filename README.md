@@ -163,6 +163,10 @@ just stubs   # the stub bank and case system web app on http://127.0.0.1:8100
 
 ## Assurance
 
+<p align="center">
+  <img src="docs/images/assurance.svg" alt="AML agents assurance. 1 Proven before release: tested by just check and just test, evaluated by just eval on 500 golden alerts against seven bars (grounding 100%, outcome agreement at least 90%, completeness at least 95%, zero tipping-off, injection and missed-suspicion failures, cost and time within budget), and red-teamed with 35 cases. A deploy gate passes only when every bar is met; then dev and test, prod approval, shadow, assisted and scale, each stage signed off. 2 Watched after release: online evaluation, alarms, analyst oversight and the kill switch. 3 Recorded: one audit record per alert under seven-year object lock, copied to Melbourne. 4 Control mapping to the AML/CTF Act, AUSTRAC rules, CPS 234, CPS 230, the Privacy Act and the OWASP Top 10 for LLMs. Mapped, not certified" width="100%">
+</p>
+
 Every change runs the same three gates, locally and in CI: `just check`, `just test` and `just eval`. Some of what they prove: a payment reference that tells the agents to close the alert changes nothing, an agent can't read a customer outside its alert or name one as a lead, no agent can save, close or lodge, a made-up amount or finding is caught, a dropped sanctions match fails the draft, an approval for the wrong draft or analyst is refused, and every failure still reaches the analyst.
 
 The local evals run on a model double whose rules were written against the generator's scenarios, so they prove the plumbing and the code controls, not model quality. The real-model bars, and how the two kinds of run are reported apart, are in the [evaluation guide](docs/guides/evaluation.md).
