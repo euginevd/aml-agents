@@ -58,6 +58,7 @@ stubs/case-system/web/dist/
 
 # Eval reports
 evals/out/
+out/
 .terraform.lock.hcl
 infra/plan.json
 infra/tfplan

@@ -5,7 +5,7 @@ The docs follow [Diátaxis](https://diataxis.fr/), as in [landing-zones](https:/
 | Type | For | Where |
 | --- | --- | --- |
 | How-to | Getting a job done | [Taking it to production](guides/production.md), [runbooks](runbooks/README.md), [tipping-off tabletop](runbooks/tabletop-tipping-off.md) |
-| Reference | Looking something up | [Specs](spec/), [dependencies](spec/dependencies.md), [roadmap](roadmap.md), [glossary](glossary.md), [control status](guides/assurance-status.md), [evaluation](guides/evaluation.md), [regulatory alignment](guides/regulatory.md), [recovery acceptance criteria](guides/recovery.md), [drill records](drills/README.md) |
+| Reference | Looking something up | [System card](system-card.md), [specs](spec/), [dependencies](spec/dependencies.md), [roadmap](roadmap.md), [glossary](glossary.md), [control status](guides/assurance-status.md), [evaluation](guides/evaluation.md), [regulatory alignment](guides/regulatory.md), [recovery acceptance criteria](guides/recovery.md), [drill records](drills/README.md) |
 | Explanation | Understanding why | [Intent](intent.md), [decision records](decisions/README.md), [lessons](lessons.md) |
 
 ## Conventions

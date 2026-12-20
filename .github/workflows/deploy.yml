@@ -125,6 +125,18 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install uv==0.11.32 && uv sync --frozen
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: eval-report
+          path: evals/out
+      # One evidence pack per release, from the repo and this run's eval report (decision 0091).
+      - name: evidence pack
+        run: uv run python scripts/evidence_pack.py --out out/evidence
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: evidence-pack-${{ matrix.environment }}
+          path: out/evidence/
+          retention-days: 90
       - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
         with:
           role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
@@ -166,6 +178,18 @@ jobs:
       # Before any credentials: prod runs only a setup that a signed release record covers (decision 0088).
       - name: release gate
         run: uv run python scripts/release_gate.py
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: eval-report
+          path: evals/out
+      # One evidence pack per release, from the repo and this run's eval report (decision 0091).
+      - name: evidence pack
+        run: uv run python scripts/evidence_pack.py --out out/evidence --require-record
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: evidence-pack-prod
+          path: out/evidence/
+          retention-days: 90
       - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
         with:
           role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}

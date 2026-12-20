@@ -10,7 +10,7 @@ The system is a model under the bank's model risk policy, rated high because its
 
 | Step | What happens | Who |
 | --- | --- | --- |
-| Inventory | Registered as one model, with each agent, prompt and model version listed | Model owner |
+| Inventory | Registered as one model, with each agent, prompt and model version listed in the agent register each release's evidence pack carries | Model owner |
 | Validation | Independent review of design, data, evals and limits before shadow | Model risk |
 | Approval | Sign-off at each rollout stage, in the version's release record | Security, model risk, compliance officer |
 | Monitoring | Monthly performance report; triggers for re-validation | Model owner |
@@ -90,6 +90,10 @@ Every version that goes to prod has a record in `releases/`: its setup hash, the
 | Sign-off | Security, model risk and compliance, three different people, each on or after the eval run |
 
 The prod deploy stops unless a signed record names the setup it's deploying. Only people write and sign records.
+
+### 3.3 Evidence pack
+
+Every deploy builds one evidence pack for its release from the repo: the system card, the agent register, the threat model, the Cedar policies, the eval and red-team results, the acceptance criteria, the drill records, the setup hash and the release record, with a manifest of hashes. Guardrails and prompts appear by name and hash only, never their patterns or text. In prod the pack's setup hash must match its signed record (decision 0091).
 
 ## 4. Explainability
 
