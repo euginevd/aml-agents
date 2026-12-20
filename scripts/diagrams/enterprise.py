@@ -93,6 +93,34 @@ def shield(x, y, s=22):
     )
 
 
+OUTLINE = {
+    "lock": '<rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15.5" r="1.4"/>',
+    "pulse": '<rect x="2" y="4" width="20" height="16" rx="2"/><path d="M5 13h3l2-5 3 9 2-6 1.5 2H19"/>',
+    "case": '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9h10M7 13h10M7 17h6"/>',
+    "bank": '<path d="M3 10 12 4l9 6"/><path d="M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18"/>',
+    "idcard": '<rect x="2" y="5" width="20" height="14" rx="2"/><circle cx="8" cy="11" r="2.5"/><path d="M4.5 17a3.5 3.5 0 0 1 7 0M14 10h5M14 14h4"/>',
+    "search": '<circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.8-4.8"/>',
+}
+
+
+def outline(k, x, y, s):
+    o.append(
+        f'<g transform="translate({x},{y}) scale({s / 24})" fill="none" stroke="{TEAL}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">{OUTLINE[k]}</g>'
+    )
+
+
+def tile(x, y, w, ic, t, sub):
+    rect(x, y, w, 150, "#fff", RULE, 10)
+    if ic in OUTLINE:
+        outline(ic, x + w / 2 - 24, y + 16, 48)
+    else:
+        img(ic, x + w / 2 - 26, y + 14, 52)
+    ts = t.split("|")
+    for k, tt in enumerate(ts):
+        text(x + w / 2, y + 96 + k * 20, tt, 16, 600, INK, "middle")
+    text(x + w / 2, y + 100 + len(ts) * 20, sub, 14, 500, SUB, "middle")
+
+
 def head(x, y, n, label, sub, size=24):
     circ(x + 16, y - 8, n)
     text(x + 42, y, label, size, 700)
@@ -143,10 +171,10 @@ LW = 250
 CX = M + 20 + LW + 20
 NC = 5
 G = 40
-CW = (W - M - 20 - CX - (NC - 1) * G) / NC
+CW = (W - M - 44 - CX - (NC - 1) * G) / NC
 CH = 64
 rA = y1 + 70
-rB = rA + CH + 96
+rB = rA + CH + 72
 h1 = rB + CH + 24 - y1
 rect(M, y1, W - 2 * M, h1, LANE, LANE, 10)
 head(
@@ -209,15 +237,15 @@ xb = steps(
 vx = xa[4] + CW / 2
 dx = xb[3] + CW / 2
 G0 = rA + CH
-yh = G0 + 58
+yh = G0 + 38
 line(vx, G0 + 4, vx, rB - 6)
 pth(f"M{vx} {yh} H{dx + 10} Q{dx} {yh} {dx} {yh + 10} V{rB - 6}")
-label(dx - 14, G0 + 82, "hands over: account, VPC, roles, boundary", "end")
-# landing zone apply leaves Vend and drops past the left of the app lane
-lzx = CX - 10
-yl = G0 + 26
-pth(f"M{vx} {yl} H{lzx + 10} Q{lzx} {yl} {lzx} {yl + 10} V{y1 + h1 + 74}")
-label(CX + 10, yl - 8, "lz-deploy role (platform pipeline)")
+label(dx - 14, yh - 10, "hands over: account, VPC, roles, boundary", "end")
+# landing zone apply leaves the right of Plan and apply and drops down the margin
+rx = W - M - 22
+ry = rA + CH / 2
+pth(f"M{xa[4] + CW + 4} {ry} H{rx - 10} Q{rx} {ry} {rx} {ry + 10} V{y1 + h1 + 74}")
+label(rx - 12, y1 + h1 + 36, "lz-deploy role", "end")
 
 # ---- 2 AWS organisation
 y2 = y1 + h1 + 80
@@ -380,48 +408,46 @@ pth(
 )
 mx = (d4 + d5) / 2
 line(mx, yj, mx, wy - 6)
-label(mx - 12, yj + 34, "amla-<env>-deploy role (app pipeline)", "end")
+label(mx - 12, yj + 34, "amla-<env>-deploy role", "end")
 
 # ---- 3 Enterprise and the bank
 y3 = y2 + h2 + 70
-h3 = 250
+h3 = 270
 ew = 1040
 rect(M, y3, ew, h3, PAPER, MUTE, 12, "6 6", 1.6)
 head(M + 20, y3 + 42, "3", "Enterprise shared services", "run by the enterprise for every cloud")
 ent = [
     ("entra-id", "Identity", "Entra ID"),
-    ("servicenow", "ITSM and change", "ServiceNow"),
+    ("servicenow", "ITSM", "ServiceNow"),
     ("github", "Source and CI", "GitHub"),
     ("azure-sentinel", "SIEM", "Sentinel"),
     ("wiz", "CNAPP", "Wiz"),
     ("datadog", "Observability", "Datadog"),
+    ("jfrog", "Artifacts", "Artifactory"),
+    ("lock", "PAM and|secrets", "CyberArk"),
 ]
-ecw = (ew - 40 - 5 * 14) / 6
+ecw = (ew - 40 - 7 * 10) / 8
 for i, (ic, t, s) in enumerate(ent):
-    x = M + 20 + i * (ecw + 14)
-    rect(x, y3 + 72, ecw, 150, "#fff", RULE, 10)
-    img(ic, x + ecw / 2 - 26, y3 + 86, 52)
-    text(x + ecw / 2, y3 + 168, t, 16, 600, INK, "middle")
-    text(x + ecw / 2, y3 + 190, s, 14, 500, SUB, "middle")
+    tile(M + 20 + i * (ecw + 10), y3 + 72, ecw, ic, t, s)
 bx = M + ew + 30
 bw = W - M - bx
 rect(bx, y3, bw, h3, PAPER, MUTE, 12, "6 6", 1.6)
-head(bx + 20, y3 + 42, "4", "The bank", "")
-text(bx + 200, y3 + 42, "on-premises, over Direct Connect", 16, 500, SUB)
+head(bx + 20, y3 + 42, "4", "The bank", "on-premises, over Direct Connect")
 bank = [
-    ("data-centre", "Case system", "alerts, analyst decisions"),
-    ("data-centre", "Core banking, KYC", "accounts, customers"),
-    ("data-centre", "Screening", "sanctions, PEP, media"),
+    ("pulse", "Transaction|monitoring", "raises alerts"),
+    ("case", "Case|management", "alerts, decisions"),
+    ("bank", "Core|banking", "transactions"),
+    ("idcard", "Customer|and KYC", "customer records"),
+    ("search", "Sanctions|screening", "name matches"),
 ]
-bcw = (bw - 40 - 2 * 14) / 3
+bcw = (bw - 40 - 4 * 10) / 5
 for i, (ic, t, s) in enumerate(bank):
-    x = bx + 20 + i * (bcw + 14)
-    rect(x, y3 + 72, bcw, 150, "#fff", RULE, 10)
-    img(ic, x + bcw / 2 - 26, y3 + 86, 52)
-    text(x + bcw / 2, y3 + 168, t, 16, 600, INK, "middle")
-    text(x + bcw / 2, y3 + 190, s, 14, 500, SUB, "middle")
+    tile(bx + 20 + i * (bcw + 10), y3 + 72, bcw, ic, t, s)
+text(
+    bx + 20, y3 + h3 - 18, "Analysts decide in case management and lodge SMRs in AUSTRAC Online by hand.", 14, 500, SUB
+)
 # connections up into AWS
-ex = M + 20 + 3 * (ecw + 14) + ecw / 2
+ex = M + 20 + 3 * (ecw + 10) + ecw / 2
 line(ex, y3 - 6, ex, y2 + h2 + 6, dash="7 5", head=False)
 label(ex + 12, y3 - 30, "reads logs and findings")
 bxx = bx + bw / 2
@@ -444,8 +470,8 @@ desc = (
     "KMS key, inference profile, AgentCore Gateway with its Cedar policy engine, case-scoped short-term memory and backup vault. The aml-agents repo "
     "builds the six agents, app roles inside the boundary, nine tools, the workflow, Haiku and Opus inference profiles and a guardrail per agent, prompts and knowledge, "
     "flags, the audit record, agent images and alarms. Logs go to sec-log-archive and traffic through infra-network. Landing zone guardrails "
-    "apply across governed accounts. 3 Enterprise shared services, not deployed here: Entra ID, ServiceNow, GitHub, Sentinel as SIEM, Wiz as CNAPP and Datadog. "
-    "4 The bank on-premises: the case system, core banking and KYC, and screening, reached over Direct Connect through the hub."
+    "apply across governed accounts. 3 Enterprise shared services, not deployed here: Entra ID, ServiceNow, GitHub, Sentinel as SIEM, Wiz as CNAPP, Datadog, Artifactory and CyberArk. "
+    "4 The bank on-premises, reached over Direct Connect through the hub: transaction monitoring, case management, core banking, customer and KYC records and sanctions screening; analysts lodge SMRs in AUSTRAC Online by hand."
 )
 out = sys.argv[1] if len(sys.argv) > 1 else str(OUT)
 fonts = "".join(
