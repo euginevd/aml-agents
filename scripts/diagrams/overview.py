@@ -321,7 +321,7 @@ rows = [
     ),
     (
         "Tools and knowledge",
-        "read only, one alert",
+        "Read-only, scoped|to one alert",
         [
             ("aws-lambda", "Nine tools", "MCP target on the Gateway"),
             ("aws-agentcore", "Cedar policy", "checked outside the model"),
@@ -332,7 +332,7 @@ rows = [
     ),
     (
         "Workflow",
-        "fixed path to the analyst",
+        "controlled path to the analyst",
         [
             ("aws-eventbridge", "Intake", "alert.assigned event"),
             ("aws-step-functions", "Workflow", "Step Functions"),
@@ -390,7 +390,8 @@ for r, (a, b, cells) in enumerate(rows):
     if r in (0, 1):
         text(px + 4, ry + 14, "VENDED" if r == 0 else "BUILT HERE", 14, 600, TEAL, mono=True, ls="0.4")
     text(px + 4, ry + 40, a, 19, 700)
-    text(px + 4, ry + 64, b, 16, 500, SUB)
+    for j, part in enumerate(b.split("|")):
+        text(px + 4, ry + 64 + j * 22, part, 16, 500, SUB)
     if a == "Workflow":
         text(px + 4, ry + 86, "→ see workflow image", 14, 600, TEAL)
     cell = (colw - 48) / 6
