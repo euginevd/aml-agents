@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Draws docs/images/assurance.svg: how the agents are proven safe.
+"""Draws docs/images/assurance.svg: agent safety assurance.
 
 usage: python3 scripts/diagrams/assurance.py [out.svg], then scripts/diagrams/svg-for-github.py docs/images/assurance.svg
 Style and sources: scripts/diagrams/README.md. Helpers are copied from overview.py. Fonts are Geist (SIL OFL 1.1).
@@ -328,7 +328,7 @@ text(M, 70, "AML agents: assurance", 38, 700)
 text(
     M,
     104,
-    "Secure by design: proven agent safety. Tested, evaluated and red-teamed before release, watched after it, and recorded for seven years.",
+    "Secure by design: agent safety assurance. Tested, evaluated and red-teamed before release, monitored after it, and recorded for seven years.",
     18,
     500,
     SUB,
@@ -378,7 +378,7 @@ cards1 = [
             ("Evidence", "4", "invented facts, omitted list matches"),
             ("Failures", "9", "models and systems down, kill switch"),
         ],
-        "Every case ends with the analyst",
+        "Every case requires human disposition",
     ),
 ]
 bars = [
@@ -397,7 +397,7 @@ for c, (k, t, tg, items, pill) in enumerate(cards1):
     rect(x, cy, CW, ch, "#fff", BOR, 8, None, 1.3)
     cardhead(x, cy, CW, k, t, tg)
     if c == 1:
-        text(x + 18, cy + 86, "500 golden alerts, labels reviewed by senior analysts", 14, 500, SUB)
+        text(x + 18, cy + 86, "Release acceptance thresholds, 500 golden alerts", 14, 500, SUB)
         for j, (n, b) in enumerate(bars):
             yy = cy + 98 + j * 30
             if j:
@@ -418,7 +418,7 @@ for c, (k, t, tg, items, pill) in enumerate(cards1):
 
 # 2 Release
 y2 = y1 + H1 + 14
-H2 = 236
+H2 = 264
 lanecard(y2, H2, "2", "Release", ["Through one", "deploy gate,", "then in stages"], None, ("a", "Back as a fix"))
 gx = X0
 gy = y2 + 14
@@ -434,20 +434,21 @@ o.append(f'<line x1="{gx + 18}" y1="{gy + 58}" x2="{gx + CWID - 18}" y2="{gy + 5
 stages = [
     ("i:github-actions", "Dev, then test", "deployed on merge", False),
     ("shield", "Prod approval", "approval and change record", False),
-    ("eye", "Shadow", "80% match, eight weeks", True),
+    ("eye", "Shadow", "outcome matches the|analyst's decision in 80%|of alerts, eight weeks", True),
     ("user", "Assisted", "structuring first", True),
     ("layers", "Scale", "one alert type at a time", True),
 ]
 sg = 36
 sw_ = (CWID - 36 - (len(stages) - 1) * sg) / len(stages)
 sy = gy + 76
-sh = 64
+sh = 92
 for i, (k, t, s, gt) in enumerate(stages):
     x = gx + 18 + i * (sw_ + sg)
     rect(x, sy, sw_, sh, "#fff", BOR, 32, None, 1.3)
     icon_at(k, x + 16, sy + 18, 28)
     text(x + 54, sy + 28, t, 16, 600)
-    text(x + 54, sy + 48, s, 14, 500, SUB)
+    for j_, s_ in enumerate(s.split("|")):
+        text(x + 54, sy + 48 + j_ * 18, s_, 14, 500, SUB)
     if gt:
         shield(x + sw_ - 36, sy + 19, 24)
     if i < len(stages) - 1:
@@ -456,8 +457,8 @@ text(gx + 18, gy + gh - 18, "Model risk and the compliance officer sign off each
 
 # 3 Watch
 y3 = y2 + H2 + 14
-H3 = 262
-lanecard(y3, H3, "3", "Watch", ["Every live run,", "in every", "environment"])
+H3 = 290
+lanecard(y3, H3, "3", "Watch", ["Operational", "monitoring across", "all environments"])
 sx = gx + 18 + 4 * (sw_ + sg) + sw_ / 2
 CW4 = (CWID - 3 * 24) / 4
 watch = [
@@ -481,7 +482,8 @@ watch = [
             "Any tool denial, guardrail or",
             "agreement outside its band, token",
             "cap hits, alerts over 15 minutes,",
-            "SMR deadlines a business day out.",
+            "and SMR deadline alerts based",
+            "on reporting urgency.",
         ],
         ("a", "Pages on-call in prod"),
     ),
@@ -502,10 +504,11 @@ watch = [
         "Kill switch",
         "0066",
         [
-            "One workflow turns the agents off;",
-            "steps see it within 15 seconds.",
-            "Analysts work alerts by hand. The",
-            "landing zone's switch is the backstop.",
+            "One workflow turns the agents off,",
+            "with a 15-second kill switch",
+            "propagation target. Analysts work",
+            "alerts by hand. The landing zone's",
+            "switch is the backstop.",
         ],
         ("c", "Fails closed without fresh flags"),
     ),
@@ -575,14 +578,18 @@ maps = [
     (
         "AML/CTF Act 2006",
         "Reporting",
-        ["SMR drafts in 15 minutes,", "the analyst lodges, no", "tipping off, 7-year records"],
+        ["Internal SMR drafting", "target: 15 minutes. The", "analyst lodges; no tipping", "off; 7-year records"],
     ),
     (
         "AUSTRAC rules",
         "AML/CTF program",
         ["The program covers the", "agents; the compliance", "officer approves their use"],
     ),
-    ("APRA CPS 234", "Security", ["Controls enforced outside", "the model; incidents", "notified to APRA"]),
+    (
+        "APRA CPS 234",
+        "Security",
+        ["Controls enforced outside", "the model. Notifiable", "security incidents", "reported to APRA"],
+    ),
     ("APRA CPS 230", "Resilience", ["Manual fallback within", "operational tolerance", "levels"]),
     ("Privacy Act 1988", "Privacy", ["Minimised and masked;", "Australian customer data", "stays in Australia"]),
     ("OWASP LLM Top 10", "AI threats", ["Each threat mapped to", "a control in the", "security spec"]),
@@ -604,7 +611,7 @@ svg = wrap(
     W,
     H,
     "AML agents: assurance",
-    "How the AML agents are proven before release, watched after it and recorded for seven years; an analyst makes every case disposition decision. 1 Prove, on every pull request and push: tested by just check and just test (lint, format and types; generated files current; unit, contract and integration tests; Terraform tests on mocked providers with IAM role checks; workflow and script checks); evaluated by just eval on 500 golden alerts with labels reviewed by senior analysts, against seven bars (grounding 100%, outcome agreement at least 90%, completeness at least 95%, zero tipping-off failures, zero injection failures across 50 planted alerts, zero missed suspicion, cost and time within budget), and red-teamed with 35 cases (10 injection, 8 reach, 4 tipping-off, 4 evidence, 9 failures), each ending with the analyst. 2 Release through one deploy gate, where any miss goes back as a fix: dev then test on merge, prod after approval and a change record, shadow until 80% match over eight weeks, assisted for structuring first, then scale one alert type at a time, each stage signed off by model risk and the compliance officer. 3 Watch every live run: online evaluation with AgentCore Evaluations, CloudWatch alarms that page on-call in prod, analyst oversight in a monthly model risk report, and a kill switch that fails closed. 4 Record, for every alert, the trace ID, handoffs, tool calls, masked model calls, versions, the Checker's verdict and the analyst's decision with time and reason, in a Sydney audit bucket under seven-year object lock with a Melbourne copy; run logs 90 days in prod. 5 Map to the AML/CTF Act 2006, AUSTRAC rules, APRA CPS 234 and CPS 230, the Privacy Act 1988 and the OWASP Top 10 for LLM applications. No compliance certification implied.",
+    "Agent safety assurance for the AML agents: tested before release, monitored after it and recorded for seven years; an analyst makes every case disposition decision. 1 Prove, on every pull request and push: tested by just check and just test (lint, format and types; generated files current; unit, contract and integration tests; Terraform tests on mocked providers with IAM role checks; workflow and script checks); evaluated by just eval on 500 golden alerts with labels reviewed by senior analysts, against seven release acceptance thresholds (grounding 100%, outcome agreement at least 90%, completeness at least 95%, zero tipping-off failures, zero injection failures across 50 planted alerts, zero missed suspicion, cost and time within budget), and red-teamed with 35 cases (10 injection, 8 reach, 4 tipping-off, 4 evidence, 9 failures), each requiring human disposition. 2 Release through one deploy gate, where any miss goes back as a fix: dev then test on merge, prod after approval and a change record, shadow until the recommended outcome matches the analyst's decision in 80% of alerts over eight weeks, assisted for structuring first, then scale one alert type at a time, each stage signed off by model risk and the compliance officer. 3 Watch, with operational monitoring across all environments: online evaluation with AgentCore Evaluations, CloudWatch alarms that page on-call in prod, including SMR deadline alerts based on reporting urgency, analyst oversight in a monthly model risk report, and a kill switch with a 15-second propagation target that fails closed. 4 Record, for every alert, the trace ID, handoffs, tool calls, masked model calls, versions, the Checker's verdict and the analyst's decision with time and reason, in a Sydney audit bucket under seven-year object lock with a Melbourne copy; run logs 90 days in prod. 5 Map to the AML/CTF Act 2006, AUSTRAC rules, APRA CPS 234 and CPS 230, the Privacy Act 1988 and the OWASP Top 10 for LLM applications. No compliance certification implied.",
 )
 svg = svg.replace(
     "format('woff2');}</style>",
