@@ -16,7 +16,11 @@ class ModelUnavailable(Exception):
 
 
 class AgentOutputFailed(Exception):
-    """The agent's output failed its checks twice."""
+    """The agent's output failed its checks twice. `usage` is what it spent trying."""
+
+    def __init__(self, message: str, usage: dict[str, int] | None = None) -> None:
+        super().__init__(message)
+        self.usage = usage or {}
 
 
 class AgentInvoker(Protocol):
@@ -27,7 +31,7 @@ def answer(result: dict[str, Any]) -> dict[str, Any]:
     if result.get("error") == "model_unavailable":
         raise ModelUnavailable(result.get("detail", ""))
     if result.get("error"):
-        raise AgentOutputFailed(f"{result['error']}: {result.get('detail', '')}")
+        raise AgentOutputFailed(f"{result['error']}: {result.get('detail', '')}", result.get("usage"))
     return result
 
 
@@ -47,15 +51,25 @@ class LocalInvoker:
         return answer(dispatch(payload, self.model_for(name), tools, self.model_id))
 
 
-class RuntimeInvoker:  # pragma: no cover - exercised in the deployed environments
+# Below the step Lambda's 900 seconds (infra/workflow.tf), so a slow agent ends as a caught error, not a dead Lambda.
+READ_TIMEOUT_SECONDS = 840
+UNAVAILABLE = {"ThrottlingException", "InternalServerException", "ServiceUnavailableException"}
+
+
+class RuntimeInvoker:
     """InvokeAgentRuntime on the agent's own runtime (AML_RUNTIME_ARN_<AGENT>), one session per alert and agent."""
 
     def __init__(self, client: Any = None) -> None:
         import boto3
+        from botocore.config import Config
 
-        self.client = client or boto3.client("bedrock-agentcore")
+        # One attempt: a resend would start the agent again while the first is still working. The state machine retries.
+        config = Config(connect_timeout=10, read_timeout=READ_TIMEOUT_SECONDS, retries={"total_max_attempts": 1})
+        self.client = client or boto3.client("bedrock-agentcore", config=config)
 
     def __call__(self, payload: dict[str, Any], scope: Scope | None) -> dict[str, Any]:
+        from botocore.exceptions import ClientError, ConnectTimeoutError, EndpointConnectionError
+
         name = payload["agent"]
         session = f"{payload.get('trace_id', 'run')}-{name}".ljust(33, "0")
         try:
@@ -64,6 +78,10 @@ class RuntimeInvoker:  # pragma: no cover - exercised in the deployed environmen
                 runtimeSessionId=session,
                 payload=json.dumps(payload).encode(),
             )
-        except self.client.exceptions.ThrottlingException as e:
+        except ClientError as e:
+            if e.response.get("Error", {}).get("Code") in UNAVAILABLE:
+                raise ModelUnavailable(str(e)) from e
+            raise
+        except (ConnectTimeoutError, EndpointConnectionError) as e:
             raise ModelUnavailable(str(e)) from e
         return answer(json.loads(res["response"].read()))

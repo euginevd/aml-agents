@@ -176,7 +176,7 @@ def single_call(
                 text = _ask(agent, retry_message(problems))
             except LimitReached:
                 break
-    raise OutputFailed(f"{cfg.name}: {problems[:5]}")
+    raise OutputFailed(f"{cfg.name}: {problems[:5]}", Usage(capped.tokens, capped.calls, 0).as_dict())
 
 
 def investigate(

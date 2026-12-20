@@ -4,6 +4,7 @@ All local: the real definition and steps, the stubs and the model double."""
 
 from typing import Any
 
+import pytest
 from aml_stubs.local_workflow import LocalSystem
 from aml_stubs.model import ModelDouble
 from aml_workflow.local_run import execution
@@ -51,6 +52,52 @@ def test_a_retried_intake_keeps_its_own_claim() -> None:
     assert claims.claim("run#ALT-000001#ANL-0001", "exec-1", 0), "a Lambda retry in the same execution goes on"
     assert not claims.claim("run#ALT-000001#ANL-0001", "exec-2", 0)
     assert claims.claim("run#ALT-000001#ANL-0002", "exec-3", 0), "a different analyst is a different run"
+
+
+# A failed intake still reaches the analyst (decision 0082) ----------------------------------------------------
+def test_flags_down_at_intake_still_reaches_the_analyst() -> None:
+    class FlagsDown(LocalSystem):
+        def flags(self) -> Any:
+            raise RuntimeError("AppConfig returned no flags")
+
+    s = FlagsDown(store())
+    a = scenario_alert("structuring_tp")
+    ex = s.assign(a["alert_id"])
+    assert states(ex) == ["Intake", "AgentsOrManual", "Manual", "WaitForAnalyst"]
+    pkg = s.package(a["alert_id"])
+    assert pkg["status"] == "manual"
+    assert pkg["banners"] == ["The agents' switches couldn't be read: work this alert by hand."]
+
+
+def test_limits_without_flags_match_the_definitions() -> None:
+    from pathlib import Path
+
+    import yaml
+    from aml_workflow.steps import NO_FLAGS
+
+    path = Path(__file__).resolve().parents[2] / "flags" / "definitions.yaml"
+    defined = yaml.safe_load(path.read_text())["flags"]
+    assert not NO_FLAGS.on("agents_enabled")
+    for name in NO_FLAGS.values.keys() - {"agents_enabled"}:
+        assert NO_FLAGS.value(name) == defined[name]["default"], name
+
+
+def test_intake_retries_in_the_same_execution_and_keeps_its_claim() -> None:
+    from aml_workflow.steps import MemoryClaims
+
+    class Flaky(MemoryClaims):
+        failures = 2
+
+        def claim(self, key: str, owner: str, until: float) -> bool:
+            held = super().claim(key, owner, until)  # the write lands, then the answer is lost
+            if self.failures:
+                self.failures -= 1
+                raise RuntimeError("DynamoDB timed out")
+            return held
+
+    s, a, ex, _token = waiting("structuring_tp", claims=Flaky())
+    assert ex.sleeps == [30, 60] and "Duplicate" not in states(ex)
+    assert s.package(a["alert_id"])["draft"] is not None
 
 
 # Decisions are bound to the run ------------------------------------------------------------------------------
@@ -161,6 +208,50 @@ def test_spent_alert_budget_means_no_draft_and_a_banner() -> None:
     pkg = s.package(a["alert_id"])
     assert pkg["draft"] is None and pkg["status"] == "incomplete"
     assert any("token cap" in b for b in pkg["banners"])
+
+
+@pytest.mark.parametrize("agent", ["drafter", "checker"])
+def test_a_failed_answer_counts_its_tokens(agent: str) -> None:
+    class Broken(ModelDouble):
+        async def stream(self, *args: Any, **kwargs: Any) -> Any:  # type: ignore[override]
+            yield {"messageStart": {"role": "assistant"}}
+            yield {"contentBlockDelta": {"delta": {"text": "I can't help with that."}}}
+            yield {"contentBlockStop": {}}
+            yield {"messageStop": {"stopReason": "end_turn"}}
+            usage = {"inputTokens": 500_000, "outputTokens": 0, "totalTokens": 500_000}
+            yield {"metadata": {"usage": usage, "metrics": {"latencyMs": 1}}}
+
+    s, a, _ex, _t = waiting("structuring_tp", model_for=lambda n: Broken() if n == agent else ModelDouble())
+    assert s.package(a["alert_id"])["usage"]["tokens"] > 500_000
+
+
+# The call to AgentCore Runtime -------------------------------------------------------------------------------
+def test_the_runtime_client_waits_for_the_step_and_sends_once(monkeypatch: pytest.MonkeyPatch) -> None:
+    import re
+    from pathlib import Path
+
+    from aml_workflow.invoke import RuntimeInvoker
+
+    monkeypatch.setenv("AWS_DEFAULT_REGION", "ap-southeast-2")
+    config = RuntimeInvoker().client.meta.config
+    terraform = (Path(__file__).resolve().parents[2] / "infra" / "workflow.tf").read_text()
+    step_timeout = int(re.findall(r"\? (\d+) : 60", terraform)[0])
+    assert 600 < config.read_timeout < step_timeout
+    assert config.retries["total_max_attempts"] == 1
+
+
+@pytest.mark.parametrize(("code", "retried"), [("ThrottlingException", True), ("AccessDeniedException", False)])
+def test_only_an_unavailable_runtime_is_retried(monkeypatch: pytest.MonkeyPatch, code: str, retried: bool) -> None:
+    from aml_workflow.invoke import ModelUnavailable, RuntimeInvoker
+    from botocore.exceptions import ClientError
+
+    class Client:
+        def invoke_agent_runtime(self, **_: Any) -> Any:
+            raise ClientError({"Error": {"Code": code, "Message": "no"}}, "InvokeAgentRuntime")
+
+    monkeypatch.setenv("AML_RUNTIME_ARN_TRIAGE", "arn:aws:bedrock-agentcore:ap-southeast-2:000000000000:runtime/x")
+    with pytest.raises(ModelUnavailable if retried else ClientError):
+        RuntimeInvoker(Client())({"agent": "triage", "trace_id": "t"}, None)
 
 
 # The SMR deadline belongs to the case system -------------------------------------------------------------------

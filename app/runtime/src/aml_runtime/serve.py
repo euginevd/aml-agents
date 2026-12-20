@@ -1,6 +1,6 @@
 """One entrypoint for every agent: the AgentCore Runtime container calls `dispatch` with the workflow's payload,
 and the local runner calls it in process. Payload: {"agent", "input", "grant_id", "tokens_used", "token_budget"};
-answer: {"output", "usage"} or {"error", "detail"}."""
+answer: {"output", "usage"} or {"error", "detail"}, with "usage" too when the output failed its checks."""
 
 import importlib
 import os
@@ -54,7 +54,7 @@ def dispatch(
         else:
             raise ValueError(f"no agent called {name}")
     except OutputFailed as e:
-        return {"error": "output_failed", "detail": str(e)[:500]}
+        return {"error": "output_failed", "detail": str(e)[:500], "usage": e.usage}
     except Exception as e:
         if any(u in type(e).__name__ or u in str(e) for u in UNAVAILABLE):
             return {"error": "model_unavailable", "detail": str(e)[:500]}

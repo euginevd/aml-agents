@@ -32,6 +32,9 @@ One line per user-facing change, in [Keep a Changelog](https://keepachangelog.co
 - Commits and pull requests carry the human author only, with no AI co-author lines (AGENTS.md rule 20).
 
 ### Fixed
+- An alert whose flags can't be read at intake goes to its analyst by hand, and failed runs are replayed by redriving them (decision 0082).
+- Agent calls wait up to 840 seconds and are sent once, instead of timing out at 60 seconds and being resent.
+- Tokens spent on an answer that fails its checks count towards the agent's and the alert's budget.
 - The workflow refuses an approval that doesn't name the assigned analyst, the alert and the exact draft, and records the refusal.
 - A repeated assignment event starts no second run.
 - The kill switch and alert-type switches are read again just before the package reaches the analyst, and flags older than 60 seconds in an AppConfig outage turn the agents off.

@@ -85,9 +85,10 @@ Each has five headings: Context, Decision, Why, Consequences and Status.
 | 0077 | [No AgentCore Code Interpreter](0077-no-code-interpreter.md) | Tools | Accepted |
 | 0078 | [No AgentCore Browser](0078-no-browser.md) | Tools | Accepted |
 | 0079 | [No AgentCore Harness](0079-no-agentcore-harness.md) | Agents | Accepted |
-
 | 0080 | [Agent roles and workload identities built here, inside the vended boundary](0080-app-roles.md) | Platform | Accepted |
 | 0081 | [Final remediation pass: fail closed, bind decisions, budget the alert](0081-final-remediation.md) | Security | Accepted |
+| 0082 | [Failed runs are redriven, agent calls wait for the step, and failed answers count](0082-replay-timeouts-and-token-count.md) | Workflow | Accepted |
+
 ## AgentCore building blocks
 
 Where each of the ten AgentCore blocks stands, and the record that decides it.

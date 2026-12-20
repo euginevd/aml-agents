@@ -2,6 +2,12 @@
 
 Things that went wrong or surprised us, so the next person or agent doesn't repeat them. Newest first. Each fix adds a line here in the same pull request, and a test that catches it where one can.
 
+## 2026-12-20: replay, timeouts and token count
+
+- A claim that stops a second run also stops a replay. Intake held the alert's claim and could then fail, and the runbook's new execution ended as a duplicate. When adding a lock, walk every failure after it's taken, and try the runbook against it.
+- Check the client's timeout and resends, not just the Lambda's. boto3 gives up after 60 seconds and sends again, whatever the step allows.
+- Count what failed work cost. Tokens spent on an answer that failed its checks never came off the budget.
+
 ## 2026-12-20: final remediation
 
 - A control that lives only in config can be configured away. Prod would have deployed with the Gateway's policy engine missing or in LOG_ONLY; plan and the pipeline now refuse both.
