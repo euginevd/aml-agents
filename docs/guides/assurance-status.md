@@ -52,6 +52,17 @@ Where each control stands. Nothing has been deployed, so no control is validated
 | Fail-over to Melbourne | Runbook only; unvalidated ([recovery criteria](recovery.md)) |
 | Online evaluation of live drafts | Built; deployment-dependent on Transaction Search and approved judge models |
 
+## Release controls
+
+| Control | Where | Tested locally by | Depends on deployment for |
+| --- | --- | --- | --- |
+| A behaviour change can't keep its version: one setup hash per version over agent.yaml, tool schemas, Cedar, guardrails and limits (decision 0087) | `scripts/setup_hash.py`, `releases/setup-hashes.json`, `just check` | `test_a_cedar_policy_edit_without_a_version_bump_fails` and the rest of `tests/pipeline/test_setup_hash.py` | None |
+| Setup drift alarm: the deployed hash, with live limits, against the release's | `aml_workflow.metrics.setup_checked`, `infra/observability.tf` | `tests/workflow/test_operations.py`, `every_operations_signal_has_an_alarm` | A deploy, and the alarm firing once in dev. Console edits to guardrails or Cedar show in the next plan, not this alarm |
+| Prod deploys only a setup named in a signed release record; conditions expire (decision 0088) | `scripts/release_gate.py`, `deploy-prod` in `deploy.yml`, CODEOWNERS | `test_a_deploy_job_with_an_unsigned_setup_fails` and the rest of `tests/pipeline/test_release_gate.py` | The prod deploy job being switched on, and branch protection enforcing CODEOWNERS |
+| Criteria signed before the eval run, never looser than the spec; red team holds 3 of 3, golden fails on 2 of 3 or 1 of 3 for safety bars (decision 0089) | `evals/aml_evals/criteria.py`, `releases/criteria/` | `tests/evals/test_criteria.py` | A real model: on the double every run is the same |
+| Drill records with a time-to-stop target, and a tipping-off tabletop (decision 0090) | `docs/drills/`, `docs/runbooks/tabletop-tipping-off.md` | `tests/docs/test_docs.py` | People: no drill has run yet |
+| An evidence pack per release whose setup hash matches its record, names only (decision 0091) | `scripts/evidence_pack.py`, deploy jobs in `deploy.yml` | `tests/pipeline/test_evidence_pack.py` | A deploy run; a seven-year copy is the bank's records call |
+
 ## What local tests can't show
 
 - How a real model behaves: the model double's rules were written against the generator's scenarios, so local evals prove the plumbing and the code controls, not model quality ([evaluation](evaluation.md)).
