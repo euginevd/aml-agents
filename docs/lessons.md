@@ -2,6 +2,10 @@
 
 Things that went wrong or surprised us, so the next person or agent doesn't repeat them. Newest first. Each fix adds a line here in the same pull request, and a test that catches it where one can.
 
+## 2026-12-20: README
+
+- Test counts typed into the README by hand fell behind (it said 570 pytest; there are 572). `scripts/readme_counts.py` now writes them and `just check` fails when they drift.
+
 ## 2026-12-20: docs alignment
 
 - GitHub renders YAML front matter as a table at the top of the page. Keep owners in CODEOWNERS and index tables, and dates in git, as landing-zones does; a test now refuses front matter.
