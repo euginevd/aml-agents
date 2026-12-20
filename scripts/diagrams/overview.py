@@ -256,7 +256,7 @@ text(lx + 464, ly, "Connected", 15, 500, SUB)
 
 # 1 Governed delivery
 y1 = 136
-h1 = 124
+h1 = 136
 rect(M, y1, W - 2 * M, h1, LANE, LANE, 10)
 head(
     M + 20,
@@ -266,25 +266,25 @@ head(
     "the first workload vended through ServiceNow; all subsequent infrastructure and agent changes follow governed delivery",
 )
 steps = [
-    ("servicenow", "Request", True),
-    ("terraform", "Vend accounts", False),
-    ("github", "Pull request", False),
-    ("github-actions", "Checks and evals", False),
-    ("github", "Review and merge", True),
-    ("github-actions", "Deploy", True),
+    ("servicenow", "Request", "ServiceNow", True),
+    ("aws-organizations", "Vend accounts", "landing zone, Terraform", False),
+    ("github", "Pull request", "GitHub, checks and evals", False),
+    ("github", "Review and merge", "GitHub, code owners", True),
+    ("terraform", "Plan, approve and apply", "Terraform, GitHub Actions", True),
 ]
-g1 = 40
+g1 = 44
 n1 = len(steps)
 cw1 = (W - 2 * M - 40 - (n1 - 1) * g1) / n1
 cy1 = y1 + 60
-ch1 = 46
-for i, (ic, t, gt) in enumerate(steps):
+ch1 = 58
+for i, (ic, t, sub, gt) in enumerate(steps):
     x = M + 20 + i * (cw1 + g1)
-    rect(x, cy1, cw1, ch1, "#fff", TEAL if i == n1 - 1 else BOR, 23, None, 2 if i == n1 - 1 else 1.3)
-    img(ic, x + 12, cy1 + 9, 28)
-    text(x + 50, cy1 + 29, t, 17, 600)
+    rect(x, cy1, cw1, ch1, "#fff", TEAL if i == n1 - 1 else BOR, 12, None, 2 if i == n1 - 1 else 1.3)
+    img(ic, x + 14, cy1 + 13, 32)
+    text(x + 56, cy1 + 25, t, 17, 600)
+    text(x + 56, cy1 + 45, sub, 14, 500, SUB)
     if gt:
-        shield(x + cw1 - 38, cy1 + 10, 26)
+        shield(x + cw1 - 40, cy1 + 16, 26)
     if i < n1 - 1:
         line(x + cw1 + 3, cy1 + ch1 / 2, x + cw1 + g1 - 5, cy1 + ch1 / 2)
 dx = M + 20 + (n1 - 1) * (cw1 + g1) + cw1 / 2
@@ -357,7 +357,8 @@ rows = [
 rowh = 122
 hdr = 96
 top = y2 + 62 + hdr
-h2 = 62 + hdr + len(rows) * rowh + 24
+bar = 110
+h2 = 62 + hdr + len(rows) * rowh + 24 + bar
 rect(M, y2, W - 2 * M, h2, "#fff", TEAL, 10, None, 2.4)
 head(
     M + 20,
@@ -367,7 +368,7 @@ head(
     "infra/   the app uses what the landing zone vends, looked up by name, without changing it",
 )
 py = y2 + 62
-chh = h2 - 82
+chh = h2 - 82 - bar
 cx = px + lw
 rect(cx + 5, py, colw - 10, chh, "#FFF6E8", "#EDC27E", 10, None, 1.6)
 img("aws", cx + 24, py + 16, 44)
@@ -399,13 +400,33 @@ for r, (a, b, cells) in enumerate(rows):
         text(mx, ry + 72, t, 16, 600, INK, "middle")
         for j, part in enumerate(s.split("|")):
             text(mx, ry + 93 + j * 18, part, 14, 500, SUB, "middle")
+# landing zone guardrails, applied to the account from below
+by = py + chh + 36
+bh = 64
+text(px + 4, by + 26, "Guardrails", 19, 700)
+text(px + 4, by + 50, "from the landing zone", 16, 500, SUB)
+rect(cx + 5, by, colw - 10, bh, TINT, TEAL, 10, None, 1.6)
+shield(cx + 22, by + 16, 32)
+text(cx + 70, by + 27, "Landing zone guardrails", 18, 700)
+text(cx + 70 + 230, by + 27, "GR-06, GR-09, GR-13", 14, 600, TEAL, mono=True)
+text(
+    cx + 70,
+    by + 50,
+    "Approved Bedrock models only, called through VPC endpoints; logging protected against unauthorised changes; no long-lived keys.",
+    16,
+    500,
+    INK,
+)
+for f in (0.25, 0.5, 0.75):
+    ax = cx + colw * f
+    line(ax, by - 2, ax, py + chh + 6)
 line(dx, y1 + h1, dx, y2 - 4)
 _t = "Keyless deploy (OIDC)"
 tag(dx - 14 - (len(_t) * 7.8 + 18), y1 + h1 + 16, _t, anchor="start", mono=False, size=14)
 
 # 3 Secure by design (left) and 4 The bank (right)
 y3 = y2 + h2 + 64
-h3 = 554
+h3 = 614
 gap = 24
 w3 = 1130
 x4 = M + w3 + gap
@@ -462,13 +483,18 @@ gc = [
         "stop",
         "Kill switch",
         "decision 0066",
-        ["Stops new agent execution at the", "next step. Run grants end with each", "step; alerts go to the analyst."],
+        [
+            "Prevents further agent execution at",
+            "the next workflow step. Run grants",
+            "expire or are revoked after each",
+            "step; alerts go to the analyst.",
+        ],
     ),
     ("spec", "Prompts in Git", "decision 0009", ["Reviewed by pull request, published", "as numbered versions."]),
     ("scale", "Control mappings", "docs/guides/regulatory.md", None),
 ]
 cw3 = (w3 - 40 - 2 * 14) / 3
-ch3 = 148
+ch3 = 168
 for i, (k, t, pth_, ls) in enumerate(gc):
     x = M + 20 + (i % 3) * (cw3 + 14)
     y = y3 + 62 + (i // 3) * (ch3 + 14)
@@ -480,13 +506,14 @@ for i, (k, t, pth_, ls) in enumerate(gc):
     text(x + 52, y + 33, t, 18, 700)
     text(x + 16, y + 56, pth_, 14, 600, TEAL, mono=True)
     if k == "scale":
-        fx = x + 16
-        for s_ in ["AML/CTF Act", "CPS 230", "CPS 234"]:
-            fx += chip(fx, y + 70, s_, fill=TINT, stroke=TBOR, col=TEAL, mono=False) + 6
-        fx = x + 16
-        for s_ in ["Privacy Act", "OWASP LLM"]:
-            fx += chip(fx, y + 98, s_, fill=TINT, stroke=TBOR, col=TEAL, mono=False) + 6
-        text(x + 16, y + 138, "No compliance certification implied.", 14, 500, SUB)
+        for j, l in enumerate(
+            [
+                "Mapped to the AML/CTF Act, CPS 230,",
+                "CPS 234, Privacy Act, OWASP LLM Top 10.",
+                "No compliance certification implied.",
+            ]
+        ):
+            text(x + 16, y + 82 + j * 21, l, 16, 500, INK if j == 0 else SUB)
     else:
         for j, l in enumerate(ls):
             text(x + 16, y + 82 + j * 21, l, 16, 500, INK if j == 0 else SUB)
@@ -500,36 +527,42 @@ tag(sx + 12, y2 + h2 + 18, "connected", anchor="start", mono=False, size=14, fil
 groups = [
     (
         "BANK SYSTEMS",
-        [("case", "Case system"), ("bank", "Core banking"), ("idcard", "Customer and KYC"), ("search", "Screening")],
+        [
+            ("case", "Case system", "alerts, decisions"),
+            ("bank", "Core banking", "accounts"),
+            ("idcard", "Customer and KYC", "identity, risk"),
+            ("search", "Screening", "sanctions, media"),
+        ],
     ),
     (
         "PEOPLE",
         [
-            ("user", "Analyst"),
-            ("people", "Compliance officer"),
-            ("i:entra-id", "Entra ID"),
-            ("i:github", "Code owners"),
+            ("user", "Analyst", "case decisions"),
+            ("people", "Compliance", "owns the program"),
+            ("i:entra-id", "Identity", "Entra ID"),
+            ("i:github", "Code owners", "GitHub"),
         ],
     ),
 ]
 gy = y3 + 82
-gh = 128
+gh = 146
 for i, (t, items) in enumerate(groups):
     y = gy + i * (gh + 10)
     rect(x4 + 20, y, w4 - 40, gh, "#fff", BOR, 8, None, 1.2)
     text(x4 + 36, y + 24, t, 14, 600, SUB, mono=True, ls="0.4")
     cell = (w4 - 40 - 20) / 4
-    for k, (h, lab) in enumerate(items):
+    for k, (h, lab, sub) in enumerate(items):
         mx = x4 + 30 + cell * k + cell / 2
         if h.startswith("i:"):
             img(h[2:], mx - 20, y + 44, 40)
         else:
             nic(h, mx - 19, y + 46, 38)
-        text(mx, y + 108, lab, 14, 500, INK, "middle")
+        text(mx, y + 108, lab, 14, 600, INK, "middle")
+        text(mx, y + 127, sub, 14, 500, SUB, "middle")
 yy = gy + 2 * (gh + 10)
 rect(x4 + 20, yy, w4 - 40, h3 - (yy - y3) - 20, "#fff", BOR, 8, None, 1.2)
 nic("dc", x4 + 36, yy + 12, 30)
-text(x4 + 78, yy + 25, "On premises, over the private network", 16, 700)
+text(x4 + 78, yy + 25, "On-premises systems over private connectivity", 16, 700)
 text(x4 + 78, yy + 45, "stubs over synthetic data in dev and test", 16, 500, SUB)
 
 H = y3 + h3 + 46
@@ -538,7 +571,7 @@ svg = wrap(
     W,
     H,
     "AML agents: platform overview",
-    "Secure by design AML agents on AWS. 1 Governed delivery: the first workload vended through ServiceNow; all subsequent infrastructure and agent changes follow governed delivery: request with business approval, account vending by the landing zone, pull request, checks and evals, review and merge, then a keyless deploy through GitHub Actions and OIDC with a person approving prod. 2 AWS workload accounts amla-dev, amla-test and amla-prod, built in Sydney with copies in Melbourne. Vended by the landing zone and looked up by name: the account, a private VPC, agent roles inside the permissions boundary, AgentCore Gateway, the inference profile and the KMS key. Built here: six agents on AgentCore Runtime (Triage on Claude Haiku 5.5, Diligence, Transactions, Screening and Drafter on Claude Sonnet 5.5, Checker on Claude Opus 5.5, all on Australian inference profiles); nine read-only tools in Lambda on the Gateway with Cedar policy and run grants in DynamoDB; a Bedrock knowledge base on S3 Vectors; an EventBridge intake, Step Functions with a Lambda per step, Bedrock Guardrails, versioned prompts and AppConfig flags with a kill switch; an audit record under seven-year object lock, artefacts, signed agent images in ECR, CloudWatch alarms and Melbourne copies. 3 Secure by design, with security controls enforced outside the model: the analyst makes every case disposition decision, least privilege, untrusted inputs and outputs, keyless identities, private by default, evidence by default, a kill switch, prompts in Git, and control mappings, with no compliance certification implied, to the AML/CTF Act, CPS 230, CPS 234, the Privacy Act and the OWASP Top 10 for LLM applications. 4 The bank: the case system, core banking, customer and KYC and screening systems, the analyst, compliance officer, Entra ID and code owners, reached only through the Gateway over the private network.",
+    "Secure by design AML agents on AWS. 1 Governed delivery: the first workload vended through ServiceNow; all subsequent infrastructure and agent changes follow governed delivery: request with business approval, account vending by the landing zone, pull request, checks and evals, review and merge, then a keyless deploy through GitHub Actions and OIDC with a person approving prod. 2 AWS workload accounts amla-dev, amla-test and amla-prod, built in Sydney with copies in Melbourne. Vended by the landing zone and looked up by name: the account, a private VPC, agent roles inside the permissions boundary, AgentCore Gateway, the inference profile and the KMS key. Built here: six agents on AgentCore Runtime (Triage on Claude Haiku 5.5, Diligence, Transactions, Screening and Drafter on Claude Sonnet 5.5, Checker on Claude Opus 5.5, all on Australian inference profiles); nine read-only tools in Lambda on the Gateway with Cedar policy and run grants in DynamoDB; a Bedrock knowledge base on S3 Vectors; an EventBridge intake, Step Functions with a Lambda per step, Bedrock Guardrails, versioned prompts and AppConfig flags with a kill switch; an audit record under seven-year object lock, artefacts, signed agent images in ECR, CloudWatch alarms and Melbourne copies. Landing zone guardrails apply to every account: approved Bedrock models only, called through VPC endpoints (GR-13), logging protected against unauthorised changes (GR-06) and no long-lived keys (GR-09). 3 Secure by design, with security controls enforced outside the model: the analyst makes every case disposition decision, least privilege, untrusted inputs and outputs, keyless identities, private by default, evidence by default, a kill switch, prompts in Git, and control mappings, with no compliance certification implied, to the AML/CTF Act, CPS 230, CPS 234, the Privacy Act and the OWASP Top 10 for LLM applications. 4 The bank: the case system, core banking, customer and KYC and screening systems, the analyst, compliance officer, Entra ID and code owners, reached only through the Gateway; on-premises systems over private connectivity.",
 )
 svg = svg.replace(
     "format('woff2');}</style>",
