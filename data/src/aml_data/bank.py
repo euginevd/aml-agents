@@ -5,6 +5,8 @@ from dataclasses import dataclass, field
 from datetime import date, datetime, time, timedelta
 from typing import Any
 
+from aml_shared.business_days import smr_deadline
+
 from aml_data import names as N
 
 AS_OF = date(2026, 11, 30)
@@ -16,13 +18,11 @@ def money(x: float) -> float:
     return round(x + 0.0, 2)
 
 
-def business_days_after(start: datetime, days: int) -> datetime:
-    d = start
-    while days:
-        d += timedelta(days=1)
-        if d.weekday() < 5:
-            days -= 1
-    return d
+def smr_due(raised_at: str, terrorism_financing: bool) -> str:
+    """The case system's SMR deadline for an alert raised at `raised_at` (UTC, ending in Z): AUSTRAC's 24 hours or
+    3 business days, with NSW public and bank holidays left out."""
+    raised = datetime.fromisoformat(raised_at.replace("Z", "+00:00"))
+    return smr_deadline(raised, terrorism_financing).replace(tzinfo=None).isoformat() + "Z"
 
 
 @dataclass
@@ -245,7 +245,8 @@ class Bank:
             "transaction_ids": [t["transaction_id"] for t in txns],
             "assigned_analyst_id": None,
             "raised_at": raised.isoformat() + "Z",
-            "deadline_at": business_days_after(raised, 3).isoformat() + "Z",
+            "deadline_at": smr_due(raised.isoformat() + "Z", terrorism_financing=False),
+            "terrorism_financing": False,
             "notes": [
                 {
                     "note_id": f"{aid}-N{i}",

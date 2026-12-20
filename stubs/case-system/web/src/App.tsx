@@ -79,7 +79,7 @@ function AlertView({ analyst, alertId }: { analyst: string; alertId: string }) {
     <section>
       <h1>{alert.alert_id} · {TYPE_NAMES[alert.alert_type]}</h1>
       <p>{alert.rule_description}</p>
-      <p className="muted">Customer {alert.customer_id} · raised {alert.raised_at.slice(0, 10)} · SMR deadline {alert.deadline_at.slice(0, 10)} ({daysLeft(alert.deadline_at)} days) · status {alert.status}</p>
+      <p className="muted">Customer {alert.customer_id} · raised {alert.raised_at.slice(0, 10)} · SMR deadline {alert.deadline_at.slice(0, 10)} ({daysLeft(alert.deadline_at)} days){alert.terrorism_financing ? " · terrorism financing, 24-hour deadline" : ""} · status {alert.status}</p>
       {note && <p className="muted">{note}</p>}
       {pkg && (
         <>

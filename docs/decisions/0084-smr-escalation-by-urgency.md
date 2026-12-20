@@ -24,4 +24,4 @@ The watch runs hourly, so a 24-hour alert escalates with between 11 and 12 hours
 
 ## Status
 
-Accepted
+Accepted. Point 1's "no new field" is superseded by decision 0086, which adds a `terrorism_financing` flag and counts public holidays; the window rule stays as a fallback.

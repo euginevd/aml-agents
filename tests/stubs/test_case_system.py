@@ -42,6 +42,19 @@ def test_assign_raises_a_valid_intake_event() -> None:
     assert len(events) == 1
     schemas.validate("intake-event", events[0])
     assert events[0]["detail"]["alert_id"] == alert_id
+    assert events[0]["detail"]["terrorism_financing"] is False
+
+
+def test_terrorism_financing_alert_carries_its_flag_and_24_hour_deadline() -> None:
+    events: list[Any] = []
+    bank = make_bank(store(), on_event=events.append, on_decision=lambda t, d: None)
+    a = scenario_alert("ovs_escalate_terrorism")
+    bank(Request("POST", f"/case-system/alerts/{a['alert_id']}/assign", body={"analyst_id": ANALYST}))
+    detail = events[0]["detail"]
+    assert detail["terrorism_financing"] is True
+    assert detail["deadline_at"] == a["deadline_at"]
+    listed = bank(Request("GET", "/case-system/alerts", {"assigned_to": ANALYST}, {"X-On-Behalf-Of": ANALYST}))
+    assert [x["terrorism_financing"] for x in listed.body["alerts"] if x["alert_id"] == a["alert_id"]] == [True]
 
 
 def test_only_the_assigned_analyst_can_read_the_alert() -> None:

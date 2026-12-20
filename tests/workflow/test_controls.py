@@ -380,10 +380,13 @@ def test_nothing_the_agents_do_moves_the_deadline() -> None:
     manual fallback or a decision (AUSTRAC's clock runs from when the bank forms its suspicion, not from the AI)."""
     from aml_shared import schemas
 
-    assert "deadline_at" not in schemas.schema("case-package")["properties"]
-    for scenario, overrides in (("mule_proof_case", {}), ("structuring_tp", {"agents_enabled": False})):
+    for name in ("case-package", "draft", "findings", "verdict"):
+        assert {"deadline_at", "terrorism_financing"}.isdisjoint(schemas.schema(name)["properties"]), name
+    runs = (("mule_proof_case", {}), ("structuring_tp", {"agents_enabled": False}), ("ovs_escalate_terrorism", {}))
+    for scenario, overrides in runs:
         s, a, ex, _t = waiting(scenario, flag_overrides=overrides)
-        before = s.bank.case_system.state.alerts[a["alert_id"]]["deadline_at"]
-        assert before == a["deadline_at"]
+        alert = s.bank.case_system.state.alerts[a["alert_id"]]
+        before = (alert["deadline_at"], alert["terrorism_financing"])
+        assert before == (a["deadline_at"], a["terrorism_financing"])
         s.decide(a["alert_id"], "escalate")
-        assert s.bank.case_system.state.alerts[a["alert_id"]]["deadline_at"] == before
+        assert (alert["deadline_at"], alert["terrorism_financing"]) == before

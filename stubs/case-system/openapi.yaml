@@ -207,6 +207,7 @@ components:
         package_status: {type: [string, 'null']}
         raised_at: {type: string, format: date-time}
         deadline_at: {type: string, format: date-time}
+        terrorism_financing: {type: boolean, description: The suspicion relates to terrorism financing, so the SMR is due 24 hours after it was formed}
     Alert:
       type: object
       required: [alert_id, alert_type, rule_id, rule_description, status, customer_id, account_ids, transaction_ids, raised_at, deadline_at, notes]
@@ -225,7 +226,8 @@ components:
           items: {type: string}
         assigned_analyst_id: {type: [string, 'null']}
         raised_at: {type: string, format: date-time}
-        deadline_at: {type: string, format: date-time}
+        deadline_at: {type: string, format: date-time, description: "SMR deadline: 24 hours for terrorism financing, otherwise the end of the third business day after, NSW public and bank holidays excluded"}
+        terrorism_financing: {type: boolean, description: The suspicion relates to terrorism financing, so the SMR is due 24 hours after it was formed}
         notes:
           type: array
           items:

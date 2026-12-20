@@ -1,33 +1,24 @@
 """SMR deadline watch (spec Operations 2): every hour, count runs still waiting for an analyst whose alert is inside
 its escalation threshold, and emit it as a metric the alarm watches. Scheduled by EventBridge.
 
-The threshold follows the reporting urgency (decision 0084). AUSTRAC gives 24 hours from forming the suspicion for
-terrorism financing and 3 business days for any other suspicion. An alert whose deadline window is 24 hours or less
-is on the 24-hour clock and escalates once 12 hours or less remain; any other alert escalates with one business day
-left."""
+The threshold follows the reporting urgency (decisions 0084 and 0086). AUSTRAC gives 24 hours from forming the
+suspicion for terrorism financing and 3 business days for any other suspicion. An alert the case system flags as
+terrorism financing, or whose deadline window is 24 hours or less, is on the 24-hour clock and escalates once 12
+hours or less remain; any other alert escalates with one business day left, counted without weekends or NSW public
+and bank holidays."""
 
 import json
 import os
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
+from aml_shared.business_days import TF_WINDOW, business_days_left
+
 from aml_workflow.metrics import emf
 
+__all__ = ["business_days_left", "check", "effective_deadline", "near_deadline", "urgency"]
 
-def business_days_left(now: datetime, deadline: datetime) -> float:
-    """Business days (Monday to Friday) from now to the deadline, in fractions of a day; negative once it's past."""
-    if deadline <= now:
-        return -(now - deadline).total_seconds() / 86400
-    days, t = 0.0, now
-    while t < deadline:
-        step = min(deadline, (t + timedelta(days=1)).replace(hour=0, minute=0, second=0, microsecond=0))
-        if t.weekday() < 5:
-            days += (step - t).total_seconds() / 86400
-        t = step
-    return days
-
-
-URGENT_WINDOW = timedelta(hours=24)  # AUSTRAC: terrorism financing SMRs, 24 hours from forming the suspicion
+URGENT_WINDOW = TF_WINDOW  # AUSTRAC: terrorism financing SMRs, 24 hours from forming the suspicion
 URGENT_ESCALATE = timedelta(hours=12)  # half the 24-hour window, so the team leader has time to act
 STANDARD_ESCALATE = 1.0  # business days left of the 3-business-day window
 
@@ -37,12 +28,21 @@ def _time(s: str) -> datetime:
 
 
 def urgency(detail: dict[str, Any]) -> str:
-    """`24_hours` when the case system's deadline window is 24 hours or less, else `3_business_days`. A missing
-    raised_at reads as urgent, so a malformed alert escalates early rather than late."""
-    if "raised_at" not in detail:
+    """`24_hours` when the case system flags terrorism financing or its deadline window is 24 hours or less, else
+    `3_business_days`. A missing raised_at reads as urgent, so a malformed alert escalates early rather than late."""
+    if detail.get("terrorism_financing") or "raised_at" not in detail:
         return "24_hours"
     window = _time(detail["deadline_at"]) - _time(detail["raised_at"])
     return "24_hours" if window <= URGENT_WINDOW else "3_business_days"
+
+
+def effective_deadline(detail: dict[str, Any]) -> datetime:
+    """The case system's deadline, or 24 hours after raised_at when a flagged alert carries a later one. The watch
+    only ever brings a deadline forward, and never writes it back."""
+    deadline = _time(detail["deadline_at"])
+    if detail.get("terrorism_financing") and "raised_at" in detail:
+        return min(deadline, _time(detail["raised_at"]) + URGENT_WINDOW)
+    return deadline
 
 
 def near_deadline(executions: list[dict[str, Any]], now: datetime) -> list[dict[str, Any]]:
@@ -51,7 +51,7 @@ def near_deadline(executions: list[dict[str, Any]], now: datetime) -> list[dict[
         detail = json.loads(ex["input"]).get("detail", {})
         if "deadline_at" not in detail:
             continue
-        deadline = _time(detail["deadline_at"])
+        deadline = effective_deadline(detail)
         clock = urgency(detail)
         hours_left = (deadline - now).total_seconds() / 3600
         days_left = business_days_left(now, deadline)
@@ -60,7 +60,9 @@ def near_deadline(executions: list[dict[str, Any]], now: datetime) -> list[dict[
                 {
                     "alert_id": detail.get("alert_id"),
                     "deadline_at": detail["deadline_at"],
+                    "due_at": deadline.isoformat().replace("+00:00", "Z"),
                     "urgency": clock,
+                    "terrorism_financing": bool(detail.get("terrorism_financing")),
                     "hours_left": round(hours_left, 1),
                     "days_left": round(days_left, 2),
                 }

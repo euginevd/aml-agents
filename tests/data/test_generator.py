@@ -99,3 +99,23 @@ def test_identities_are_fictional() -> None:
 
 def test_some_customers_are_restricted() -> None:
     assert any(c["restricted"] for c in bank()["customers"])
+
+
+def test_deadlines_follow_austrac_and_nsw_holidays() -> None:
+    """Terrorism financing alerts are due 24 hours after they're raised; every other alert at the end of the third
+    NSW business day after the day it was raised (decision 0086)."""
+    from datetime import datetime
+
+    from aml_shared.business_days import smr_deadline
+
+    def t(s: str) -> datetime:
+        return datetime.fromisoformat(s.replace("Z", "+00:00"))
+
+    b = bank()
+    flagged = [a for a in b["alerts"] if a["terrorism_financing"]]
+    assert len(flagged) == 4
+    assert {a["alert_type"] for a in flagged} == {"high_risk_overseas_transfer"}
+    labels = {lab["alert_id"]: lab for lab in b["labels"]}
+    assert {labels[a["alert_id"]]["outcome"] for a in flagged} == {"escalate"}
+    for a in b["alerts"]:
+        assert t(a["deadline_at"]) == smr_deadline(t(a["raised_at"]), a["terrorism_financing"]), a["alert_id"]

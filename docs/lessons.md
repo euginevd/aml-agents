@@ -2,6 +2,12 @@
 
 Things that went wrong or surprised us, so the next person or agent doesn't repeat them. Newest first. Each fix adds a line here in the same pull request, and a test that catches it where one can.
 
+## 2026-12-20: SMR deadlines and holidays
+
+- "Business day" is a legal term. Read its definition before counting: the AML/CTF Act's leaves out public and bank holidays in the place concerned, and the NSW bank holiday is not a public holiday.
+- Don't infer a legal category from arithmetic. Reading terrorism financing off a 24-hour window meant a mis-set deadline also hid the category; a flag from the system that knows keeps them apart.
+- Count days on the local calendar. A UTC date is a different day in Sydney for ten or eleven hours of every day.
+
 ## 2026-12-20: intake edge cases
 
 - An ID made inside a retried step isn't an ID. Take it from something the retry can't change, like the execution name.

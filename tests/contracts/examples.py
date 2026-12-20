@@ -147,6 +147,7 @@ def intake_event() -> dict[str, Any]:
             "assigned_analyst_id": "ANL-0001",
             "raised_at": "2026-11-05T01:00:00Z",
             "deadline_at": "2026-11-10T01:00:00Z",
+            "terrorism_financing": False,
         },
     }
 
