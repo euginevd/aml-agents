@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="docs/assets/social-preview.png" alt="Agents investigate. Code enforces. Analysts decide. The alert flows through Triage, then Diligence, Transactions and Screening in parallel, then the Drafter and the Checker, to the analyst who lodges, closes or escalates." width="100%">
+
 # Secure Agentic AI for Anti-Money Laundering
 
 **A security-first reference implementation for AI-assisted AML investigations in Australian banking, built with Amazon Bedrock AgentCore, AWS Step Functions and Terraform.**

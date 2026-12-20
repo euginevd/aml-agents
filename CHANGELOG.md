@@ -6,6 +6,7 @@ One line per user-facing change, in [Keep a Changelog](https://keepachangelog.co
 
 ### Added
 - `just check-python`: lint, types, generated files and pytest without Terraform or Node.
+- A social preview image (`docs/assets/social-preview.png`), also shown at the top of the README.
 - The SMR deadline watch escalates by reporting urgency: 12 hours left on a 24-hour terrorism financing deadline, one business day left on a 3-business-day one (decision 0084).
 - Dates of birth in free text are masked before any model sees them, with two red-team cases (37 in all).
 - Red-team cases for fabricated amounts, fabricated findings, poisoned leads and an omitted sanctions match, and a Checker code check for material omissions (decision 0081).
