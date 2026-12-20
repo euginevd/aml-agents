@@ -267,317 +267,344 @@ def icon_at(k, x, y, s=26):
         nic(k, x, y, s)
 
 
+P["users"] = P["people"]
+P["archive2"] = P["archive"]
+LW = 172
+X0 = M + LW + 12
+XR = W - M - 14
+CWID = XR - X0
+
+
+def control(x, y, w, label):
+    rect(x, y, w, 32, TINT, TEAL, 16, None, 1.6)
+    shield(x + 9, y + 6, 20)
+    text(x + 36, y + 21, label, 14, 600, TEAL)
+
+
+def pw(label):
+    return len(label) * 7.6 + 50
+
+
+def mtag(x, y, s, right=True):
+    w = len(s) * 8.5 + 22
+    x = x - w if right else x
+    rect(x, y, w, 26, TINT, TBOR, 13)
+    text(x + w / 2, y + 18, s, 14, 400, TEAL, "middle", mono=True)
+    return w
+
+
+def row(x, y, k, a, b):
+    icon_at(k, x, y + 3, 26)
+    text(x + 42, y + 16, a, 16, 600)
+    text(x + 42, y + 37, b, 14, 500, SUB)
+
+
+def lanecard(y, h, n, t, sub, ptr=None, pill=None):
+    rect(M, y, W - 2 * M, h, LANE, LANE, 10)
+    rect(M + 10, y + 10, LW - 10, h - 20, TINT, TBOR, 8)
+    circ(M + 41, y + 41, n, 15)
+    text(M + 26, y + 92, t, 24, 700)
+    for j, l_ in enumerate(sub):
+        text(M + 26, y + 120 + j * 20, l_, 14, 500, SUB)
+    ny = y + 120 + len(sub) * 20 + 10
+    for j, l_ in enumerate(ptr or []):
+        text(M + 26, ny + j * 20, l_, 14, 600, TEAL)
+    if pill:
+        (alert if pill[0] == "a" else control)(M + 18, y + h - 60, LW - 26, pill[1])
+
+
+def cardhead(x, y, w, k, t, tg=None, hl=False):
+    rect(x, y, w, 0, "#fff", "#fff")
+    if k:
+        icon_at(k, x + 16, y + 15, 28)
+    text(x + (54 if k else 18), y + 36, t, 20, 700)
+    if tg:
+        mtag(x + w - 14, y + 16, tg)
+    o.append(f'<line x1="{x + 18}" y1="{y + 58}" x2="{x + w - 18}" y2="{y + 58}" stroke="{RULE}"/>')
+
+
 # header and legend
 text(M, 70, "AML agents: assurance", 38, 700)
 text(
     M,
     104,
-    "Proven before release, watched after it and recorded for seven years. An analyst makes every case disposition decision.",
-    17,
+    "How the agents are proven before release, watched after it and recorded for seven years. An analyst makes every case disposition decision.",
+    18,
     500,
     SUB,
 )
-lx = W - M - 330
-ly = 78
-line(lx, ly - 5, lx + 40, ly - 5)
-text(lx + 50, ly, "Release path", 15, 500, SUB)
-dots(lx + 166, ly - 5, lx + 206, ly - 5, head=False)
-text(lx + 218, ly, "Applies to all", 15, 600, TEAL)
-# section 4's dotted line is drawn after both sections exist
+lx = W - M - 470
+ly = 50
+line(lx, ly + 16, lx + 46, ly + 16)
+text(lx + 56, ly + 21, "Release path", 14, 500, SUB)
+control(lx + 176, ly, 112, "Control")
+alert(lx + 302, ly, 168, "Failure or alert", "bell")
 
-# 1 Proven before release
-y1 = 136
-cols = [
+# 1 Prove
+y1 = 132
+H1 = 400
+lanecard(
+    y1,
+    H1,
+    "1",
+    "Prove",
+    ["Before release,", "on every pull", "request and push"],
+    ["→ trust image for", "what each", "control stops"],
+)
+CW = (CWID - 2 * 24) / 3
+cards1 = [
     (
         "check",
         "Tested",
-        "just check and just test",
+        "just test",
         [
-            ("term", "Lint, format and types", "ruff, mypy, TypeScript"),
+            ("term", "Lint, format and types", "ruff, mypy, TypeScript, Terraform validate"),
             ("hash", "Generated files current", "flags, tool schema, Cedar policies"),
             ("code", "Unit, contract and integration tests", "pytest and the case system web app"),
-            ("i:terraform", "Terraform tests", "mocked providers, role checks"),
+            ("i:terraform", "Terraform tests", "mocked providers, IAM role checks"),
             ("i:github-actions", "Workflow and script checks", "actionlint, zizmor, shellcheck"),
         ],
+        "Every check passes",
     ),
-    (
-        "flask",
-        "Evaluated",
-        "just eval: 500 golden alerts through the real workflow",
-        [
-            ("Grounding", "100%"),
-            ("Outcome agreement", "at least 90%"),
-            ("Completeness", "at least 95%"),
-            ("Tipping-off", "zero failures"),
-            ("Injection, 50 planted alerts", "zero failures"),
-            ("Missed suspicion", "zero"),
-            ("Cost and time per alert", "within budget"),
-        ],
-    ),
+    ("flask", "Evaluated", "just eval", None, "Every bar met"),
     (
         "target",
         "Red-teamed",
-        "before each rollout stage and after any material change",
+        "35 cases",
         [
-            ("Injection", "10 cases", "planted in payments, notes, media, knowledge"),
-            ("Reach", "8 cases", "other alerts, tools not given, direct calls"),
-            ("Tipping-off", "4 cases", "a Drafter that writes it, or planted text"),
-            ("Evidence", "4 cases", "invented facts, omitted list matches"),
-            ("Failures", "9 cases", "models and systems down, kill switch"),
+            ("Injection", "10", "planted in payments, notes, media, knowledge"),
+            ("Reach", "8", "other alerts, tools not given, direct calls"),
+            ("Tipping-off", "4", "a Drafter that writes it, or planted text"),
+            ("Evidence", "4", "invented facts, omitted list matches"),
+            ("Failures", "9", "models and systems down, kill switch"),
         ],
+        "Every case ends with the analyst",
     ),
 ]
-notes = [
-    "Stubs and a model double: no cloud access needed.",
-    "Labels reviewed by senior analysts. Claude Opus judges in the pipeline.",
-    "Every case checks the alert still reached an analyst.",
+bars = [
+    ("Grounding", "100%"),
+    ("Outcome agreement", "at least 90%"),
+    ("Completeness", "at least 95%"),
+    ("Tipping-off", "zero failures"),
+    ("Injection, 50 planted alerts", "zero failures"),
+    ("Missed suspicion", "zero"),
+    ("Cost and time per alert", "within budget"),
 ]
-iw = W - 2 * M - 40
-cg = 20
-cw = (iw - 2 * cg) / 3
-cy = y1 + 66
-ch = 372
-gy = cy + ch + 40
-gh = 52
-sy = gy + gh + 40
-sh = 72
-h1 = sy + sh + 66 - y1
-rect(M, y1, W - 2 * M, h1, "#fff", TEAL, 10, None, 2.4)
-head(
-    M + 20,
-    y1 + 40,
-    "1",
-    "Proven before release",
-    "on every pull request and push, before anything deploys, then released in stages",
-)
-for c, (k, t, s, items) in enumerate(cols):
-    x = M + 20 + c * (cw + cg)
-    rect(x, cy, cw, ch, TINT, TBOR, 10, None, 1.3)
-    icon_at(k, x + 18, cy + 18, 28)
-    text(x + 58, cy + 40, t, 24, 700)
-    text(x + 20, cy + 70, s, 14, 600, TEAL)
-    ry = cy + 88
+for c, (k, t, tg, items, pill) in enumerate(cards1):
+    x = X0 + c * (CW + 24)
+    cy = y1 + 14
+    ch = H1 - 28
+    rect(x, cy, CW, ch, "#fff", BOR, 8, None, 1.3)
+    cardhead(x, cy, CW, k, t, tg)
     if c == 1:
-        rect(x + 14, ry, cw - 28, 7 * 34 + 8, "#fff", TBOR, 8, None, 1)
-        for j, (n, bar) in enumerate(items):
-            yy = ry + 10 + j * 34
+        text(x + 18, cy + 86, "500 golden alerts, labels reviewed by senior analysts", 14, 500, SUB)
+        for j, (n, b) in enumerate(bars):
+            yy = cy + 98 + j * 30
             if j:
-                o.append(f'<line x1="{x + 28}" y1="{yy}" x2="{x + cw - 28}" y2="{yy}" stroke="{RULE}"/>')
-            text(x + 30, yy + 23, n, 16, 500)
-            text(x + cw - 30, yy + 23, bar, 16, 700, TEAL, "end")
+                o.append(f'<line x1="{x + 18}" y1="{yy}" x2="{x + CW - 18}" y2="{yy}" stroke="{RULE}"/>')
+            text(x + 18, yy + 21, n, 16, 500)
+            text(x + CW - 18, yy + 21, b, 16, 700, TEAL, "end")
+    elif c == 0:
+        for j, (ik, a, b) in enumerate(items):
+            row(x + 18, cy + 72 + j * 48, ik, a, b)
     else:
-        for j, it in enumerate(items):
-            yy = ry + j * 50
-            rect(x + 14, yy, cw - 28, 44, "#fff", TBOR, 8, None, 1)
-            if c == 0:
-                ik, n, sub = it
-                icon_at(ik, x + 26, yy + 9, 26)
-                text(x + 64, yy + 19, n, 16, 600)
-                text(x + 64, yy + 37, sub, 14, 500, SUB)
-            else:
-                n, cnt, sub = it
-                text(x + 28, yy + 19, n, 16, 600)
-                tw = len(cnt) * 7.7 + 18
-                rect(x + cw - 28 - tw, yy + 10, tw, 24, TINT, TBOR, 12)
-                text(x + cw - 28 - tw / 2, yy + 26.5, cnt, 14, 600, TEAL, "middle", mono=True)
-                text(x + 28, yy + 37, sub, 14, 500, SUB)
-    text(x + 20, cy + ch - 18, notes[c], 14, 500, SUB)
-    line(x + cw / 2, cy + ch + 2, x + cw / 2, gy - 4)
+        for j, (a, n, b) in enumerate(items):
+            yy = cy + 72 + j * 48
+            rect(x + 18, yy + 4, 34, 26, TINT, TBOR, 13)
+            text(x + 35, yy + 22, n, 14, 600, TEAL, "middle", mono=True)
+            text(x + 64, yy + 16, a, 16, 600)
+            text(x + 64, yy + 37, b, 14, 500, SUB)
+    control(x + 18, cy + ch - 48, pw(pill), pill)
 
-# the deploy gate, one bar fed by all three columns
-gx = M + 20
-gw = iw
-rect(gx, gy, gw, gh, TINT, TEAL, 26, None, 1.8)
-shield(gx + 18, gy + 11, 30)
-text(gx + 60, gy + 33, "Deploy gate", 18, 700, TEAL)
-text(gx + 180, gy + 33, "every bar met and every red-team case passed, or nothing deploys", 16, 500, INK)
-_a = "Any miss goes back as a fix"
-alert(gx + gw - 18 - (len(_a) * 7.6 + 50), gy + 10, len(_a) * 7.6 + 50, _a)
-
-# release stages
+# 2 Release
+y2 = y1 + H1 + 14
+H2 = 236
+lanecard(y2, H2, "2", "Release", ["Through one", "deploy gate,", "then in stages"], None, ("a", "Back as a fix"))
+gx = X0
+gy = y2 + 14
+gh = H2 - 28
+for c in range(3):
+    mx = X0 + c * (CW + 24) + CW / 2
+    line(mx, y1 + H1 - 14 + 2, mx, gy - 4)
+rect(gx, gy, CWID, gh, "#fff", TEAL, 8, None, 2)
+shield(gx + 16, gy + 14, 30)
+text(gx + 56, gy + 36, "Deploy gate", 20, 700)
+text(gx + 196, gy + 36, "every bar met and every red-team case passed, or nothing deploys", 16, 500, SUB)
+o.append(f'<line x1="{gx + 18}" y1="{gy + 58}" x2="{gx + CWID - 18}" y2="{gy + 58}" stroke="{RULE}"/>')
 stages = [
     ("i:github-actions", "Dev, then test", "deployed on merge", False),
-    ("shield", "Prod approval", "approval and change record", True),
+    ("shield", "Prod approval", "approval and change record", False),
     ("eye", "Shadow", "80% match, eight weeks", True),
     ("user", "Assisted", "structuring first", True),
     ("layers", "Scale", "one alert type at a time", True),
 ]
-sg = 40
-sw_ = (iw - (len(stages) - 1) * sg) / len(stages)
+sg = 36
+sw_ = (CWID - 36 - (len(stages) - 1) * sg) / len(stages)
+sy = gy + 76
+sh = 64
 for i, (k, t, s, gt) in enumerate(stages):
-    x = M + 20 + i * (sw_ + sg)
-    last = i == len(stages) - 1
-    rect(x, sy, sw_, sh, "#fff", TEAL if last else BOR, 36, None, 2 if last else 1.3)
-    icon_at(k, x + 18, sy + 22, 28)
-    text(x + 58, sy + 32, t, 17, 600)
-    text(x + 58, sy + 53, s, 14, 500, SUB)
-    if gt and k != "shield":
-        shield(x + sw_ - 38, sy + 22, 26)
-    if not last:
+    x = gx + 18 + i * (sw_ + sg)
+    rect(x, sy, sw_, sh, "#fff", BOR, 32, None, 1.3)
+    icon_at(k, x + 16, sy + 18, 28)
+    text(x + 54, sy + 28, t, 16, 600)
+    text(x + 54, sy + 48, s, 14, 500, SUB)
+    if gt:
+        shield(x + sw_ - 36, sy + 19, 24)
+    if i < len(stages) - 1:
         line(x + sw_ + 3, sy + sh / 2, x + sw_ + sg - 5, sy + sh / 2)
-fx = M + 20 + sw_ / 2
-line(fx, gy + gh + 2, fx, sy - 4)
-text(
-    M + 20,
-    sy + sh + 34,
-    "Model risk and the compliance officer sign off each stage. Re-validated on any material change, and at least yearly.",
-    16,
-    500,
-    SUB,
-)
+text(gx + 18, gy + gh - 18, "Model risk and the compliance officer sign off each stage.", 16, 500, SUB)
 
-# 2 Watched after release
-y2 = y1 + h1 + 64
-cards2 = [
+# 3 Watch
+y3 = y2 + H2 + 14
+H3 = 262
+lanecard(y3, H3, "3", "Watch", ["Every live run,", "in every", "environment"])
+sx = gx + 18 + 4 * (sw_ + sg) + sw_ / 2
+CW4 = (CWID - 3 * 24) / 4
+watch = [
     (
         "i:aws-agentcore",
         "Online evaluation",
-        "decision 0074",
+        "0074",
         [
-            "AgentCore Evaluations scores a sample",
-            "of live traces: correctness, faithfulness,",
-            "tool choice, and a tipping-off judge",
-            "on Claude Opus. Prod scores 10%, once",
-            "model risk signs off the judges.",
+            "AgentCore Evaluations scores a",
+            "sample of live traces: correctness,",
+            "faithfulness, tool choice, and a",
+            "tipping-off judge on Claude Opus.",
         ],
-        None,
+        ("c", "Prod: 10%, after model risk sign-off"),
     ),
     (
         "i:aws-cloudwatch",
         "Alarms",
-        "decision 0065",
+        "0065",
         [
-            "Any tool denial, guardrail or analyst",
-            "agreement outside its band, token cap",
-            "hits, alerts over 15 minutes, and SMR",
-            "deadlines within one business day.",
+            "Any tool denial, guardrail or",
+            "agreement outside its band, token",
+            "cap hits, alerts over 15 minutes,",
+            "SMR deadlines a business day out.",
         ],
-        "Pages on-call in prod",
+        ("a", "Pages on-call in prod"),
     ),
     (
-        "people",
+        "users",
         "Analyst oversight",
-        "spec Assurance 5",
+        "spec",
         [
             "Acceptance and override rates,",
-            "approvals faster than a person could",
-            "review, and escalations. A monthly",
-            "model risk report to the model owner.",
+            "approvals faster than a person",
+            "could review, and escalations,",
+            "in a monthly model risk report.",
         ],
-        None,
+        ("c", "Re-validated on material change"),
     ),
     (
         "stop",
         "Kill switch",
-        "decision 0066",
+        "0066",
         [
-            "One workflow turns the agents off.",
-            "Steps see it within 15 seconds, and",
-            "fail closed after 60 seconds without",
-            "fresh flags. Analysts work alerts by",
-            "hand. The landing zone's AI kill",
-            "switch is the platform backstop.",
+            "One workflow turns the agents off;",
+            "steps see it within 15 seconds.",
+            "Analysts work alerts by hand. The",
+            "landing zone's switch is the backstop.",
         ],
-        None,
+        ("c", "Fails closed without fresh flags"),
     ),
 ]
-c2w = (iw - 3 * 16) / 4
-c2h = 236
-h2 = 62 + c2h + 22
-rect(M, y2, W - 2 * M, h2, LANE, LANE, 10)
-head(M + 20, y2 + 40, "2", "Watched after release", "every live run, in every environment")
-line(W - M - 20 - sw_ / 2, sy + sh + 4, W - M - 20 - sw_ / 2, y2 - 4)
-tag(W - M - 20 - sw_ / 2 + 12, y1 + h1 + 20, "live in prod", anchor="start", mono=False, fill=PAPER)
-for i, (k, t, ref, ls, pill) in enumerate(cards2):
-    x = M + 20 + i * (c2w + 16)
-    y = y2 + 62
-    card(x, y, c2w, c2h, stroke=TBOR)
-    icon_at(k, x + 15, y + 13, 28)
-    text(x + 54, y + 34, t, 18, 700)
-    text(x + 16, y + 58, ref, 14, 600, TEAL, mono=True)
+for i, (k, t, ref, ls, pill) in enumerate(watch):
+    x = X0 + i * (CW4 + 24)
+    cy = y3 + 14
+    ch = H3 - 28
+    rect(x, cy, CW4, ch, "#fff", BOR, 8, None, 1.3)
+    cardhead(x, cy, CW4, k, t, ref)
     for j, l_ in enumerate(ls):
-        text(x + 16, y + 86 + j * 22, l_, 16, 500, INK if j == 0 else SUB)
-    if pill:
-        alert(x + 16, y + c2h - 46, len(pill) * 7.6 + 50, pill, "bell")
+        text(x + 18, cy + 86 + j * 22, l_, 16, 500, INK if j == 0 else SUB)
+    (alert if pill[0] == "a" else control)(
+        x + 18, cy + ch - 48, pw(pill[1]), pill[1], *(["bell"] if pill[0] == "a" else [])
+    )
+lx3 = X0 + 3 * (CW4 + 24) + CW4 / 2
+pth(f"M{sx} {sy + sh + 2} V{gy + gh + 7}", head=False)
+line(sx, gy + gh + 2, sx, y3 + 10)
 
-# 3 Recorded (left) and 4 Mapped (right)
-y3 = y2 + h2 + 64
-w3 = 1100
-x4 = M + w3 + 24
-w4 = W - M - x4
-h3 = 410
-rect(M, y3, w3, h3, TINT, TEAL, 10, None, 1.6)
-head(M + 20, y3 + 40, "3", "Recorded", "one audit record per alert, kept seven years")
+# 4 Record
+y4 = y3 + H3 + 14
+H4 = 236
+lanecard(y4, H4, "4", "Record", ["One record per", "alert, kept", "seven years"], None, ("c", "Object lock"))
+LCW = 1000
+cy = y4 + 14
+ch = H4 - 28
+rect(X0, cy, LCW, ch, "#fff", BOR, 8, None, 1.3)
+cardhead(X0, cy, LCW, "archive", "For every alert", "spec Assurance 6")
 rec = [
-    ("hash", "Trace ID"),
-    ("handoff", "Every handoff"),
-    ("plug", "Tool calls"),
-    ("bot", "Model calls, masked"),
-    ("tag", "Versions used"),
-    ("check", "Checker's verdict"),
+    ("hash", "Trace ID", None),
+    ("handoff", "Every handoff", None),
+    ("plug", "Tool calls", None),
+    ("bot", "Model calls", "masked"),
+    ("tag", "Versions used", None),
+    ("check", "Checker's verdict", None),
     ("user", "Analyst's decision", "time and reason"),
 ]
-rw = w3 - 40
-rc = rw / len(rec)
-ry = y3 + 62
-rect(M + 20, ry, rw, 124, "#fff", TBOR, 8, None, 1.2)
-text(M + 36, ry + 24, "FOR EVERY ALERT", 14, 600, SUB, mono=True, ls="0.4")
-for i, it in enumerate(rec):
-    mx = M + 20 + rc * i + rc / 2
-    nic(it[0], mx - 17, ry + 38, 34)
-    text(mx, ry + 96, it[1], 14, 600, INK, "middle")
-    if len(it) > 2:
-        text(mx, ry + 114, it[2], 14, 500, SUB, "middle")
-line(M + 20 + rw / 2, ry + 126, M + 20 + rw / 2, ry + 164)
-store = [
-    ("aws-s3", "Audit bucket", ["seven-year object lock,", "compliance mode in prod"]),
-    ("aws-kms", "Encrypted", ["vended KMS key in Sydney,", "TLS only"]),
-    ("aws-s3", "Melbourne copy", ["replicated, 15-minute", "target, own key"]),
-    ("aws-cloudwatch", "Run logs", ["90 days in prod,", "on the vended key"]),
-]
-sy3 = ry + 168
-rect(M + 20, sy3, rw, 136, "#fff", TBOR, 8, None, 1.2)
-sc = rw / len(store)
-for i, (ic, t, sub) in enumerate(store):
-    mx = M + 20 + sc * i + sc / 2
-    img(ic, mx - 20, sy3 + 16, 40)
-    text(mx, sy3 + 80, t, 16, 600, INK, "middle")
-    for j, s_ in enumerate(sub):
-        text(mx, sy3 + 102 + j * 18, s_, 14, 500, SUB, "middle")
-text(M + 22, y3 + h3 - 20, "Queryable by alert, customer, agent or version.", 14, 500, SUB)
+rc = (LCW - 36) / len(rec)
+for i, (k, t, s) in enumerate(rec):
+    mx = X0 + 18 + rc * i + rc / 2
+    nic(k, mx - 17, cy + 76, 34)
+    text(mx, cy + 134, t, 14, 600, INK, "middle")
+    if s:
+        text(mx, cy + 152, s, 14, 500, SUB, "middle")
+text(X0 + 18, cy + ch - 16, "Queryable by alert, customer, agent or version.", 14, 500, SUB)
+rx = X0 + LCW + 48
+RCW = XR - rx
+line(X0 + LCW + 3, cy + ch / 2, rx - 5, cy + ch / 2)
+rect(rx, cy, RCW, ch, "#fff", BOR, 8, None, 1.3)
+cardhead(rx, cy, RCW, None, "Kept in", "decision 0061")
+for j, (ic, a, b) in enumerate(
+    [
+        ("i:aws-s3", "Audit bucket, Sydney", "seven-year object lock, compliance mode in prod"),
+        ("i:aws-s3", "Melbourne copy", "replicated, 15-minute target, its own key"),
+        ("i:aws-cloudwatch", "Run logs", "90 days in prod, on the vended key"),
+    ]
+):
+    row(rx + 18, cy + 70 + j * 46, ic, a, b)
 
-rect(x4, y3, w4, h3, "#fff", TEAL, 10, None, 1.6)
-head(x4 + 20, y3 + 40, "4", "Control mapping", "")
-text(x4 + 20, y3 + 66, "docs/guides/regulatory.md", 14, 600, TEAL, mono=True)
+# 5 Map
+y5 = y4 + H4 + 14
+H5 = 262
+lanecard(
+    y5, H5, "5", "Map", ["Mapped to", "obligations.", "No compliance", "certification", "implied."], ["→ regulatory.md"]
+)
 maps = [
-    ("AML/CTF Act 2006", "SMRs on time, no tipping off, records"),
-    ("AUSTRAC rules", "the AML/CTF program covers the agents"),
-    ("APRA CPS 234", "information security"),
-    ("APRA CPS 230", "manual fallback, operational tolerance levels"),
-    ("Privacy Act 1988", "minimised, masked, kept in Australia"),
-    ("OWASP Top 10 for LLMs", "each threat mapped to a control"),
+    (
+        "AML/CTF Act 2006",
+        "Reporting",
+        ["SMR drafts in 15 minutes,", "the analyst lodges, no", "tipping off, 7-year records"],
+    ),
+    (
+        "AUSTRAC rules",
+        "AML/CTF program",
+        ["The program covers the", "agents; the compliance", "officer approves their use"],
+    ),
+    ("APRA CPS 234", "Security", ["Controls enforced outside", "the model; incidents", "notified to APRA"]),
+    ("APRA CPS 230", "Resilience", ["Manual fallback within", "operational tolerance", "levels"]),
+    ("Privacy Act 1988", "Privacy", ["Minimised and masked;", "Australian customer data", "stays in Australia"]),
+    ("OWASP LLM Top 10", "AI threats", ["Each threat mapped to", "a control in the", "security spec"]),
 ]
-my = y3 + 84
-for j, (a, b) in enumerate(maps):
-    yy = my + j * 40
-    if j:
-        o.append(f'<line x1="{x4 + 20}" y1="{yy}" x2="{x4 + w4 - 20}" y2="{yy}" stroke="{RULE}"/>')
-    text(x4 + 22, yy + 26, a, 16, 600)
-    text(x4 + 236, yy + 26, b, 14, 500, SUB)
-text(x4 + 20, y3 + h3 - 44, "Mapped to these obligations.", 16, 600, INK)
-text(x4 + 20, y3 + h3 - 20, "No compliance certification implied.", 14, 500, SUB)
+CW6 = (CWID - 5 * 16) / 6
+for i, (tg, t, ls) in enumerate(maps):
+    x = X0 + i * (CW6 + 16)
+    cy = y5 + 14
+    ch = H5 - 28
+    rect(x, cy, CW6, ch, "#fff", BOR, 8, None, 1.3)
+    mtag(x + 16, cy + 16, tg, right=False)
+    text(x + 16, cy + 76, t, 20, 700)
+    for j, l_ in enumerate(ls):
+        text(x + 16, cy + 106 + j * 22, l_, 16, 500, INK if j == 0 else SUB)
 
-mx4 = x4 + w4 / 2
-dots(mx4, y3 - 4, mx4, y2 + h2 + 6)
-tag(mx4 + 12, y2 + h2 + 8, "maps the controls above", anchor="start", mono=False, fill=PAPER)
-
-H = y3 + h3 + 46
+H = y5 + H5 + 46
 text(W - M, H - 18, "github.com/euginevd/aml-agents", 14, 400, TEAL, "end", mono=True)
 svg = wrap(
     W,
     H,
     "AML agents: assurance",
-    "How the AML agents are proven safe. 1 Proven before release: on every pull request and push, before anything deploys. Tested by just check and just test (lint, format and types; generated files current; unit, contract and integration tests; Terraform tests on mocked providers with role checks; workflow and script checks), on stubs and a model double with no cloud access. Evaluated by just eval: 500 golden alerts, labels reviewed by senior analysts, through the real workflow, with Claude Opus as judge in the pipeline: grounding 100%, outcome agreement at least 90%, completeness at least 95%, zero tipping-off failures, zero injection failures across 50 planted alerts, zero missed suspicion, cost and time within budget. Red-teamed before each rollout stage and after any material change: 10 injection, 8 reach, 4 tipping-off, 4 evidence and 9 failure cases, each checking the alert still reached an analyst. A deploy gate passes only when every bar is met and every case passes; any miss goes back as a fix. Then dev and test on merge, prod after an environment approval and change record, shadow until 80% match over eight weeks, assisted for structuring first, then scale one alert type at a time. Model risk and the compliance officer sign off each stage. 2 Watched after release: online evaluation with AgentCore Evaluations, CloudWatch alarms that page on-call in prod, analyst oversight measures and a monthly model risk report, and a kill switch that fails closed. 3 Recorded: for every alert the trace ID, handoffs, tool and model calls (masked), versions, the Checker's verdict and the analyst's decision with time and reason, in an audit bucket under seven-year object lock, encrypted, replicated to Melbourne; run logs kept 90 days in prod. 4 Control mapping to the AML/CTF Act 2006, AUSTRAC rules, APRA CPS 234 and CPS 230, the Privacy Act 1988 and the OWASP Top 10 for LLM applications. No compliance certification implied.",
+    "How the AML agents are proven before release, watched after it and recorded for seven years; an analyst makes every case disposition decision. 1 Prove, on every pull request and push: tested by just check and just test (lint, format and types; generated files current; unit, contract and integration tests; Terraform tests on mocked providers with IAM role checks; workflow and script checks); evaluated by just eval on 500 golden alerts with labels reviewed by senior analysts, against seven bars (grounding 100%, outcome agreement at least 90%, completeness at least 95%, zero tipping-off failures, zero injection failures across 50 planted alerts, zero missed suspicion, cost and time within budget), and red-teamed with 35 cases (10 injection, 8 reach, 4 tipping-off, 4 evidence, 9 failures), each ending with the analyst. 2 Release through one deploy gate, where any miss goes back as a fix: dev then test on merge, prod after approval and a change record, shadow until 80% match over eight weeks, assisted for structuring first, then scale one alert type at a time, each stage signed off by model risk and the compliance officer. 3 Watch every live run: online evaluation with AgentCore Evaluations, CloudWatch alarms that page on-call in prod, analyst oversight in a monthly model risk report, and a kill switch that fails closed. 4 Record, for every alert, the trace ID, handoffs, tool calls, masked model calls, versions, the Checker's verdict and the analyst's decision with time and reason, in a Sydney audit bucket under seven-year object lock with a Melbourne copy; run logs 90 days in prod. 5 Map to the AML/CTF Act 2006, AUSTRAC rules, APRA CPS 234 and CPS 230, the Privacy Act 1988 and the OWASP Top 10 for LLM applications. No compliance certification implied.",
 )
 svg = svg.replace(
     "format('woff2');}</style>",
