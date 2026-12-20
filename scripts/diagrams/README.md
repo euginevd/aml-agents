@@ -14,6 +14,7 @@ GitHub serves SVGs opened on their own with a policy that blocks embedded images
 | Image | What it shows | Drawn by |
 | --- | --- | --- |
 | [overview.svg](../../docs/images/overview.svg) | Platform overview | [overview.py](overview.py) |
+| [assurance.svg](../../docs/images/assurance.svg) | How the agents are proven safe: tests, evals, red teaming, release stages, monitoring, the kill switch, the audit trail and the control mapping | [assurance.py](assurance.py) |
 | [workflow.svg](../../docs/images/workflow.svg) | How an alert flows | [workflow.drawio](../../docs/images/workflow.drawio), until it's redrawn |
 | [trust-boundaries.svg](../../docs/images/trust-boundaries.svg) | Trust boundaries | Hand-written SVG, until it's redrawn |
 
