@@ -37,7 +37,7 @@ The operating manual for the aml-agents team and the AI coding agents that work 
    | Review | A pull request that says `Closes #n` and fills in the [template](.github/pull_request_template.md), reviewed per rule 4 | Approvals and green required checks | **Stop**: never the author or its agent |
    | Release | Squash merge, then the pipeline deploys dev, then test | Deploy succeeded and evals held | **Stop**: prod needs an environment approval and a change record |
 
-7. One branch and one PR per piece of work. Parallel agents get their own branch and worktree. Squash merge, then delete the branch; the commit subject is the PR title.
+7. One branch and one PR per piece of work. Parallel agents get their own branch and worktree. Squash merge, then delete the branch; the commit subject is the PR title. Every pushed branch gets a PR. If the work is dropped or folded into another branch, close its PR and delete the branch in the same session, after checking nothing on it is still needed.
 8. A check that fails three times stops the work: open a `blocked` issue with the output and move on.
 9. While the repo has a single maintainer, the owner may let an agent merge Docs, Standard and Agent PRs once `just check`, `just test` and, for an Agent change, `just eval` pass. Sensitive and Intent PRs always wait for a person.
 
