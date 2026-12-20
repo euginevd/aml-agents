@@ -14,4 +14,11 @@ One page each, all on [the template](template.md) (spec Operations 6). Commands 
 | [Rotate or revoke agent credentials](rotate-credentials.md) | An agent's identity may be compromised |
 | [Rebuild the knowledge base](rebuild-knowledge-base.md) | Retrieval returns stale or wrong guidance |
 
+## Drills and exercises
+
+| Page | What it is |
+| --- | --- |
+| [Drill records](../drills/README.md) | The record format, and one record per drilled runbook: [kill switch](../drills/kill-switch.md), [suspected tipping off](../drills/suspected-tipping-off.md) |
+| [Tabletop: a draft that tips off a customer](tabletop-tipping-off.md) | A 90-minute discussion exercise for the tipping-off runbook |
+
 Severity and first moves are in spec Operations 3. Any of these can be run by the on-call engineer; the ones that change behaviour in prod need the product owner's approval on the pull request, or the incident lead's in an emergency.

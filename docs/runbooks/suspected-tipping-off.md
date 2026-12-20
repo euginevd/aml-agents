@@ -21,3 +21,7 @@ No agent runs after the kill switch (dashboard: AlertsReady at zero), and the re
 ## Rollback
 
 Switch the agents back on only with the compliance officer's and security's agreement, after the fix passes `just eval`.
+
+## Drills
+
+Rehearsed as a [tabletop](tabletop-tipping-off.md) at least yearly and after a change to the Checker, the Drafter or the case system's export. Every run is written up in the [tipping-off drill record](../drills/suspected-tipping-off.md).

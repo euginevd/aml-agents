@@ -70,7 +70,10 @@ REQUIRED_RUNBOOKS = {
 
 
 def test_every_runbook_in_spec_operations_6_exists_and_is_listed() -> None:
-    present = {p.name for p in RUNBOOKS.glob("*.md")} - {"README.md", "template.md"}
+    present = {p.name for p in RUNBOOKS.glob("*.md") if not p.name.startswith("tabletop-")} - {
+        "README.md",
+        "template.md",
+    }
     assert present == REQUIRED_RUNBOOKS
     index = (RUNBOOKS / "README.md").read_text()
     assert all(f"({name})" in index for name in REQUIRED_RUNBOOKS)
@@ -93,3 +96,43 @@ def test_records_carry_no_metadata_lines() -> None:
     for path in records():
         text = path.read_text()
         assert "\n- Area:" not in text and "\n- Date:" not in text and "\n## Status\n" not in text, path.name
+
+
+DRILLS = ROOT / "docs" / "drills"
+DRILLED = {"kill-switch.md": "kill-switch.md", "suspected-tipping-off.md": "suspected-tipping-off.md"}
+DRILL_FIELDS = ["| Date |", "| Environment |", "| What was tested |", "| Who |", "| Time to stop |", "| Result |"]
+DRILL_SECTIONS = ["### What happened", "### Findings", "### Follow-ups"]
+
+
+def test_drilled_runbooks_link_to_their_drill_records_and_back() -> None:
+    index = (DRILLS / "README.md").read_text()
+    for runbook, record in DRILLED.items():
+        assert f"(../drills/{record})" in (RUNBOOKS / runbook).read_text(), f"{runbook} doesn't link its drill record"
+        assert f"(../runbooks/{runbook})" in (DRILLS / record).read_text(), f"{record} doesn't link its runbook"
+        assert f"({record})" in index, f"{record} isn't in the drills index"
+
+
+def test_drill_entries_follow_the_record_format() -> None:
+    records = sorted(p for p in DRILLS.glob("*.md") if p.name != "README.md")
+    assert {p.name for p in records} == set(DRILLED.values())
+    for path in records:
+        entries = re.split(r"^## ", path.read_text(), flags=re.M)[1:]
+        assert entries, f"{path.name} has no entry"
+        for entry in entries:
+            head = entry.splitlines()[0]
+            assert re.match(
+                r"^(YYYY-MM-DD|\d{4}-\d{2}-\d{2}): (live drill in (dev|test|prod)|tabletop|walk-through)$", head
+            ), head
+            positions = [entry.find(h) for h in DRILL_FIELDS + DRILL_SECTIONS]
+            assert all(p >= 0 for p in positions), f"{path.name} {head} is missing a field"
+            assert positions == sorted(positions), f"{path.name} {head} has fields out of order"
+
+
+def test_tabletop_scenario_is_listed_and_records_its_result() -> None:
+    text = (RUNBOOKS / "tabletop-tipping-off.md").read_text()
+    heads = ["## Scenario", "## Injects", "## Questions to close on", "## Expected", "## Record"]
+    positions = [text.find(h + "\n") for h in heads]
+    assert all(p >= 0 for p in positions) and positions == sorted(positions)
+    assert "(../drills/suspected-tipping-off.md)" in text
+    assert "(tabletop-tipping-off.md)" in (RUNBOOKS / "README.md").read_text()
+    assert "(../drills/README.md)" in (RUNBOOKS / "README.md").read_text()

@@ -5,6 +5,7 @@ One line per user-facing change, in [Keep a Changelog](https://keepachangelog.co
 ## Unreleased
 
 ### Added
+- Drill records in `docs/drills/` (date, what was tested, time to stop, result) with a first entry for the kill switch and suspected tipping-off runbooks, and a tipping-off tabletop scenario in `docs/runbooks/`. Both runbooks link to their records (decision 0090).
 - Acceptance criteria per version in `releases/criteria/`, signed before the eval run and read by `evals/run.sh`; they can tighten the spec's bars but not loosen them. Each red-team case runs three times and holds only if all three hold. A golden case that fails once runs twice more and fails on 2 of 3, or 1 of 3 for tipping off, injection and missed suspicion (decision 0089).
 - A release record per version in `releases/`: setup hash, eval run, criteria, go-live decision (go, go with conditions, no-go) and sign-off by security, model risk and compliance. Conditions expire and stop counting after their date. The prod deploy job refuses a setup no signed record names, and only people write records (decision 0088).
 - A setup hash per release version over every input that shapes behaviour: agent.yaml (models, prompt hashes, limits), tool schemas, Cedar policies, guardrail profiles and the limits in flags/. `just check` fails when one changes without a version bump, `just setup-hash` pins a new version, and a `setup-drift` alarm fires when the deployed setup stops matching the release (decision 0087).

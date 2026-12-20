@@ -28,3 +28,7 @@ What happens to runs already going (decision 0081):
 ## Rollback
 
 Run the kill-switch workflow with state `on`, then revert the flags pull request. Only after the cause is fixed and `just eval` covers it.
+
+## Drills
+
+Drilled quarterly in test. Every drill is written up in the [kill switch drill record](../drills/kill-switch.md).
