@@ -119,9 +119,10 @@ def tile(x, y, w, ic, t, sub):
     else:
         img(ic, x + w / 2 - 26, y + 14, 52)
     ts = t.split("|")
+    ty = y + 102 - (len(ts) - 1) * 10
     for k, tt in enumerate(ts):
-        text(x + w / 2, y + 92 + k * 19, tt, 16, 600, INK, "middle")
-    text(x + w / 2, y + 96 + len(ts) * 19, sub, 14, 500, SUB, "middle")
+        text(x + w / 2, ty + k * 19, tt, 16, 600, INK, "middle")
+    text(x + w / 2, ty + 4 + len(ts) * 19, sub, 14, 500, SUB, "middle")
 
 
 def groups(x, y, w, gs, gap=10, ggap=26):
@@ -441,11 +442,11 @@ role_pill(mx - 12, yj + 16, "amla-<env>-deploy role")
 # ---- 3 Enterprise and the bank
 y3 = y2 + h2 + 70
 h3 = 300
-ew = 1060
+ew = 1010
 rect(M, y3, ew, h3, PAPER, MUTE, 12, "6 6", 1.6)
 head(M + 20, y3 + 42, "3", "Enterprise shared services", "run by the enterprise for every cloud")
 ENT = [
-    ("IDENTITY AND ACCESS", [("entra-id", "Identity", "Entra ID"), ("lock", "PAM and|secrets", "CyberArk")]),
+    ("IDENTITY AND ACCESS", [("entra-id", "Identity", "Entra ID"), ("lock", "PAM, secrets", "CyberArk")]),
     (
         "DELIVERY",
         [
@@ -465,13 +466,13 @@ bw = W - M - bx
 rect(bx, y3, bw, h3, PAPER, MUTE, 12, "6 6", 1.6)
 head(bx + 20, y3 + 42, "4", "The bank", "on-premises, over Direct Connect")
 BANK = [
-    ("ALERTS", [("pulse", "Transaction|monitoring", "raises alerts"), ("case", "Case|management", "decisions")]),
+    ("ALERTS", [("pulse", "Monitoring", "transaction alerts"), ("case", "Cases", "decisions")]),
     (
         "READ ONLY, THROUGH THE TOOLS",
         [
-            ("bank", "Core|banking", "transactions"),
-            ("idcard", "Customer|and KYC", "records"),
-            ("search", "Sanctions|screening", "name matches"),
+            ("bank", "Core banking", "transactions"),
+            ("idcard", "KYC", "customer records"),
+            ("search", "Screening", "name matches"),
         ],
     ),
 ]
