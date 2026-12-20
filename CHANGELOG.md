@@ -5,6 +5,7 @@ One line per user-facing change, in [Keep a Changelog](https://keepachangelog.co
 ## Unreleased
 
 ### Added
+- `just check-python`: lint, types, generated files and pytest without Terraform or Node.
 - The SMR deadline watch escalates by reporting urgency: 12 hours left on a 24-hour terrorism financing deadline, one business day left on a 3-business-day one (decision 0084).
 - Dates of birth in free text are masked before any model sees them, with two red-team cases (37 in all).
 - Red-team cases for fabricated amounts, fabricated findings, poisoned leads and an omitted sanctions match, and a Checker code check for material omissions (decision 0081).
@@ -36,6 +37,7 @@ One line per user-facing change, in [Keep a Changelog](https://keepachangelog.co
 - Commits and pull requests carry the human author only, with no AI co-author lines (AGENTS.md rule 20).
 
 ### Fixed
+- A retried intake returns the same run (trace ID and start time come from the execution), a malformed event isn't retried, a lapsed run claim is free before DynamoDB deletes it, an alert past its deadline gives the analyst a day rather than a minute, and a token cap of 0 means no model call (decision 0085).
 - Claude 5.5 model IDs in agent.yaml, the inference profiles and Terraform tests now match AWS's model cards (`au.anthropic.claude-<family>-5-5`, no `-v1:0`) (#38).
 - An alert whose flags can't be read at intake goes to its analyst by hand, and failed runs are replayed by redriving them (decision 0082).
 - Agent calls wait up to 840 seconds and are sent once, instead of timing out at 60 seconds and being resent.

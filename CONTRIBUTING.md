@@ -9,6 +9,7 @@ The rules for people and AI coding agents are the same, and they're in [AGENTS.m
    just check   # lint, format, types, generated files, terraform fmt and validate
    just test    # pytest, the web app's tests and terraform test
    just eval    # needed for any agent, prompt, tool, policy, schema or workflow change
+   just check-python  # the Python checks and pytest alone, with no Terraform or Node
    ```
 4. Open a pull request that says `Closes #n`, fill in the template, and paste the check output. Pull requests are squash merged, and the branch is deleted after.
 5. [CODEOWNERS](.github/CODEOWNERS) decides who reviews.

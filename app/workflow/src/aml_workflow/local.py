@@ -8,9 +8,16 @@ import json
 import uuid
 from collections.abc import Callable
 from dataclasses import dataclass, field
+from datetime import UTC, datetime
 from typing import Any
 
 Resource = Callable[[dict[str, Any]], Any]
+
+
+def _iso_now() -> str:
+    return datetime.now(UTC).isoformat(timespec="milliseconds").replace("+00:00", "Z")
+
+
 WAIT_SUFFIX = ".waitForTaskToken"
 END = "__end__"
 
@@ -120,6 +127,7 @@ class Execution:
     status: str = "RUNNING"
     sleeps: list[float] = field(default_factory=list)
     name: str = field(default_factory=lambda: uuid.uuid4().hex)
+    start_time: str = field(default_factory=lambda: _iso_now())
 
     def start(self, data: Any) -> "Execution":
         self._run(self.definition, self.definition["StartAt"], data, top=True)
@@ -206,7 +214,10 @@ class Execution:
 
     def _task(self, machine: dict[str, Any], name: str, state: dict[str, Any], data: Any) -> Any:
         resource = state["Resource"]
-        context = {"Task": {"Token": f"token-{uuid.uuid4().hex[:12]}"}, "Execution": {"Name": self.name}}
+        context = {
+            "Task": {"Token": f"token-{uuid.uuid4().hex[:12]}"},
+            "Execution": {"Name": self.name, "StartTime": self.start_time},
+        }
         payload = render(state["Parameters"], data, context) if "Parameters" in state else data
         if resource.startswith("arn:aws:states:::lambda:invoke"):
             fn_name, payload = payload["FunctionName"].split(":")[-1], payload["Payload"]
@@ -222,15 +233,14 @@ class Execution:
                 err = e
             except Exception as e:  # a Lambda error surfaces as its exception name
                 err = StatesError(type(e).__name__, str(e))
-            for i, rule in enumerate(retries):
-                if _error_matches(rule["ErrorEquals"], err.error) and attempts.get(i, 0) < rule.get("MaxAttempts", 3):
-                    attempts[i] = attempts.get(i, 0) + 1
-                    self.sleeps.append(
-                        rule.get("IntervalSeconds", 1) * rule.get("BackoffRate", 2.0) ** (attempts[i] - 1)
-                    )
-                    break
-            else:
+            # Only the first retrier whose ErrorEquals matches applies. Once it runs out, the error goes to Catch,
+            # never on to a later retrier.
+            matching = [(i, r) for i, r in enumerate(retries) if _error_matches(r["ErrorEquals"], err.error)]
+            i, rule = matching[0] if matching else (-1, {})
+            if i < 0 or attempts.get(i, 0) >= rule.get("MaxAttempts", 3):
                 raise err
+            attempts[i] = attempts.get(i, 0) + 1
+            self.sleeps.append(rule.get("IntervalSeconds", 1) * rule.get("BackoffRate", 2.0) ** (attempts[i] - 1))
         if resource.endswith(WAIT_SUFFIX):
             token = context["Task"]["Token"]
             self.paused[token] = (name, data, machine)

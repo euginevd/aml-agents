@@ -24,6 +24,17 @@ check: web-install tf-init
     terraform -chdir=infra validate -no-color
     uv run python infra/scripts/check_roles.py
 
+# The Python checks and tests only: no Terraform init, no Node modules
+check-python:
+    uv run ruff check .
+    uv run ruff format --check .
+    uv run mypy app flags data/src stubs/src evals/scorers evals/aml_evals
+    uv run python flags/render.py --check
+    uv run python -m aml_tools.gateway_schema --check
+    uv run python -m aml_tools.gateway_policy --check
+    uv run python infra/scripts/check_roles.py
+    uv run pytest
+
 # Unit, contract and integration tests, and Terraform tests with mocked providers
 test: web-install tf-init
     uv run pytest

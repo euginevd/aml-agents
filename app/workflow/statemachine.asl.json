@@ -4,13 +4,20 @@
   "States": {
     "Intake": {
       "Type": "Task",
-      "Comment": "Validate the alert.assigned event, claim the alert for this execution, read the flags, start the trace.",
+      "Comment": "Validate the alert.assigned event, claim the alert for this execution, read the flags, start the trace. No Catch: with no run state there is no package to send, so a failed intake fails the execution, which raises the workflow-failures alarm and is redriven under the same name, keeping its claim (decisions 0082, 0085). A malformed event is never retried.",
       "Resource": "${step_intake}",
       "Parameters": {
         "event.$": "$",
-        "execution.$": "$$.Execution.Name"
+        "execution.$": "$$.Execution.Name",
+        "started_at.$": "$$.Execution.StartTime"
       },
       "Retry": [
+        {
+          "ErrorEquals": [
+            "SchemaError"
+          ],
+          "MaxAttempts": 0
+        },
         {
           "ErrorEquals": [
             "Lambda.ServiceException",

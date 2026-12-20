@@ -48,10 +48,10 @@ def test_a_retried_intake_keeps_its_own_claim() -> None:
     from aml_workflow.steps import MemoryClaims
 
     claims = MemoryClaims()
-    assert claims.claim("run#ALT-000001#ANL-0001", "exec-1", 0)
-    assert claims.claim("run#ALT-000001#ANL-0001", "exec-1", 0), "a Lambda retry in the same execution goes on"
-    assert not claims.claim("run#ALT-000001#ANL-0001", "exec-2", 0)
-    assert claims.claim("run#ALT-000001#ANL-0002", "exec-3", 0), "a different analyst is a different run"
+    assert claims.claim("run#ALT-000001#ANL-0001", "exec-1", 100, 0)
+    assert claims.claim("run#ALT-000001#ANL-0001", "exec-1", 100, 1), "a Lambda retry in the same execution goes on"
+    assert not claims.claim("run#ALT-000001#ANL-0001", "exec-2", 100, 2)
+    assert claims.claim("run#ALT-000001#ANL-0002", "exec-3", 100, 3), "a different analyst is a different run"
 
 
 # A failed intake still reaches the analyst (decision 0082) ----------------------------------------------------
@@ -88,8 +88,8 @@ def test_intake_retries_in_the_same_execution_and_keeps_its_claim() -> None:
     class Flaky(MemoryClaims):
         failures = 2
 
-        def claim(self, key: str, owner: str, until: float) -> bool:
-            held = super().claim(key, owner, until)  # the write lands, then the answer is lost
+        def claim(self, key: str, owner: str, until: float, now: float) -> bool:
+            held = super().claim(key, owner, until, now)  # the write lands, then the answer is lost
             if self.failures:
                 self.failures -= 1
                 raise RuntimeError("DynamoDB timed out")
@@ -98,6 +98,126 @@ def test_intake_retries_in_the_same_execution_and_keeps_its_claim() -> None:
     s, a, ex, _token = waiting("structuring_tp", claims=Flaky())
     assert ex.sleeps == [30, 60] and "Duplicate" not in states(ex)
     assert s.package(a["alert_id"])["draft"] is not None
+
+
+# Intake edge cases (decision 0085) --------------------------------------------------------------------------
+def _event(a: dict[str, Any], **detail: Any) -> dict[str, Any]:
+    return {
+        "source": "bank.case-system",
+        "detail-type": "alert.assigned",
+        "detail": {
+            "alert_id": a["alert_id"],
+            "alert_type": a["alert_type"],
+            "assigned_analyst_id": "ANL-0001",
+            "raised_at": a["raised_at"],
+            "deadline_at": a["deadline_at"],
+        }
+        | detail,
+    }
+
+
+def test_a_retried_intake_returns_the_same_run() -> None:
+    from aml_workflow.steps import MemoryClaims, trace_id
+
+    class Flaky(MemoryClaims):
+        failures = 2
+
+        def claim(self, key: str, owner: str, until: float, now: float) -> bool:
+            held = super().claim(key, owner, until, now)
+            if self.failures:
+                self.failures -= 1
+                raise RuntimeError("DynamoDB timed out")
+            return held
+
+    s, a, ex, token = waiting("structuring_tp", claims=Flaky())
+    run = ex.paused[token][1]["run"]
+    assert ex.sleeps == [30, 60]
+    assert run["trace_id"] == trace_id(ex.name), "the trace comes from the execution, not the attempt"
+    assert run["started_at"] == ex.start_time[:19] + "Z", "the clock starts with the execution, not the attempt"
+    assert trace_id(ex.name) != trace_id(ex.name + "-other")
+
+
+def test_a_malformed_event_fails_the_run_at_once() -> None:
+    s = LocalSystem(store())
+    a = scenario_alert("structuring_tp")
+    ex = execution(s.deps()).start(_event(a, alert_id="not-an-alert"))
+    assert ex.status == "FAILED" and ex.output["Error"] == "SchemaError"
+    assert ex.sleeps == [], "retrying can't fix the event"
+
+
+def test_an_intake_that_keeps_failing_fails_the_run_for_the_alarm() -> None:
+    from aml_workflow.local import StatesError
+    from aml_workflow.steps import MemoryClaims
+
+    class Down(MemoryClaims):
+        def claim(self, key: str, owner: str, until: float, now: float) -> bool:
+            raise StatesError("Lambda.ServiceException", "Lambda is down")
+
+    s = LocalSystem(store(), claims=Down())
+    ex = execution(s.deps()).start(_event(scenario_alert("structuring_tp")))
+    # No package can be sent without a run, so the execution fails: that raises the workflow-failures alarm, and
+    # the runbook redrives it under the same name. Only the first matching retrier applies, as in Step Functions.
+    assert ex.status == "FAILED" and states(ex) == ["Intake"]
+    assert ex.sleeps == [2, 4, 8]
+
+
+def test_a_lapsed_claim_is_free_before_dynamodb_deletes_it() -> None:
+    from aml_workflow.lambda_handler import claim_item
+    from aml_workflow.steps import MemoryClaims
+
+    claims = MemoryClaims()
+    assert claims.claim("run#ALT-000001#ANL-0001", "exec-1", 100, 0)
+    assert not claims.claim("run#ALT-000001#ANL-0001", "exec-2", 100, 99)
+    assert claims.claim("run#ALT-000001#ANL-0001", "exec-2", 200, 100), "past its expiry, the claim is free"
+    assert not claims.claim("run#ALT-000001#ANL-0001", "exec-1", 100, 150), "and now belongs to the new run"
+
+    item = claim_item("run#ALT-000001#ANL-0001", "exec-2", 200.9, 150.2)
+    assert item["Item"]["ttl"] == 200
+    assert "#t <= :now" in item["ConditionExpression"] and item["ExpressionAttributeNames"]["#t"] == "ttl"
+    assert item["ExpressionAttributeValues"][":now"] == 150
+
+
+def test_an_alert_past_its_deadline_still_gets_the_agents_and_a_day() -> None:
+    from datetime import datetime, timedelta
+
+    a = scenario_alert("structuring_tp")
+    deadline = datetime.fromisoformat(a["deadline_at"].replace("Z", "+00:00"))
+    now = deadline + timedelta(days=3)
+    s, _a, ex, token = waiting("structuring_tp", now=lambda: now)
+    data = ex.paused[token][1]
+    assert s.package(a["alert_id"])["draft"] is not None, "a late SMR is still owed, so the agents still draft it"
+    assert data["wait_seconds"] == 86400, "the analyst gets a day, not a minute"
+
+
+def test_the_time_budget_doesnt_shrink_near_the_deadline() -> None:
+    from datetime import datetime, timedelta
+
+    a = scenario_alert("structuring_tp")
+    now = datetime.fromisoformat(a["deadline_at"].replace("Z", "+00:00")) - timedelta(minutes=5)
+    s, _a, ex, token = waiting("structuring_tp", now=lambda: now)
+    run = ex.paused[token][1]["run"]
+    # The budget limits what the agents spend; the deadline watch escalates the alert. Cutting the agents off at
+    # the deadline would leave the analyst without a draft just when one helps most.
+    assert run["budget_until"] == (now + timedelta(minutes=run["minutes_per_alert"])).strftime("%Y-%m-%dT%H:%M:%SZ")
+    assert s.package(a["alert_id"])["draft"] is not None
+
+
+def test_a_zero_token_cap_means_no_model_call() -> None:
+    from aml_agent_triage import CONFIG
+    from aml_runtime.models import LimitReached
+    from aml_runtime.output import OutputFailed
+    from aml_runtime.runner import single_call
+
+    calls = []
+
+    class Counting(ModelDouble):
+        def stream(self, *args: Any, **kwargs: Any) -> Any:
+            calls.append(1)
+            return super().stream(*args, **kwargs)
+
+    with pytest.raises((LimitReached, OutputFailed)):
+        single_call(CONFIG, Counting(), "Triage this alert.", {}, lambda d: d, token_cap=0)
+    assert calls == [], "zero means zero, not the agent's default cap"
 
 
 # Decisions are bound to the run ------------------------------------------------------------------------------

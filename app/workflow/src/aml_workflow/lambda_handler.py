@@ -9,6 +9,17 @@ from typing import Any
 from aml_workflow.steps import STEPS, Deps
 
 
+def claim_item(key: str, owner: str, until: float, now: float) -> dict[str, Any]:
+    """The conditional write for a run claim. TTL deletion is lazy, so the condition reads the expiry itself: a lapsed
+    claim is free whether or not DynamoDB has removed it yet (decision 0085)."""
+    return {
+        "Item": {"grant_id": key, "owner": owner, "ttl": int(until)},
+        "ConditionExpression": "attribute_not_exists(grant_id) OR #o = :o OR #t <= :now",
+        "ExpressionAttributeNames": {"#o": "owner", "#t": "ttl"},
+        "ExpressionAttributeValues": {":o": owner, ":now": int(now)},
+    }
+
+
 @cache
 def deps() -> Deps:  # pragma: no cover - needs AWS
     import boto3
@@ -35,14 +46,9 @@ def deps() -> Deps:  # pragma: no cover - needs AWS
     class Claims:
         """Run claims share the grant table under a `run#` key; the tools Lambda ignores items without a grant."""
 
-        def claim(self, key: str, owner: str, until: float) -> bool:
+        def claim(self, key: str, owner: str, until: float, now: float) -> bool:
             try:
-                table.put_item(
-                    Item={"grant_id": key, "owner": owner, "ttl": int(until)},
-                    ConditionExpression="attribute_not_exists(grant_id) OR #o = :o",
-                    ExpressionAttributeNames={"#o": "owner"},
-                    ExpressionAttributeValues={":o": owner},
-                )
+                table.put_item(**claim_item(key, owner, until, now))
                 return True
             except table.meta.client.exceptions.ConditionalCheckFailedException:
                 return False

@@ -2,6 +2,13 @@
 
 Things that went wrong or surprised us, so the next person or agent doesn't repeat them. Newest first. Each fix adds a line here in the same pull request, and a test that catches it where one can.
 
+## 2026-12-20: intake edge cases
+
+- An ID made inside a retried step isn't an ID. Take it from something the retry can't change, like the execution name.
+- DynamoDB's TTL is housekeeping, not expiry. A condition that matters must read the expiry itself.
+- A local runner that's kinder than the real thing hides bugs. Ours fell through to a second retrier when the first ran out; Step Functions doesn't.
+- A test clock that's weeks after the data makes every deadline look missed. Run local alerts on the day they were raised.
+
 ## 2026-12-20: image gap check
 
 - Check model IDs against the provider's model card, not a pattern from an older model. The Claude 5.5 IDs have no `-v1:0` suffix, and every agent and profile had one.

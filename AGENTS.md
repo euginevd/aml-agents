@@ -47,6 +47,7 @@ The operating manual for the aml-agents team and the AI coding agents that work 
 just check   # lint, format, types, generated files, terraform fmt and validate
 just test    # pytest, the web app's tests and terraform test on mocked providers
 just eval    # 500 golden alerts and the red-team library through the real workflow
+just check-python  # the Python checks and pytest alone, with no Terraform or Node
 just generate  # rebuild the flag files, the Gateway's tool schema and its Cedar policies
 just new-role <name> <service>  # scaffold an IAM role inside the vended boundary
 ```
