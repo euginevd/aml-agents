@@ -9,7 +9,7 @@ Decision 0072 put the README diagrams in draw.io. The landing zone has since red
 
 ## Decision
 
-docs/images holds images only, with one-word names. Each image is drawn by a script in scripts/diagrams, with the official icons and Geist fonts beside it, then run through svg-for-github.py. Every image follows the Style section of scripts/diagrams/README.md: drawn as built, titled "AML agents: <topic>". Each .drawio file is deleted in the change that redraws its image. The overview comes first (#36).
+docs/images holds images only, with one-word names. Each image is drawn by a script in scripts/diagrams, with the official icons and Geist fonts beside it, then run through svg-for-github.py. Every image follows the Style section of scripts/diagrams/README.md, copied from the landing zone's spec: drawn as built, checked against the code, titled "AML agents: <topic>". AGENTS.md rule 29 points to it. Each .drawio file is deleted in the change that redraws its image. The overview comes first (#36).
 
 ## Why
 
