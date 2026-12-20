@@ -1,7 +1,5 @@
 <div align="center">
 
-<img src="docs/assets/social-preview.png" alt="Agents investigate. Code enforces. Analysts decide." width="100%">
-
 # Secure Agentic AI for Anti-Money Laundering
 
 **An enterprise reference implementation for AI-assisted anti-money laundering (AML) investigations in Australian banking, built with Amazon Bedrock AgentCore, AWS Step Functions and Terraform.**
