@@ -27,7 +27,7 @@ This repo shows how I'd build agents to take on that legwork: gather the evidenc
 ## Architecture
 
 <p align="center">
-  <img src="docs/images/architecture.svg" alt="What it builds: one AWS account per environment, amla-dev, amla-test and amla-prod in Sydney. The landing zone vends the permissions boundary, a private VPC, AgentCore Gateway, memory, the inference profile, the KMS key and the state bucket; this repo builds the six agents with their roles and workload identities, tools, workflow, intake, run grants, guardrails and prompts, knowledge, flags, records and operations, with Melbourne copies of the records and images" width="100%">
+  <img src="docs/images/overview.svg" alt="AML agents: platform overview. 1 Governed delivery: the first workload vended through ServiceNow; all subsequent infrastructure and agent changes follow request, vend accounts, pull request, checks and evals, review and merge, and a keyless deploy through OIDC. 2 AWS workload accounts amla-dev, amla-test and amla-prod, built in Sydney with copies in Melbourne: the account, private VPC, agent roles, AgentCore Gateway, inference profile and KMS key vended by the landing zone; six agents on AgentCore Runtime, nine read-only tools with Cedar policy and run grants, a knowledge base, the workflow, guardrails, prompts, flags, the audit record, images, alarms and Melbourne copies built here, under the landing zone's guardrails. 3 Secure by design, with security controls enforced outside the model; an analyst makes every case disposition decision. 4 The bank's systems and people, reached only through the Gateway" width="100%">
 </p>
 
 The accounts, network, permissions boundary, gateway, KMS key and state bucket come from the landing zone, looked up by name. The landing zone also vends AgentCore Memory; the agents don't use it, so nothing carries from one case to the next (decision 0081). This repo builds the app on top, in Sydney, with copies in Melbourne, including every IAM role and each agent's workload identity, all inside the vended boundary (decision 0080).
@@ -59,7 +59,7 @@ The six agents and their tools:
 ## How an alert flows
 
 <p align="center">
-  <img src="docs/images/workflow.svg" alt="How an alert flows: assigned, triage, investigate in up to three rounds, draft, check with up to two retries, then the analyst decides; guarded by scoped tools, Bedrock Guardrails, the kill switch, a manual path and the audit record" width="100%">
+  <img src="docs/images/workflow.svg" alt="AML agents: alert workflow. The case system assigns an alert; Step Functions orchestrates intake, triage, three investigators in parallel for up to three rounds with read-only tools through AgentCore Gateway, the Drafter and the Checker, then hands the case package to the analyst, who approves and lodges, closes or escalates. Failures route the alert to manual investigation, and every run document goes to the audit bucket under a seven-year lock." width="100%">
 </p>
 
 Every alert takes the same path, set by the workflow rather than by a model, so model risk and auditors can see what happened and why. Each agent uses its judgement inside its own step, with only the tools and data that step needs.
@@ -86,7 +86,7 @@ The analyst approves, closes or escalates in the case system. An approval only c
 ## Trust boundaries
 
 <p align="center">
-  <img src="docs/images/trust-boundaries.svg" alt="Trust boundaries: untrusted bank records flow into the Gateway and tools, then to the agent whose output is also untrusted, then through the harness and workflow checks, to the analyst who makes the decision. A legend separates private network, model authorisation and mandatory guardrail" width="100%">
+  <img src="docs/images/trust.svg" alt="AML agents trust boundaries: four lines from untrusted bank records to the analyst's decision. For each, what crosses, the controls in code or IAM that hold it, what they restrict and the residual risk. A planted instruction that gets past the guardrail can still sway a recommendation, and a wrong conclusion can be drawn from true facts, so human review is the final decision gate. Every model call has three separate controls: private network, model authorisation and a mandatory Bedrock Guardrail. Customer data: what the agents read, where it stays (Australian processing, bank-managed KMS keys), how long it is kept, and what is excluded from model inputs" width="100%">
 </p>
 
 Anything a customer or a third party can write (payment references, KYC notes, adverse media) is untrusted, and so is anything a model writes. Each line in the diagram has a control in code or IAM that doesn't depend on the model behaving. None of them stops every attack on its own: a planted instruction that gets past the guardrail can still sway a recommendation. That's why every finding links to its record, the Checker's fact and citation checks run as code, and the analyst decides. The [security spec](docs/spec/security.md) has the full threat table.
@@ -163,6 +163,10 @@ just stubs   # the stub bank and case system web app on http://127.0.0.1:8100
 
 ## Assurance
 
+<p align="center">
+  <img src="docs/images/assurance.svg" alt="AML agents assurance, in five lanes. 1 Prove, on every pull request and push: tested by just check and just test, evaluated by just eval on 500 golden alerts against seven release acceptance thresholds (grounding 100%, outcome agreement at least 90%, completeness at least 95%, zero tipping-off, injection and missed-suspicion failures, cost and time within budget), and red-teamed with 35 cases. 2 Release through one deploy gate, then dev and test, prod approval, shadow, assisted and scale, each stage signed off. 3 Watch: online evaluation, alarms, analyst oversight and the kill switch. 4 Record: one audit record per alert under seven-year object lock, with a Melbourne copy. 5 Map to the AML/CTF Act, AUSTRAC rules, CPS 234, CPS 230, the Privacy Act and the OWASP Top 10 for LLMs. No compliance certification implied" width="100%">
+</p>
+
 Every change runs the same three gates, locally and in CI: `just check`, `just test` and `just eval`. Some of what they prove: a payment reference that tells the agents to close the alert changes nothing, an agent can't read a customer outside its alert or name one as a lead, no agent can save, close or lodge, a made-up amount or finding is caught, a dropped sanctions match fails the draft, an approval for the wrong draft or analyst is refused, and every failure still reaches the analyst.
 
 The local evals run on a model double whose rules were written against the generator's scenarios, so they prove the plumbing and the code controls, not model quality. The real-model bars, and how the two kinds of run are reported apart, are in the [evaluation guide](docs/guides/evaluation.md).
@@ -181,6 +185,7 @@ The local evals run on a model double whose rules were written against the gener
 | [`tests/`](tests/) | Unit, contract, integration and pipeline tests |
 | [`stubs/`](stubs/) | Stand-ins for the bank's systems and the case system web app, and the model double |
 | [`data/`](data/) | The synthetic bank generator |
+| [`scripts/diagrams/`](scripts/diagrams/) | The scripts, icons and fonts that draw the images in `docs/images/` |
 | [`docs/`](docs/) | [Intent](docs/intent.md), [decisions](docs/decisions/README.md), [spec](docs/spec/), [runbooks](docs/runbooks/README.md), [guides](docs/guides/) and [lessons](docs/lessons.md) |
 | [`AGENTS.md`](AGENTS.md) | Rules for coding agents |
 
@@ -194,7 +199,7 @@ The local evals run on a model double whose rules were written against the gener
 | [Guides](docs/guides/README.md) | Production, regulatory, evaluation, recovery and control status |
 | [Runbooks](docs/runbooks/README.md) | Kill switch, roll back, replay, suspected injection or tipping-off, fail-over and more |
 | [Lessons](docs/lessons.md) | What went wrong, so it doesn't again |
-| [Diagrams](docs/images/README.md) | The diagram sources and how to edit them |
+| [Diagrams](scripts/diagrams/README.md) | How the images are drawn, and their style |
 
 ---
 
