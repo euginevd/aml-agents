@@ -55,7 +55,7 @@ Rough estimate per alert, to confirm against Bedrock pricing in the build: Triag
 | Standby | Melbourne: images, prompts, flags, Terraform state and the audit record replicated. AgentCore isn't fully offered in Melbourne yet, so until it is, recovery relies on Sydney's multi-zone services plus manual work; switch to a warm standby once it is |
 | Recovery time | Within four hours |
 | Data loss | No decisions lost; in-flight runs restart from the alert |
-| Tested | Failover drill twice a year; kill switch drill quarterly |
+| Tested | Failover drill twice a year; kill switch drill quarterly; a tipping-off tabletop yearly. Each drill is written up in `docs/drills/` with its time to stop (decision 0090) |
 
 *Whatever fails, every alert still reaches an analyst (Fallback · every failure ends with an analyst)*
 
