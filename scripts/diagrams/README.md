@@ -14,6 +14,7 @@ GitHub serves SVGs opened on their own with a policy that blocks embedded images
 | Image | What it shows | Drawn by |
 | --- | --- | --- |
 | [overview.svg](../../docs/images/overview.svg) | Platform overview | [overview.py](overview.py) |
+| [enterprise.svg](../../docs/images/enterprise.svg) | In the enterprise: both repos and pipelines, what the landing zone vends and what this repo builds, the AWS organisation and the enterprise services | [enterprise.py](enterprise.py) |
 | [identity.svg](../../docs/images/identity.svg) | Identity and access: people, pipelines, agents and tool calls | [identity.py](identity.py) |
 | [workflow.svg](../../docs/images/workflow.svg) | Alert workflow: the steps, agents, tools, analyst decision and records | [workflow.py](workflow.py) |
 | [trust.svg](../../docs/images/trust.svg) | Trust boundaries and customer data | [trust.py](trust.py) |
