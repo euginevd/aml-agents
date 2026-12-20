@@ -17,7 +17,7 @@ The model is never the control. IAM, Cedar and code hold every line, and an anal
 </div>
 
 > [!NOTE]
-> The bank is fictional, and so are its names, IDs, policies and data. Everything here is built and tested locally on stubs, synthetic data, a model double and mocked AWS providers. It hasn't been run against AWS, a real model or real bank systems, and it doesn't claim regulatory compliance. It's public so you can read it, run the tests and take what's useful.
+> The bank is fictional, and so are its names, IDs, policies and data. Everything here is built and tested locally on stubs, synthetic data, a model double and mocked AWS providers. It hasn't been run against AWS, a real model or real bank systems, and it doesn't claim regulatory compliance. A bank would keep a repo like this private, since its detection rules, red-team cases and known control gaps would help someone evade them. It's public so you can read it, run the tests and take what's useful.
 
 ## Why this exists
 
