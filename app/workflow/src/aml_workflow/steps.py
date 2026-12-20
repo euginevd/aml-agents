@@ -85,6 +85,7 @@ class Deps:
     emit: Callable[[dict[str, Any]], None] = lambda line: None
     environment: str = "local"
     claims: RunClaims = field(default_factory=MemoryClaims)
+    setup: dict[str, Any] | None = None
 
 
 def _iso(t: datetime) -> str:
@@ -462,6 +463,8 @@ def package(deps: Deps, state: dict[str, Any]) -> dict[str, Any]:
         raise KillSwitchOn("the agents were switched off")
     if not flags.on(f"alert_type_{run['alert_type']}_enabled"):
         raise AlertTypeOff(f"the agents were switched off for {run['alert_type']} alerts")
+    if deps.setup:
+        deps.emit(metrics.setup_checked(deps.environment, deps.setup, flags.values))
     plan = deps.store.get(_key(state, "plan.json"))
     findings = _findings(deps, state)
     d = None if state.get("draft_failed") else deps.store.get(_key(state, f"draft-{attempt}.json"))

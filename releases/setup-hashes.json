@@ -1,0 +1,23 @@
+{
+  "0.1.0": {
+    "components": {
+      "agent:checker": "4e4f74ce39d3fd1ad883c5c77904a3dc194b647b662a2eb96e0dc52b5732dc1a",
+      "agent:diligence": "709bb3783ba699b13e4328a1d5090e41c5019719372938162738214319456f74",
+      "agent:drafter": "60dca690b6aedd493173bad9bdad1935f12cd9714c685f4a6e15ab5f2249a5cc",
+      "agent:screening": "f38db838d6d99977ebd42ffc91a6f65401dc4e3430bdfff438e28d143abe0019",
+      "agent:transactions": "82d9816cd1f68cacf3de4fd3b60cdc472e139456d2aa73598c5043b39092eb3f",
+      "agent:triage": "66ae10df5aad9f9592c1d50cb9a5b5a28b0fa0e1abda8447ef7e1ed8e3f91f43",
+      "cedar": "360332791c1a53affa6406827d7b6edab5683e339fd6c5c0d2165099e7d82562",
+      "gateway-policies": "247758d3bfc4b7ffcf1fbdfee9f5a6b9a2e96050f267c70a553d32edfd17aa58",
+      "guardrail:checker": "cad01f514c37afc5197b327a26e9d114fe2bb0fb342feb619eaae1a38a70feb1",
+      "guardrail:diligence": "692845d038c7a5453554585f423d8f1381ea208be9ca0c91f1d0c11de627758b",
+      "guardrail:drafter": "754644c8739b68fe92589a52a3373f4396938e414131ba62ef6733f32c874616",
+      "guardrail:screening": "ac6d09117ccb63d529d3e76aaa6a8c8ecf59953295b9efb681aea03af2ceb7d2",
+      "guardrail:transactions": "9c2d8ac2ade8b237a40fec8f51c022993a835c8a52e10fbb051e66018de01074",
+      "guardrail:triage": "9ac9f003541742b2d07a507db429bfb265b85d7d96a127dce8b1b7b8ec4b9f34",
+      "limits": "a615388bf0f03dfa35c5b0df076eab901d39af56ddfda1e3daffc96045995aac",
+      "tools": "f8e07afa1d42893458173dcf2917dbcd1de39c9ffb1708da4258bce4cafeb728"
+    },
+    "setup_hash": "ca6f47bbc5e37cbc9ea46465cde2f6786ac003284afee07f3ca9875865ff8a7a"
+  }
+}

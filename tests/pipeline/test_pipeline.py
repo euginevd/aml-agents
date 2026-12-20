@@ -102,3 +102,17 @@ def test_images_are_reproducible() -> None:
         assert "--require-hashes" in text and "--no-emit-workspace" in text, path
         hashless = [line for line in text.splitlines() if "--no-hashes" in line]
         assert all("--only-emit-workspace" in line for line in hashless), path
+
+
+def test_plan_and_deploy_stamp_the_setup_hash() -> None:
+    """env.sh refuses a setup that changed without a version bump and stamps the release on the workflow
+    (decision 0087), so every cloud job needs the Python environment first."""
+    env = (ROOT / "infra" / "scripts" / "env.sh").read_text()
+    assert "scripts/setup_hash.py --stamp" in env and "export TF_VAR_setup" in env
+    for name, job in workflow("deploy.yml")["jobs"].items():
+        if name not in {"plan", "deploy", "deploy-prod"}:
+            continue
+        runs = [s.get("run", "") for s in job["steps"]]
+        sync = next(i for i, r in enumerate(runs) if "uv sync --frozen" in r)
+        script = next(i for i, r in enumerate(runs) if r.startswith("infra/scripts/"))
+        assert sync < script, name

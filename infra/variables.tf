@@ -82,3 +82,13 @@ variable "deploy_flags" {
   type        = map(bool)
   default     = {}
 }
+
+variable "setup" {
+  description = "The release's setup stamp from scripts/setup_hash.py --stamp: the released setup hash, the config digest and the limits (decision 0087). Empty outside the pipeline, which turns the drift check off."
+  type        = string
+  default     = ""
+  validation {
+    condition     = var.setup == "" || can(regex("^[0-9a-f]{64}$", jsondecode(var.setup).released))
+    error_message = "setup must be the JSON stamp from scripts/setup_hash.py --stamp."
+  }
+}

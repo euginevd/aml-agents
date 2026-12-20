@@ -119,6 +119,23 @@ resource "aws_cloudwatch_metric_alarm" "tool_denials" {
   alarm_actions       = local.alarm_actions
 }
 
+# Setup drift (decision 0087): the workflow recomputes the setup hash on every run from its stamp and the limits
+# AppConfig serves, and counts a mismatch with the release record's hash.
+resource "aws_cloudwatch_metric_alarm" "setup_drift" {
+  alarm_name          = "${local.name}-setup-drift"
+  alarm_description   = "The deployed setup hash doesn't match the one in the release record: a limit changed outside a release, or a component runs from another release. Runbook: docs/runbooks/roll-back.md"
+  namespace           = local.ns
+  metric_name         = "SetupDrift"
+  dimensions          = local.dim
+  statistic           = "Sum"
+  period              = 300
+  evaluation_periods  = 1
+  threshold           = 0
+  comparison_operator = "GreaterThanThreshold"
+  treat_missing_data  = "notBreaching"
+  alarm_actions       = local.alarm_actions
+}
+
 resource "aws_cloudwatch_metric_alarm" "decision_refused" {
   alarm_name          = "${local.name}-decision-refused"
   alarm_description   = "A run was resumed with a decision that doesn't match its alert, analyst or draft, so nothing was acted on. Runbook: docs/runbooks/suspected-prompt-injection.md"

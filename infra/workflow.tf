@@ -12,6 +12,7 @@ locals {
     AML_APPCONFIG_APP     = aws_appconfig_application.this.name
     AML_APPCONFIG_ENV     = aws_appconfig_environment.this.name
     AML_APPCONFIG_PROFILE = aws_appconfig_configuration_profile.flags.name
+    AML_SETUP             = var.setup
     }, {
     for a in local.agents : "AML_RUNTIME_ARN_${upper(a)}" => aws_bedrockagentcore_agent_runtime.agent[a].agent_runtime_arn
   })

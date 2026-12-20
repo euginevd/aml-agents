@@ -4,6 +4,8 @@ the steps need no PutMetricData call. The dashboard and alarms in infra/observab
 import time
 from typing import Any
 
+from aml_shared.setup import deployed_hash
+
 NAMESPACE = "aml-agents"
 
 
@@ -72,3 +74,20 @@ def decision_refused(environment: str, alert_id: str, problems: list[str]) -> di
 
 def duplicate_run(environment: str, alert_id: str) -> dict[str, Any]:
     return emf(environment, {"DuplicateRuns": (1.0, "Count")}, event="duplicate_run", alert_id=alert_id)
+
+
+def setup_checked(environment: str, stamp: dict[str, Any], flags: dict[str, Any]) -> dict[str, Any]:
+    """Setup drift (decision 0087): the setup hash as deployed, with the limits AppConfig serves now, against the
+    hash in the release record. A limit edited outside a release, or a stamp from another release, is drift."""
+    live = {}
+    for name in stamp["limits"].get(environment, {}):
+        v = (flags.get(name) or {}).get("value")
+        live[name] = float(v) if isinstance(v, int | float) else None
+    deployed = deployed_hash(stamp, environment, live)
+    return emf(
+        environment,
+        {"SetupDrift": (0.0 if deployed == stamp["released"] else 1.0, "Count")},
+        event="setup_checked",
+        deployed_setup_hash=deployed,
+        released_setup_hash=stamp["released"],
+    )

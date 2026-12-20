@@ -290,3 +290,40 @@ def test_appconfig_outage_keeps_last_flags_briefly_then_fails_closed() -> None:
     fake.bodies.append(b"")
     now["t"] = 70.0
     assert read().agent_on("triage")  # back as soon as AppConfig answers again
+
+
+def _stamp() -> dict[str, Any]:
+    """The pipeline's stamp for this checkout, with the local system's limits under its environment name."""
+    from aml_shared import setup
+
+    s = setup.compute(Path(__file__).resolve().parents[2])
+    s["limits"] = s["limits"] | {"local": s["limits"]["dev"]}
+    return setup.stamp(s, setup.setup_hash(s["config"], s["limits"]))
+
+
+def test_setup_matching_its_release_raises_no_drift() -> None:
+    s = LocalSystem(store(), setup=_stamp())
+    s.assign(scenario_alert("structuring_tp")["alert_id"])
+    checked = [m for m in s.metrics if m["event"] == "setup_checked"]
+    assert len(checked) == 1 and checked[0]["SetupDrift"] == 0.0
+    assert checked[0]["deployed_setup_hash"] == checked[0]["released_setup_hash"]
+
+
+def test_a_limit_changed_outside_a_release_is_drift() -> None:
+    s = LocalSystem(store(), setup=_stamp(), flag_overrides={"tokens_per_alert": 300000})
+    s.assign(scenario_alert("structuring_tp")["alert_id"])
+    checked = [m for m in s.metrics if m["event"] == "setup_checked"]
+    assert checked[0]["SetupDrift"] == 1.0
+
+
+def test_a_stamp_from_another_release_is_drift() -> None:
+    stamp = _stamp() | {"released": "0" * 64}
+    line = metrics.setup_checked("local", stamp, LocalSystem(store()).flags().values)
+    assert line["SetupDrift"] == 1.0
+    assert "SetupDrift" in {d["Name"] for d in line["_aws"]["CloudWatchMetrics"][0]["Metrics"]}
+
+
+def test_no_stamp_no_setup_metric() -> None:
+    s = LocalSystem(store())
+    s.assign(scenario_alert("structuring_tp")["alert_id"])
+    assert not [m for m in s.metrics if m["event"] == "setup_checked"]

@@ -70,6 +70,10 @@ Before each rollout stage, and after any material change:
 
 Findings go into the regression library, so each one stays tested.
 
+### 3.1 Setup hash
+
+A release version stands for one exact setup. The setup hash is one fingerprint over everything that shapes the agents' behaviour: each agent.yaml (pinned model and settings, prompt hash, tools, limits, guardrail), the Gateway's tool schemas, the Cedar policies at the Gateway and in the tools Lambda, each guardrail profile, and the limits in flags/. Each version's hash is pinned in `releases/setup-hashes.json` and never changes, so the pipeline fails any change to those inputs that doesn't bump the version. The deployed workflow recomputes the hash on every run with the limits it's actually serving, and an alarm fires when it doesn't match the release's (decision 0087).
+
 ## 4. Explainability
 
 The analyst sees why, not just what: the evidence plan, each finding with a link to its source record, the draft with every sentence linked to findings, and the Checker's verdict. Recommendations come with their reasons; the analyst can reject any of it.

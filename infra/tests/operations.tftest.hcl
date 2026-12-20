@@ -72,6 +72,27 @@ run "every_operations_signal_has_an_alarm" {
     condition     = aws_cloudwatch_metric_alarm.acceptance_drop.comparison_operator == "LessThanLowerThreshold"
     error_message = "A drop in analyst agreement raises an alarm."
   }
+  assert {
+    condition     = aws_cloudwatch_metric_alarm.setup_drift.metric_name == "SetupDrift" && aws_cloudwatch_metric_alarm.setup_drift.threshold == 0 && contains(aws_cloudwatch_metric_alarm.setup_drift.alarm_actions, aws_sns_topic.alarms.arn)
+    error_message = "Setup drift from the release record raises an alarm (decision 0087)."
+  }
+}
+
+run "the_release_setup_is_stamped" {
+  command = apply
+
+  variables {
+    setup = jsonencode({ released = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", config = "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", limits = {} })
+  }
+
+  assert {
+    condition     = jsondecode(aws_lambda_function.step["package"].environment[0].variables.AML_SETUP).released == "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    error_message = "The workflow carries the release's setup stamp, so it can check drift on every run."
+  }
+  assert {
+    condition     = local.tags["setup-hash"] == "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    error_message = "Every resource is tagged with the released setup hash."
+  }
 }
 
 run "prod_alarms_reach_on_call" {
