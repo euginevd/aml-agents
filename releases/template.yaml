@@ -1,0 +1,22 @@
+# Release record (decision 0088). Copy to releases/<version>.yaml. People write and sign it; agents never do.
+# The release gate refuses a prod deploy unless this file names the setup, a passing real-model eval run, the
+# criteria it was judged against, a go decision and three sign-offs from three different people.
+version: 0.0.0
+setup_hash: ""          # `uv run python scripts/setup_hash.py --json`, the setup_hash field
+eval_run:
+  url: ""               # the pipeline run that scored the golden set and red team on Bedrock
+  model: bedrock        # a model double run proves plumbing, not the model, so it never counts
+  date: 2027-01-01
+  passed: true
+  report_sha256: ""     # sha256 of that run's evals/out/report.json artifact
+criteria:
+  file: releases/criteria/0.0.0.yaml
+  sha256: ""            # sha256 of the criteria file as signed before the eval run
+decision: go            # go, go-with-conditions or no-go
+conditions: []          # go-with-conditions only. Each one is an exception that switches off on its date:
+#  - what: Money mule alerts stay off in prod until the shadow match reaches 80%
+#    expires: 2027-03-31
+sign_off:               # date each person signed, on or after the eval run
+  security: {name: "", date: 2027-01-01}
+  model_risk: {name: "", date: 2027-01-01}
+  compliance: {name: "", date: 2027-01-01}

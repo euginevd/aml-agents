@@ -52,9 +52,10 @@ Prod has no stubs. Each stub in `stubs/` has an OpenAPI contract; the bank's rea
 ## 6. Switch on prod
 
 1. Get sign-off from the model risk owner on the eval results from step 4, including the online judges, and from the AML/CTF compliance officer on the runbooks. Then set `online_evals: true` in `infra/settings/prod.yaml`, by pull request, so prod scores 10% of its traces.
-2. Add required reviewers to the prod GitHub environment.
-3. In `.github/workflows/deploy.yml`, remove `false &&` from the `deploy-prod` job, by pull request.
-4. Start with the `rollout_stage` flag at `shadow` (its default): agents draft for live alerts, but analysts see a draft only after they've decided. Compare drafts with analysts' decisions before moving to `assisted`, with the compliance owner's approval.
+2. Write the version's release record from [releases/template.yaml](../../releases/template.yaml), and have security, model risk and compliance sign it (decision 0088). The prod deploy job refuses a setup no signed record names.
+3. Add required reviewers to the prod GitHub environment.
+4. In `.github/workflows/deploy.yml`, remove `false &&` from the `deploy-prod` job, by pull request.
+5. Start with the `rollout_stage` flag at `shadow` (its default): agents draft for live alerts, but analysts see a draft only after they've decided. Compare drafts with analysts' decisions before moving to `assisted`, with the compliance owner's approval.
 
 ## Outstanding live dependencies and validation
 

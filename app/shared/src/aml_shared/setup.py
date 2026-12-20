@@ -87,7 +87,8 @@ def compute(root: Path) -> dict[str, Any]:
 
 
 def stamp(setup: dict[str, Any], released: str) -> dict[str, Any]:
-    """What the pipeline stamps on the workflow: the released hash to match, the config digest and the limits."""
+    """What the pipeline stamps on the workflow: the released hash to match, the config digest and the limits. The
+    pipeline adds `expires` when the release record's conditions run out (decision 0088)."""
     return {"released": released, "config": setup["config"], "limits": setup["limits"]}
 
 

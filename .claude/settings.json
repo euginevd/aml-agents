@@ -20,7 +20,9 @@
       "Read(**/.env.*)",
       "Read(**/*.tfstate)",
       "Edit(docs/intent.md)",
-      "Write(docs/intent.md)"
+      "Write(docs/intent.md)",
+      "Edit(releases/[0-9]*.yaml)",
+      "Write(releases/[0-9]*.yaml)"
     ]
   }
 }

@@ -21,6 +21,7 @@ check: web-install tf-init
     uv run python -m aml_tools.gateway_policy --check
     uv run python scripts/readme_counts.py
     uv run python scripts/setup_hash.py
+    uv run python scripts/release_gate.py --check
     npm --prefix {{web}} run typecheck
     terraform fmt -check -recursive infra
     terraform -chdir=infra validate -no-color
@@ -36,6 +37,7 @@ check-python:
     uv run python -m aml_tools.gateway_policy --check
     uv run python scripts/readme_counts.py
     uv run python scripts/setup_hash.py
+    uv run python scripts/release_gate.py --check
     uv run python infra/scripts/check_roles.py
     uv run pytest
 

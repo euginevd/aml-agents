@@ -2,7 +2,6 @@
 that fails when one changes without a version bump."""
 
 import json
-import shutil
 import sys
 from pathlib import Path
 
@@ -12,20 +11,6 @@ from aml_shared import setup
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
 import setup_hash  # noqa: E402
-
-INPUTS = ["pyproject.toml", "infra/gateway-tools.json", "infra/gateway-policies.json", "flags/definitions.yaml"]
-
-
-@pytest.fixture
-def repo(tmp_path: Path) -> Path:
-    for f in INPUTS + [str(setup_hash.PINS)]:
-        (tmp_path / f).parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy(ROOT / f, tmp_path / f)
-    shutil.copytree(ROOT / "policies", tmp_path / "policies")
-    for f in (ROOT / "app" / "agents").glob("*/agent.yaml"):
-        (tmp_path / f.relative_to(ROOT)).parent.mkdir(parents=True)
-        shutil.copy(f, tmp_path / f.relative_to(ROOT))
-    return tmp_path
 
 
 def bump(root: Path, to: str) -> None:
