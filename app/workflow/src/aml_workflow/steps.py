@@ -20,6 +20,7 @@ from aml_workflow.store import RunStore, run_prefix
 INVESTIGATORS = ["diligence", "transactions", "screening"]
 WORKFLOW = "aml-workflow"
 GRANT_MINUTES = 20
+LATE_WAIT_SECONDS = 86400
 
 
 class KillSwitchOn(Exception):
@@ -55,17 +56,22 @@ class GrantWriter(Protocol):
 
 
 class RunClaims(Protocol):
-    def claim(self, key: str, owner: str, until: float) -> bool:
-        """True if `owner` now holds `key`, or already did; False if another owner holds it."""
+    def claim(self, key: str, owner: str, until: float, now: float) -> bool:
+        """True if `owner` now holds `key`, or already did; False if another owner holds it. A claim lapses at
+        `until`, whether or not the store has deleted it yet (DynamoDB's TTL deletes it days later, if at all)."""
         ...
 
 
 class MemoryClaims:
     def __init__(self) -> None:
-        self.held: dict[str, str] = {}
+        self.held: dict[str, tuple[str, float]] = {}
 
-    def claim(self, key: str, owner: str, until: float) -> bool:
-        return self.held.setdefault(key, owner) == owner
+    def claim(self, key: str, owner: str, until: float, now: float) -> bool:
+        held = self.held.get(key)
+        if held is not None and held[0] != owner and held[1] > now:
+            return False
+        self.held[key] = (owner, until)
+        return True
 
 
 @dataclass
@@ -137,17 +143,25 @@ NO_FLAGS = Flags(
 
 
 # Intake ------------------------------------------------------------------------------------------------------
+def trace_id(execution: str) -> str:
+    """The run's trace ID, from its execution name, so a retried intake starts the same trace (decision 0085)."""
+    return uuid.uuid5(uuid.NAMESPACE_URL, f"aml-agents:workflow:{execution}").hex
+
+
 def intake(deps: Deps, params: dict[str, Any]) -> dict[str, Any]:
-    """`params` is {"event", "execution"}: the alert.assigned event and the Step Functions execution name."""
+    """`params` is {"event", "execution", "started_at"}: the alert.assigned event, and the Step Functions
+    execution's name and start time. A retry of this step returns the same run: the trace ID and the clock both
+    come from the execution, not from this attempt (decision 0085)."""
     event = params["event"]
     schemas.validate("intake-event", event)
     d = event["detail"]
-    now = deps.now()
+    now = _parse(params["started_at"]) if params.get("started_at") else deps.now()
     deadline = _parse(d["deadline_at"])
     # EventBridge delivers at least once, and the case system may send an event twice. One execution per alert and
     # analyst: a repeat ends at once, and a retry of this step inside the same execution still holds the claim.
     claim = f"run#{d['alert_id']}#{d['assigned_analyst_id']}"
-    if not deps.claims.claim(claim, params["execution"], (deadline + timedelta(days=2)).timestamp()):
+    until = (deadline + timedelta(days=2)).timestamp()
+    if not deps.claims.claim(claim, params["execution"], until, deps.now().timestamp()):
         deps.emit(metrics.duplicate_run(deps.environment, d["alert_id"]))
         return {"mode": "duplicate", "alert_id": d["alert_id"]}
     try:
@@ -162,7 +176,7 @@ def intake(deps: Deps, params: dict[str, Any]) -> dict[str, Any]:
         "analyst_id": d["assigned_analyst_id"],
         "raised_at": d["raised_at"],
         "deadline_at": d["deadline_at"],
-        "trace_id": uuid.uuid4().hex,
+        "trace_id": trace_id(params["execution"]),
         "started_at": _iso(now),
         "budget_until": _iso(now + timedelta(minutes=minutes)),
         "minutes_per_alert": minutes,
@@ -182,8 +196,10 @@ def intake(deps: Deps, params: dict[str, Any]) -> dict[str, Any]:
         reasons.append("The agents don't work this alert type yet: work this alert by hand.")
     elif not flags.on("agent_triage_enabled"):
         reasons.append("Triage is switched off: work this alert by hand.")
-    # The task token waits until one day after the SMR deadline (Agents 10).
-    wait = max(int((deadline + timedelta(days=1) - now).total_seconds()), 60)
+    # The task token waits until one day after the SMR deadline (Agents 10). An alert that arrives later than that
+    # still gives the analyst a day: the report is late either way, and a shorter wait would end the run before
+    # anyone could act on it (decision 0085).
+    wait = max(int((deadline + timedelta(days=1) - now).total_seconds()), LATE_WAIT_SECONDS)
     return {
         "run": run,
         "mode": "manual" if reasons else "agents",

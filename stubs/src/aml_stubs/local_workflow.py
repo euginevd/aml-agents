@@ -5,7 +5,7 @@ a run, as the alert.assigned event does in AWS; the analyst's decision resumes i
 import os
 from collections.abc import Callable
 from dataclasses import dataclass, field
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
@@ -39,7 +39,10 @@ class LocalSystem:
     store: Store | None = None
     model_for: Callable[[str], Model] = field(default=lambda name: ModelDouble())
     flag_overrides: dict[str, Any] = field(default_factory=dict)
-    now: Callable[[], datetime] = field(default=lambda: datetime.now(UTC))
+    # The bank's alerts are dated weeks before today. Unless a test sets a clock, the workflow's clock runs from an
+    # hour after the assigned alert was raised, so deadlines, budgets and claims mean what they would on the day.
+    now: Callable[[], datetime] | None = None
+    offset: timedelta = timedelta(0)
     runs: dict[str, Execution] = field(default_factory=dict)
     tokens: dict[str, tuple[str, str]] = field(default_factory=dict)
     audit: list[dict[str, Any]] = field(default_factory=list)
@@ -85,14 +88,19 @@ class LocalSystem:
             workflow_tools=lambda s: self.gateway("aml-workflow", s),
             invoker=invoker,
             grants=Grants(),
-            now=self.now,
+            now=self.clock,
             emit=self.metrics.append,
             environment="local",
             claims=self.claims,
         )
 
+    def clock(self) -> datetime:
+        return self.now() if self.now else datetime.now(UTC) + self.offset
+
     def _on_event(self, event: dict[str, Any]) -> None:
         alert_id = event["detail"]["alert_id"]
+        raised = datetime.fromisoformat(event["detail"]["raised_at"].replace("Z", "+00:00"))
+        self.offset = raised + timedelta(hours=1) - datetime.now(UTC)
         self.runs[alert_id] = execution(self.deps()).start(event)
         for token, (name, _data, _m) in self.runs[alert_id].paused.items():
             self.tokens[alert_id] = (token, name)

@@ -3,6 +3,7 @@ to its step."""
 
 import json
 import re
+from datetime import UTC
 from pathlib import Path
 from typing import Any
 
@@ -27,4 +28,6 @@ def execution(deps: Deps) -> Execution:
         return call
 
     resources = {ARN.format(name.replace("_", "-")).split(":")[-1]: wrap(name) for name in STEPS}
-    return Execution(definition(), resources)
+    # The execution's start time comes from the same clock as the steps, as Step Functions' does in AWS.
+    start = deps.now().astimezone(UTC).isoformat(timespec="milliseconds").replace("+00:00", "Z")
+    return Execution(definition(), resources, start_time=start)

@@ -159,7 +159,8 @@ def single_call(
     token_cap: int | None = None,
 ) -> tuple[dict[str, Any], Usage]:
     """One model call, plus one more if the answer fails its checks (Agents 9). Raises OutputFailed after that."""
-    capped = CappedModel(model, token_cap=_capped(token_cap or cfg.tokens_per_alert), max_calls=2)
+    cap = cfg.tokens_per_alert if token_cap is None else token_cap  # an explicit 0 means no model call
+    capped = CappedModel(model, token_cap=_capped(cap), max_calls=2)
     agent = Agent(model=capped, system_prompt=cfg.prompt, callback_handler=None, name=cfg.name)
     text = _ask(agent, _message(intro, payload))
     problems: list[str] = []
