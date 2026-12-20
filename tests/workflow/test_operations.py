@@ -318,7 +318,7 @@ def test_a_limit_changed_outside_a_release_is_drift() -> None:
 
 def test_a_stamp_from_another_release_is_drift() -> None:
     stamp = _stamp() | {"released": "0" * 64}
-    line = metrics.setup_checked("local", stamp, LocalSystem(store()).flags().values)
+    line = metrics.setup_checked("local", stamp, LocalSystem(store()).flags().values, "2027-01-01")
     assert line["SetupDrift"] == 1.0
     assert "SetupDrift" in {d["Name"] for d in line["_aws"]["CloudWatchMetrics"][0]["Metrics"]}
 
@@ -327,3 +327,11 @@ def test_no_stamp_no_setup_metric() -> None:
     s = LocalSystem(store())
     s.assign(scenario_alert("structuring_tp")["alert_id"])
     assert not [m for m in s.metrics if m["event"] == "setup_checked"]
+
+
+def test_a_release_past_its_condition_expiry_is_drift() -> None:
+    flags = LocalSystem(store()).flags().values
+    stamp = _stamp() | {"expires": "2027-03-31"}
+    assert metrics.setup_checked("local", stamp, flags, "2027-03-31")["SetupDrift"] == 0.0
+    late = metrics.setup_checked("local", stamp, flags, "2027-04-01")
+    assert late["SetupDrift"] == 1.0 and late["conditions_expired"] is True

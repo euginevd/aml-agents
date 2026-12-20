@@ -58,6 +58,18 @@ def write(root: Path) -> list[str]:
     return []
 
 
+def stamp(root: Path) -> dict[str, Any]:
+    """The stamp, with the earliest condition expiry of the release record for this setup, if there is one."""
+    from release_gate import expiry, records
+
+    s = setup.compute(root)
+    out = setup.stamp(s, s["setup_hash"])
+    for r in records(root).values():
+        if r.get("setup_hash") == s["setup_hash"] and (e := expiry(r)):
+            out["expires"] = e.isoformat()
+    return out
+
+
 def main(argv: list[str] | None = None, root: Path = ROOT) -> int:
     p = argparse.ArgumentParser(prog="setup_hash", description=__doc__.splitlines()[0])
     g = p.add_mutually_exclusive_group()
@@ -71,8 +83,7 @@ def main(argv: list[str] | None = None, root: Path = ROOT) -> int:
             return 0
         problems = write(root) if args.write else check(root)
         if args.stamp and not problems:
-            s = setup.compute(root)
-            print(json.dumps(setup.stamp(s, s["setup_hash"]), separators=(",", ":"), sort_keys=True))  # noqa: T201
+            print(json.dumps(stamp(root), separators=(",", ":"), sort_keys=True))  # noqa: T201
     except (OSError, ValueError, KeyError) as e:
         print(f"setup hash: can't read an input: {e}", file=sys.stderr)  # noqa: T201
         return 2

@@ -12,7 +12,7 @@ The system is a model under the bank's model risk policy, rated high because its
 | --- | --- | --- |
 | Inventory | Registered as one model, with each agent, prompt and model version listed | Model owner |
 | Validation | Independent review of design, data, evals and limits before shadow | Model risk |
-| Approval | Sign-off at each rollout stage | Model risk, compliance officer |
+| Approval | Sign-off at each rollout stage, in the version's release record | Security, model risk, compliance officer |
 | Monitoring | Monthly performance report; triggers for re-validation | Model owner |
 | Re-validation | On any material change (new model, new agent, new alert type) and at least yearly | Model risk |
 
@@ -73,6 +73,21 @@ Findings go into the regression library, so each one stays tested.
 ### 3.1 Setup hash
 
 A release version stands for one exact setup. The setup hash is one fingerprint over everything that shapes the agents' behaviour: each agent.yaml (pinned model and settings, prompt hash, tools, limits, guardrail), the Gateway's tool schemas, the Cedar policies at the Gateway and in the tools Lambda, each guardrail profile, and the limits in flags/. Each version's hash is pinned in `releases/setup-hashes.json` and never changes, so the pipeline fails any change to those inputs that doesn't bump the version. The deployed workflow recomputes the hash on every run with the limits it's actually serving, and an alarm fires when it doesn't match the release's (decision 0087).
+
+### 3.2 Release record
+
+Every version that goes to prod has a record in `releases/`: its setup hash, the eval run, the criteria it was judged against, the go-live decision and a sign-off by role (decision 0088).
+
+| Field | What it holds |
+| --- | --- |
+| Setup hash | The exact setup approved (3.1) |
+| Eval run | The real-model run on the golden set and red team: link, date, result and report hash |
+| Criteria | The criteria file it was judged against, unchanged since |
+| Decision | Go, go with conditions, or no-go |
+| Conditions | Each an exception with an expiry date; after it, the record no longer counts |
+| Sign-off | Security, model risk and compliance, three different people, each on or after the eval run |
+
+The prod deploy stops unless a signed record names the setup it's deploying. Only people write and sign records.
 
 ## 4. Explainability
 

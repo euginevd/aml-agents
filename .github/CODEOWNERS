@@ -36,6 +36,10 @@
 /infra/                    @euginevd
 /.github/                  @euginevd
 
+# Release records and their sign-offs: people only, never a bot, app or agent account (decision 0088)
+# In a bank: @bank/model-risk, @bank/security and @bank/aml-compliance, as named people
+/releases/                 @euginevd
+
 # Runbooks and operations
 # In a bank: @bank/aml-agents with @bank/sre
 /docs/runbooks/            @euginevd

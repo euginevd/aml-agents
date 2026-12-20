@@ -100,6 +100,7 @@ All records are dated 19 December 2026; a later record gives its date under its 
 | 0085 | [A retried intake returns the same run, claims lapse on time, and late alerts get a day](0085-intake-edge-cases.md) | accepted | Workflow | aml-agents team |
 | 0086 | [SMR deadlines: a terrorism financing flag and a business-day calendar with public holidays](0086-smr-deadlines-and-business-days.md) | accepted | Operations | aml-agents team |
 | 0087 | [Setup hash](0087-setup-hash.md) | accepted | Assurance | aml-agents team |
+| 0088 | [Release records](0088-release-records.md) | accepted | Assurance | aml-agents team |
 
 ## AgentCore building blocks
 
