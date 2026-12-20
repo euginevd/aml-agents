@@ -112,13 +112,29 @@ def outline(k, x, y, s):
 def tile(x, y, w, ic, t, sub):
     rect(x, y, w, 150, "#fff", RULE, 10)
     if ic in OUTLINE:
-        outline(ic, x + w / 2 - 24, y + 16, 48)
+        rect(x + w / 2 - 26, y + 14, 52, 52, TEAL, TEAL, 10)
+        o.append(
+            f'<g transform="translate({x + w / 2 - 16},{y + 24}) scale({32 / 24})" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">{OUTLINE[ic]}</g>'
+        )
     else:
         img(ic, x + w / 2 - 26, y + 14, 52)
     ts = t.split("|")
     for k, tt in enumerate(ts):
-        text(x + w / 2, y + 96 + k * 20, tt, 16, 600, INK, "middle")
-    text(x + w / 2, y + 100 + len(ts) * 20, sub, 14, 500, SUB, "middle")
+        text(x + w / 2, y + 92 + k * 19, tt, 16, 600, INK, "middle")
+    text(x + w / 2, y + 96 + len(ts) * 19, sub, 14, 500, SUB, "middle")
+
+
+def groups(x, y, w, gs, gap=10, ggap=26):
+    n = sum(len(items) for _, items in gs)
+    tw = (w - (n - len(gs)) * gap - (len(gs) - 1) * ggap) / n
+    for name, items in gs:
+        gw = len(items) * tw + (len(items) - 1) * gap
+        text(x, y + 14, name, 14, 600, TEAL, mono=True)
+        line(x, y + 24, x + gw, y + 24, head=False, sw=1.4, c=TBOR)
+        for i, (ic, t, sb) in enumerate(items):
+            tile(x + i * (tw + gap), y + 36, tw, ic, t, sb)
+        x += gw + ggap
+    return tw
 
 
 def head(x, y, n, label, sub, size=24):
@@ -412,47 +428,53 @@ label(mx - 12, yj + 34, "amla-<env>-deploy role", "end")
 
 # ---- 3 Enterprise and the bank
 y3 = y2 + h2 + 70
-h3 = 270
-ew = 1040
+h3 = 300
+ew = 1060
 rect(M, y3, ew, h3, PAPER, MUTE, 12, "6 6", 1.6)
 head(M + 20, y3 + 42, "3", "Enterprise shared services", "run by the enterprise for every cloud")
-ent = [
-    ("entra-id", "Identity", "Entra ID"),
-    ("servicenow", "ITSM", "ServiceNow"),
-    ("github", "Source and CI", "GitHub"),
-    ("azure-sentinel", "SIEM", "Sentinel"),
-    ("wiz", "CNAPP", "Wiz"),
-    ("datadog", "Observability", "Datadog"),
-    ("jfrog", "Artifacts", "Artifactory"),
-    ("lock", "PAM and|secrets", "CyberArk"),
+ENT = [
+    ("IDENTITY AND ACCESS", [("entra-id", "Identity", "Entra ID"), ("lock", "PAM and|secrets", "CyberArk")]),
+    (
+        "DELIVERY",
+        [
+            ("servicenow", "ITSM", "ServiceNow"),
+            ("github", "Source and CI", "GitHub"),
+            ("jfrog", "Artifacts", "Artifactory"),
+        ],
+    ),
+    (
+        "SECURITY AND OPERATIONS",
+        [("azure-sentinel", "SIEM", "Sentinel"), ("wiz", "CNAPP", "Wiz"), ("datadog", "Observability", "Datadog")],
+    ),
 ]
-ecw = (ew - 40 - 7 * 10) / 8
-for i, (ic, t, s) in enumerate(ent):
-    tile(M + 20 + i * (ecw + 10), y3 + 72, ecw, ic, t, s)
+ecw = groups(M + 20, y3 + 70, ew - 40, ENT)
 bx = M + ew + 30
 bw = W - M - bx
 rect(bx, y3, bw, h3, PAPER, MUTE, 12, "6 6", 1.6)
 head(bx + 20, y3 + 42, "4", "The bank", "on-premises, over Direct Connect")
-bank = [
-    ("pulse", "Transaction|monitoring", "raises alerts"),
-    ("case", "Case|management", "alerts, decisions"),
-    ("bank", "Core|banking", "transactions"),
-    ("idcard", "Customer|and KYC", "customer records"),
-    ("search", "Sanctions|screening", "name matches"),
+BANK = [
+    ("ALERTS", [("pulse", "Transaction|monitoring", "raises alerts"), ("case", "Case|management", "decisions")]),
+    (
+        "READ ONLY, THROUGH THE TOOLS",
+        [
+            ("bank", "Core|banking", "transactions"),
+            ("idcard", "Customer|and KYC", "records"),
+            ("search", "Sanctions|screening", "name matches"),
+        ],
+    ),
 ]
-bcw = (bw - 40 - 4 * 10) / 5
-for i, (ic, t, s) in enumerate(bank):
-    tile(bx + 20 + i * (bcw + 10), y3 + 72, bcw, ic, t, s)
+groups(bx + 20, y3 + 70, bw - 40, BANK)
 text(
     bx + 20, y3 + h3 - 18, "Analysts decide in case management and lodge SMRs in AUSTRAC Online by hand.", 14, 500, SUB
 )
 # connections up into AWS
-ex = M + 20 + 3 * (ecw + 10) + ecw / 2
+ex = M + 20 + 5 * ecw + 3 * 10 + 2 * 26 + ecw / 2
 line(ex, y3 - 6, ex, y2 + h2 + 6, dash="7 5", head=False)
-label(ex + 12, y3 - 30, "reads logs and findings")
+label(ex - 12, y3 - 30, "reads logs and findings", "end")
 bxx = bx + bw / 2
 line(bxx, y3 - 6, bxx, y2 + h2 + 6, dash="7 5", head=False)
-label(bxx - 12, y3 - 30, "authenticated event intake; tool calls through the inspected hub", "end")
+label(bxx + 12, y3 - 40, "authenticated event intake;")
+label(bxx + 12, y3 - 20, "tool calls through the inspected hub")
 
 H = y3 + h3 + 50
 text(W - M, H - 18, "github.com/euginevd/aml-agents", 14, 400, TEAL, "end", True)
