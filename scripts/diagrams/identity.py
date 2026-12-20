@@ -234,7 +234,7 @@ def card(x, y, w, h, k, title, items, pill):
     for j, (ik, t, s) in enumerate(items):
         iy = y + 64 + j * 50
         ic(ik, x + 18, iy, 24)
-        text(x + 54, iy + 13, t, 16, 600, INK, mono=t.startswith("amla-") or t.startswith("@"))
+        text(x + 54, iy + 13, t, 16, 600, INK)
         text(x + 54, iy + 33, s, 14, 500, SUB)
     kind, s = pill
     (gate if kind == "g" else alert)(x + 14, y + h - 46, w - 28, s)
@@ -257,7 +257,9 @@ y = 132
 lanes = []
 
 # 1 People
-lane(y, LH, "people", "People", ["Each run belongs to", "the assigned analyst;", "changes go through", "code owners"])
+lane(
+    y, LH, "i:entra-id", "People", ["Each run belongs to", "the assigned analyst;", "changes go through", "code owners"]
+)
 intro(
     y,
     LH,
@@ -425,7 +427,7 @@ card(
         ("i:aws-bedrock", "Own model profile", "only with its pinned guardrail version"),
         ("lock", "Own image, prompt and logs", "and decrypt with the account's key"),
     ],
-    ("g", "Model calls without its guardrail denied"),
+    ("g", "Model calls only with its own guardrail"),
 )
 card(
     CX + 2 * (CW + CG),
@@ -476,7 +478,7 @@ card(
     [
         ("i:aws-iam-role", "Signed with the agent's role", "IAM authentication"),
         ("i:aws-agentcore", "AgentCore Policy, Cedar", "one permit per agent, its own tools"),
-        ("ticket", "Run grant required", "everything else denied by default"),
+        ("ticket", "Run grant required", "nothing else is permitted"),
     ],
     ("g", "Triage, Drafter and Checker call nothing"),
 )
