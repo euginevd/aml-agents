@@ -91,7 +91,8 @@ For anything else, the [docs map](docs/README.md) lists every page by type.
 | Drafter | Recommends an outcome and drafts the SMR narrative or closure rationale | Knowledge base |
 | Checker | Verifies the draft before an analyst sees it | None: it reads only the findings and the draft |
 
-Each alert produces four banking artefacts:
+<details>
+<summary><b>The four banking artefacts</b> each alert produces</summary>
 
 | Artefact | What it holds |
 | --- | --- |
@@ -100,6 +101,8 @@ Each alert produces four banking artefacts:
 | Analyst decision | Approve, close, escalate or reject, bound to the alert, the assigned analyst and the exact draft, and audited |
 | Draft SMR | The narrative in AUSTRAC's sections, every factual sentence citing findings, built into an SMR file the analyst lodges by hand |
 
+</details>
+
 ## Architecture
 
 <p align="center">
@@ -107,6 +110,15 @@ Each alert produces four banking artefacts:
 </p>
 
 The enterprise cloud foundation is [landing-zones](https://github.com/euginevd/landing-zones), which vends the accounts, network, permissions boundary, AgentCore Gateway, KMS key and state bucket to the app code `amla`. This repository looks those up by name and builds the application on top, in Sydney with copies in Melbourne, including every IAM role and each agent's workload identity, all inside the vended boundary (decision 0080).
+
+<details>
+<summary><b>Where it sits in the bank:</b> both repos, both pipelines, the AWS organisation and the enterprise services</summary>
+
+<p align="center">
+  <img src="docs/images/enterprise.svg" alt="End to end: the landing zone and AML agents pipelines, what the landing zone vends and what this repository builds in each amla account, the AWS organisation, enterprise shared services and the bank's systems." width="100%">
+</p>
+
+</details>
 
 <details>
 <summary><b>AWS service architecture:</b> the service behind each part</summary>
@@ -153,6 +165,11 @@ The full threat table, with the ASD's guidance on careful adoption of agentic AI
 
 ### Cloud controls
 
+Every role sits inside the vended permissions boundary, models are reached only through private endpoints, there's no internet path, Cedar is enforced at the Gateway, keys are the landing zone's, and deploys are keyless.
+
+<details>
+<summary><b>The AWS controls</b> by area, with the identity and network diagrams</summary>
+
 | Area | Design |
 | --- | --- |
 | Identity | Every role made through the landing zone's app-role module inside the vended permissions boundary; `just check` refuses raw roles, admin policies and `*` on `*` |
@@ -169,6 +186,8 @@ The full threat table, with the ASD's guidance on careful adoption of agentic AI
 <p align="center">
   <img src="docs/images/network.svg" alt="Network: private workload VPCs, private endpoints and the path to the bank." width="100%">
 </p>
+
+</details>
 
 ## Investigation workflow
 
@@ -235,6 +254,9 @@ The full ownership, monitoring and recovery targets are in the [operations spec]
 
 This is the target design. The deployment pipelines are configured in the repository, but no cloud environment is deployed ([status](#status-and-evidence)).
 
+<details>
+<summary><b>Accounts, rollout, resilience, monitoring and regulation</b></summary>
+
 | Area | Design |
 | --- | --- |
 | Accounts | Separate `amla-dev`, `amla-test` and `amla-prod` accounts, vended by the landing zone, each with its own state |
@@ -243,9 +265,14 @@ This is the target design. The deployment pipelines are configured in the reposi
 | Monitoring | Alarms for every signal in the operations spec, a dashboard per environment and an SMR deadline watch |
 | Regulation | Controls mapped to the AML/CTF Act, AUSTRAC rules, CPS 234, CPS 230 and the Privacy Act, without claiming compliance |
 
+</details>
+
 ### Operational outcomes
 
 These are design targets, not measured results.
+
+<details>
+<summary><b>The five outcomes</b> it's designed for</summary>
 
 | Outcome | Design |
 | --- | --- |
@@ -254,6 +281,8 @@ These are design targets, not measured results.
 | Full audit trail | One audit record per alert, every tool call included, kept for seven years |
 | Bounded cost | Token budget and hard cap per alert; an estimated A$1 to A$2 in model costs per alert, to be confirmed against Bedrock pricing |
 | Recovery | Within four hours, with manual work as the fallback |
+
+</details>
 
 ## Run it locally
 
@@ -337,9 +366,13 @@ Every change runs 37 attack cases through the real workflow, tools and checks on
 
 ## Diagram library
 
+<details>
+<summary><b>All six diagrams</b> and what each one shows</summary>
+
 | Diagram | Shows |
 | --- | --- |
 | [Platform overview](docs/images/overview.svg) | What the landing zone vends, what this repository builds, and governed delivery |
+| [In the enterprise](docs/images/enterprise.svg) | Both repos and pipelines, what each owns, the AWS organisation and the enterprise services |
 | [Identity and access](docs/images/identity.svg) | People, pipelines, agent identities and run grants |
 | [Network](docs/images/network.svg) | The workload VPC, private endpoints and the path to the bank |
 | [Alert workflow](docs/images/workflow.svg) | Steps, agents, tools, the analyst's decision and the records |
@@ -347,6 +380,8 @@ Every change runs 37 attack cases through the real workflow, tools and checks on
 | [Assurance](docs/images/assurance.svg) | Tests, evaluations, red team, release stages, monitoring and control mapping |
 
 Each one is drawn from a script in [`scripts/diagrams/`](scripts/diagrams/README.md), which also has the style spec.
+
+</details>
 
 ## Repository map
 
