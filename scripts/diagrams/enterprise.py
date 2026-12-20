@@ -144,9 +144,9 @@ CX = M + 20 + LW + 20
 NC = 5
 G = 40
 CW = (W - M - 20 - CX - (NC - 1) * G) / NC
-CH = 74
+CH = 64
 rA = y1 + 70
-rB = rA + CH + 120
+rB = rA + CH + 96
 h1 = rB + CH + 24 - y1
 rect(M, y1, W - 2 * M, h1, LANE, LANE, 10)
 head(
@@ -161,8 +161,8 @@ head(
 def lanecard(y, ic, name, sub, style):
     rect(M + 20, y, LW, CH, *style, 10)
     img(ic, M + 34, y + 14, 30)
-    text(M + 74, y + 30, name, 18, 700)
-    lines(M + 74, y + 50, sub, 14, 500, SUB, 17, mono=False)
+    text(M + 74, y + 28, name, 18, 700)
+    text(M + 74, y + 48, sub, 14, 500, SUB)
 
 
 def steps(y, items, style):
@@ -170,38 +170,38 @@ def steps(y, items, style):
     for i, (ic, t, s, gt) in enumerate(items):
         x = CX + i * (CW + G)
         rect(x, y, CW, CH, *style, 10)
-        img(ic, x + 14, y + 14, 30)
-        text(x + 54, y + 30, t, 17, 600)
-        lines(x + 54, y + 50, s, 14, 500, SUB, 17)
+        img(ic, x + 14, y + 17, 30)
+        text(x + 54, y + 28, t, 17, 600)
+        text(x + 54, y + 48, s, 14, 500, SUB)
         if gt:
-            shield(x + CW - 32, y + 10, 22)
+            shield(x + CW - 32, y + 8, 22)
         if i < len(items) - 1:
             line(x + CW + 4, y + CH / 2, x + CW + G - 6, y + CH / 2)
         xs.append(x)
     return xs
 
 
-lanecard(rA, "github", "landing-zones", "platform team|request to account", LZS)
+lanecard(rA, "github", "landing-zones", "platform team", LZS)
 xa = steps(
     rA,
     [
-        ("servicenow", "Request", "ServiceNow, business|approval", True),
-        ("github", "Request and tenants", "amla.yaml; vend.py writes|tenants/amla in the PR", False),
-        ("opa", "Policy checks", "schema, OPA placement,|Checkov on the plan", False),
+        ("servicenow", "Request", "business approval", True),
+        ("github", "Request and tenants", "amla.yaml, tenants/amla", False),
+        ("opa", "Policy checks", "schema, OPA, Checkov", False),
         ("github", "Review and merge", "platform team", True),
-        ("terraform", "Plan and apply", "lz-deploy role; prod after|change record and approval", True),
+        ("terraform", "Plan and apply", "prod after a change record", True),
     ],
     LZS,
 )
-lanecard(rB, "github", "aml-agents", "AML agents team|code to running agents", APS)
+lanecard(rB, "github", "aml-agents", "AML agents team", APS)
 xb = steps(
     rB,
     [
-        ("github", "Pull request", "app, infra, prompts,|flags, knowledge", False),
-        ("github-actions", "Checks and evals", "just check, test, eval;|landing zone's Checkov", False),
-        ("github", "Review and merge", "code owners: compliance,|model owners, security", True),
-        ("github-actions", "Deploy dev, then test", "amla-<env>-deploy role,|on merge", False),
-        ("terraform", "Deploy prod", "after approval and|a change record", True),
+        ("github", "Pull request", "app, infra, prompts, flags", False),
+        ("github-actions", "Checks and evals", "just check, test, eval", False),
+        ("github", "Review and merge", "code owners", True),
+        ("github-actions", "Deploy dev, then test", "on merge", False),
+        ("terraform", "Deploy prod", "approval and change record", True),
     ],
     APS,
 )
@@ -209,19 +209,18 @@ xb = steps(
 vx = xa[4] + CW / 2
 dx = xb[3] + CW / 2
 G0 = rA + CH
-yh = G0 + 62
+yh = G0 + 58
 line(vx, G0 + 4, vx, rB - 6)
 pth(f"M{vx} {yh} H{dx + 10} Q{dx} {yh} {dx} {yh + 10} V{rB - 6}")
-label(dx - 14, G0 + 84, "hands over in each GitHub environment:", "end")
-label(dx - 14, G0 + 104, "account, VPC and subnets, amla-<env> plan and deploy roles, boundary", "end")
+label(dx - 14, G0 + 82, "hands over: account, VPC, roles, boundary", "end")
 # landing zone apply leaves Vend and drops past the left of the app lane
 lzx = CX - 10
-yl = G0 + 30
-pth(f"M{vx} {yl} H{lzx + 10} Q{lzx} {yl} {lzx} {yl + 10} V{y1 + h1 + 64}")
-label(CX + 10, yl - 8, "platform pipeline, lz-deploy role: platform layers and the amla tenant")
+yl = G0 + 26
+pth(f"M{vx} {yl} H{lzx + 10} Q{lzx} {yl} {lzx} {yl + 10} V{y1 + h1 + 74}")
+label(CX + 10, yl - 8, "lz-deploy role (platform pipeline)")
 
 # ---- 2 AWS organisation
-y2 = y1 + h1 + 70
+y2 = y1 + h1 + 80
 ax = M
 aw = W - 2 * M
 # column split
@@ -234,104 +233,91 @@ top2 = y2 + 110
 # platform OUs (left)
 AWS_AT = len(o)
 ous = [
-    (
-        "Management",
-        "aws-organizations",
-        [
-            ("org-management", "Organizations, Control Tower, SCPs and RCPs, billing"),
-        ],
-    ),
+    ("Management", "aws-organizations", [("org-management", "Organizations, Control Tower, SCPs")]),
     (
         "Security OU",
         "aws-organizational-unit",
         [
-            ("sec-log-archive", "CloudTrail, Config, flow logs, Security Lake"),
-            ("sec-security-tooling", "Security Hub, GuardDuty, Inspector"),
-            ("sec-backup-admin, sec-forensics, sec-recovery", "central backup and clean recovery"),
+            ("sec-log-archive", "logs, Security Lake"),
+            ("sec-security-tooling", "Security Hub, GuardDuty"),
+            ("sec-backup-admin, sec-forensics, sec-recovery", ""),
         ],
     ),
     (
         "Infrastructure OU",
         "aws-organizational-unit",
         [
-            ("infra-identity", "IAM Identity Center with Entra ID"),
-            ("infra-network", "Cloud WAN, Network Firewall, Direct Connect, shared endpoints"),
-            ("infra-ai-platform", "approved models, Bedrock Guardrails"),
-            ("infra-shared-services, infra-observability", "CI runners, private CA, dashboards"),
+            ("infra-identity", "Identity Center, Entra ID"),
+            ("infra-network", "Cloud WAN, firewall, Direct Connect"),
+            ("infra-ai-platform", "approved models"),
+            ("infra-shared-services, infra-observability", ""),
         ],
     ),
-    (
-        "Other OUs",
-        "aws-organizational-unit",
-        [
-            ("Sandbox, Policy Staging, Exceptions", "plus Transitional and Suspended"),
-        ],
-    ),
+    ("Other OUs", "aws-organizational-unit", [("", "Sandbox, Policy Staging, Exceptions, Transitional, Suspended")]),
 ]
-RH = 44
+RH = 34
 oy = top2
 ou_y = {}
 for name, ic, accts in ous:
-    hgt = 56 + len(accts) * RH + 8
+    hgt = 58 + len(accts) * RH + 10
     rect(LX, oy, LWc, hgt, *LZS, 10)
     img(ic, LX + 16, oy + 14, 30)
     text(LX + 56, oy + 36, name, 20, 700)
-    ry = oy + 56
-    for a, s in accts:
+    ry = oy + 58
+    for a, d in accts:
         if a:
-            text(LX + 56, ry + 18, a, 15, 600, INK, mono=True)
-        text(LX + 56, ry + (36 if a else 18), s, 14, 500, SUB)
-        if a:
-            ou_y[a] = ry + 12
+            text(LX + 56, ry + 20, a, 15, 600, INK, mono=True)
+            ou_y[a] = ry + 15
+        if d:
+            text(LX + (290 if a else 56), ry + 20, d, 14, 500, SUB)
         ry += RH
-    oy += hgt + 22
-left_bottom = oy - 22
+    oy += hgt + 26
+left_bottom = oy - 26
 
 # workloads OU (right)
 wy = top2
 VEND = [
-    ("aws-account", "Account and budget", "in Workloads OU, budget alerts"),
-    ("aws-vpc", "Private VPC", "a /22, no internet, Cloud WAN"),
-    ("aws-iam-role", "Plan and deploy roles", "trust only the amla repo"),
-    ("aws-iam", "Permissions boundary", "amla-<env>-boundary"),
-    ("aws-s3", "State bucket", "one Terraform state per env"),
-    ("aws-kms", "KMS key", "data at rest"),
-    ("aws-bedrock", "Inference profile", "Sonnet, Australian processing"),
-    ("aws-agentcore", "AgentCore Gateway", "with its Cedar policy engine"),
-    ("aws-agentcore", "Short-term memory", "case-scoped, no persistent agent memory"),
-    ("aws-backup", "Backup vault", "local copies, tier important"),
+    ("aws-account", "Account and budget"),
+    ("aws-vpc", "Private VPC, no internet"),
+    ("aws-iam-role", "Plan and deploy roles"),
+    ("aws-iam", "Permissions boundary"),
+    ("aws-s3", "State bucket"),
+    ("aws-kms", "KMS key"),
+    ("aws-bedrock", "Sonnet inference profile"),
+    ("aws-agentcore", "AgentCore Gateway and Cedar engine"),
+    ("aws-agentcore", "Short-term memory, case-scoped"),
+    ("aws-backup", "Backup vault"),
 ]
 BUILT = [
-    ("aws-agentcore", "Six agents", "AgentCore Runtime, own identity"),
-    ("aws-iam-role", "App roles", "app-role module, in the boundary"),
-    ("aws-lambda", "Nine tools", "read-only targets on the Gateway"),
-    ("aws-step-functions", "Workflow", "EventBridge intake, step Lambdas"),
-    ("aws-bedrock", "Haiku and Opus inference profiles", "own profiles; a guardrail per agent"),
-    ("aws-s3", "Prompts and knowledge", "numbered prompts, S3 Vectors"),
-    ("aws-appconfig", "Flags", "kill switch per agent"),
-    ("aws-s3", "Audit record", "seven-year object lock"),
-    ("aws-ecr", "Agent images", "signed, scanned, replicated to Melbourne"),
-    ("aws-cloudwatch", "Alarms", "dashboard, SMR deadline"),
+    ("aws-agentcore", "Six agents on AgentCore Runtime"),
+    ("aws-iam-role", "App roles inside the boundary"),
+    ("aws-lambda", "Nine read-only tools"),
+    ("aws-step-functions", "Workflow and event intake"),
+    ("aws-bedrock", "Haiku and Opus inference profiles"),
+    ("aws-bedrock", "Guardrails and prompts"),
+    ("aws-s3", "Knowledge base on S3 Vectors"),
+    ("aws-appconfig", "Flags and kill switch"),
+    ("aws-s3", "Audit record, seven-year lock"),
+    ("aws-ecr", "Signed agent images, alarms"),
 ]
-IR = 58
-inner_h = 120 + 66 + len(VEND) * IR + 16
+IR = 46
+inner_h = 96 + 66 + len(VEND) * IR + 24
 rect(RX, wy, RW, inner_h, "#fff", BOR, 10, None, 1.6)
 img("aws-organizational-unit", RX + 16, wy + 14, 30)
 text(RX + 56, wy + 36, "Workloads OU", 20, 700)
 text(RX + 210, wy + 36, "amla-dev and amla-test in NonProd, amla-prod in Prod", 16, 500, SUB)
 text(
     RX + 56,
-    wy + 64,
-    "One account per environment, built in Sydney with copies in Melbourne, one Terraform state each.",
+    wy + 66,
+    "One account per environment. The app looks up what was vended by name and never changes it.",
     14,
     500,
     SUB,
 )
-text(RX + 56, wy + 84, "The app looks up what was vended by name and never changes it.", 14, 500, SUB)
 hw = (RW - 48 - 20) / 2
 cx1 = RX + 24
 cx2 = cx1 + hw + 20
-cy = wy + 104
+cy = wy + 90
 rect(cx1, cy, hw, 66 + len(VEND) * IR, *LZS, 10)
 rect(cx2, cy, hw, 66 + len(BUILT) * IR, *APS, 10)
 text(cx1 + 18, cy + 32, "VENDED BY THE LANDING ZONE", 14, 600, TEAL, mono=True)
@@ -339,13 +325,12 @@ text(cx1 + 18, cy + 52, "blueprints/ai-agent, via tenants/amla", 14, 400, MUTE, 
 text(cx2 + 18, cy + 32, "BUILT BY THE AML AGENTS REPO", 14, 600, TEAL, mono=True)
 text(cx2 + 18, cy + 52, "infra/, app/, prompts, flags, knowledge", 14, 400, MUTE, mono=True)
 for col, items in ((cx1, VEND), (cx2, BUILT)):
-    for i, (ic, t, s) in enumerate(items):
+    for i, (ic, t) in enumerate(items):
         yy = cy + 66 + i * IR
         if i:
             line(col + 16, yy, col + hw - 16, yy, head=False, sw=1, c=RULE)
-        img(ic, col + 18, yy + 13, 30)
-        text(col + 60, yy + 26, t, 16, 600)
-        text(col + 60, yy + 45, s, 14, 500, SUB)
+        img(ic, col + 18, yy + 9, 28)
+        text(col + 58, yy + 29, t, 16, 600)
 right_bottom = wy + inner_h
 
 body_bottom = max(left_bottom, right_bottom)
@@ -397,8 +382,7 @@ pth(
 )
 mx = (d4 + d5) / 2
 line(mx, yj, mx, wy - 6)
-label(mx - 12, yj + 34, "app pipeline, amla-<env>-deploy role: infra/ and agent images", "end")
-label(lzx + 12, y1 + h1 + 34, "lz-deploy: platform accounts and the vended layer")
+label(mx - 12, yj + 34, "amla-<env>-deploy role (app pipeline)", "end")
 
 # ---- 3 Enterprise and the bank
 y3 = y2 + h2 + 70
