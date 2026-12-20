@@ -11,7 +11,7 @@ Six specialised agents investigate transaction monitoring alerts, gather evidenc
 [![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)](pyproject.toml)
 [![Terraform](https://img.shields.io/badge/Terraform-1.17.3-844FBA?logo=terraform&logoColor=white)](infra/versions.tf)
 [![AWS provider](https://img.shields.io/badge/aws-6.75.0-232F3E?logo=amazonwebservices&logoColor=white)](infra/versions.tf)<br>
-[![Control tests](https://img.shields.io/badge/control%20tests-628%20python%2C%2035%20terraform-2EA44F)](#status-and-evidence)
+[![Control tests](https://img.shields.io/badge/control%20tests-634%20python%2C%2035%20terraform-2EA44F)](#status-and-evidence)
 [![Red team](https://img.shields.io/badge/red%20team%20on%20model%20double-37%2F37%20held-0B6B74)](#red-team)
 [![OWASP LLM Top 10](https://img.shields.io/badge/OWASP%20LLM%20Top%2010-mapped-0B6B74)](docs/spec/security.md)
 [![Runs locally](https://img.shields.io/badge/runs%20locally-no%20AWS%20account%20needed-0B6B74)](#run-it-locally)
@@ -299,7 +299,7 @@ This repository is built and tested end to end locally, on a fictional bank. The
 
 | Kind | What it proves | Status |
 | --- | --- | --- |
-| Deterministic control testing | Scope, run grants, Cedar, fact and citation checks, approval binding, budgets, the kill switch and the Terraform controls behave as designed | 628 pytest and 35 `terraform test` runs pass on every change |
+| Deterministic control testing | Scope, run grants, Cedar, fact and citation checks, approval binding, budgets, the kill switch and the Terraform controls behave as designed | 634 pytest and 35 `terraform test` runs pass on every change |
 | Model-double evaluations | The workflow and code controls hold across 500 golden alerts and 37 red-team cases, whatever the model says | Pass on every change. The double's rules were written against the generator's scenarios, so this says nothing about model quality |
 | Real-model evaluations | Agent quality on Claude through Bedrock, against seven release bars | Defined in the [evaluation guide](docs/guides/evaluation.md), outstanding |
 

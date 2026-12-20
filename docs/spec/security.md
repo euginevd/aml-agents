@@ -36,7 +36,7 @@ Security follows the four phases and 25 topics of the Australian Signals Directo
 
 | Topic | ASD asks for | How the app meets it |
 | --- | --- | --- |
-| Asset register | Know every agent, model, tool and data source | Each agent, prompt, tool, model version and knowledge source is declared in the repo; the pipeline publishes the register with each release |
+| Asset register | Know every agent, model, tool and data source | Each agent, prompt, tool, model version and knowledge source is declared in the repo; the pipeline publishes the register with each release, in its evidence pack (decision 0091) |
 | Controlled context | Limit what goes into the model's context | Workflow passes only the fields each step needs; records wrapped as quoted data; no web access |
 | Oversight | People oversee and can stop the system | Analyst decides every alert; compliance officer owns the program; kill switch and per-agent flags |
 | Identity | A distinct, least-privilege identity per agent | Every agent is a non-human identity with its own AgentCore workload identity and IAM role. Inbound, runs start from the case system event and carry the assigned analyst's Entra ID identity. Outbound, each tool call carries a run grant the workflow writes for one agent, one alert and one round, which the tools Lambda looks up; there's no token vault (decision 0076). The analyst's identity rides with each tool call, so an agent never sees more than that analyst could. The roles are defined in this repo; the landing zone's tooling flags any permission drift |

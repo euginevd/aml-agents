@@ -17,6 +17,8 @@ How a release reaches prod:
 4. Security, model risk and compliance each read the results and sign the record. A go-with-conditions decision lists each condition with an expiry date.
 5. The prod deploy job runs `scripts/release_gate.py` before it gets any credentials, and stops unless a signed record names the setup it's about to deploy.
 
+Each deploy job also builds the release's evidence pack (`scripts/evidence_pack.py`, [decision 0091](../docs/decisions/0091-evidence-pack.md)) and uploads it as a workflow artifact. In prod it must include this folder's signed record for the setup.
+
 After a condition's expiry date the record stops counting: the next prod deploy is refused and the running workflow reports setup drift until the record is signed again.
 
 CODEOWNERS gives this folder to people only, and `.claude/settings.json` stops an agent editing a record.

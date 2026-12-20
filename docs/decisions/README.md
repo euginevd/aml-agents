@@ -103,6 +103,7 @@ All records are dated 19 December 2026; a later record gives its date under its 
 | 0088 | [Release records](0088-release-records.md) | accepted | Assurance | aml-agents team |
 | 0089 | [Criteria first, three tries](0089-criteria-first-three-tries.md) | accepted | Assurance | aml-agents team |
 | 0090 | [Drill records](0090-drill-records.md) | accepted | Operations | aml-agents team |
+| 0091 | [Evidence pack per release](0091-evidence-pack.md) | accepted | Assurance | aml-agents team |
 
 ## AgentCore building blocks
 
