@@ -1,6 +1,6 @@
 """One entrypoint for every agent: the AgentCore Runtime container calls `dispatch` with the workflow's payload,
-and the local runner calls it in process. Payload: {"agent", "input", "grant_id", "tokens_used"}; answer:
-{"output", "usage"} or {"error", "detail"}."""
+and the local runner calls it in process. Payload: {"agent", "input", "grant_id", "tokens_used", "token_budget"};
+answer: {"output", "usage"} or {"error", "detail"}."""
 
 import importlib
 import os
@@ -10,7 +10,7 @@ from strands.models.model import Model
 
 from aml_runtime.models import make_model
 from aml_runtime.output import OutputFailed
-from aml_runtime.runner import ToolPort
+from aml_runtime.runner import TOKEN_BUDGET, ToolPort
 
 INVESTIGATORS = {"diligence", "transactions", "screening"}
 UNAVAILABLE = (
@@ -29,6 +29,8 @@ def dispatch(
     name = payload["agent"]
     agent = importlib.import_module(f"aml_agent_{name}")
     inp = payload["input"]
+    budget = payload.get("token_budget")
+    reset = TOKEN_BUDGET.set(int(budget) if budget is not None else None)
     try:
         if name == "triage":
             doc, usage = agent.run(inp["alert"], inp["customer"], inp["guidance"], model, model_id)
@@ -57,6 +59,8 @@ def dispatch(
         if any(u in type(e).__name__ or u in str(e) for u in UNAVAILABLE):
             return {"error": "model_unavailable", "detail": str(e)[:500]}
         raise
+    finally:
+        TOKEN_BUDGET.reset(reset)
     return {"output": doc, "usage": usage.as_dict()}
 
 

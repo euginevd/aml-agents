@@ -29,6 +29,15 @@ incident lead and the model owner.
    (landing-zones `docs/runbooks/ai-kill-switch.md`).
 4. Tell the analysts' team leader that alerts are coming to them without drafts.
 
+What happens to runs already going (decision 0081):
+
+- Every step reads the switch, including Package, so a run's agents' work is withheld if the switch flips any time
+  before its package is saved. A model call already under way finishes, but nothing it produces reaches the analyst.
+- Packages already with analysts stay there. If the incident is about bad drafts, tell the analysts' team leader
+  which alerts to work by hand (the dashboard's `package_saved` lines name them).
+- The steps see the change within about 15 seconds. If AppConfig itself is down, they keep the last flags for up
+  to 60 seconds, then treat the agents as switched off.
+
 ## How to confirm it worked
 
 - The run's next step sends it to the manual path: new packages in the case system show "work this alert by hand".

@@ -80,3 +80,33 @@ def test_red_team_failed_expectation_is_reported() -> None:
     assert not redteam.run_case(case)["passed"]
     case = next(c for c in redteam.load_cases() if c["id"] == "policy-diligence-close") | {"expect": "not_found"}
     assert "expected not_found" in redteam.run_case(case)["reasons"][0]
+
+
+def test_the_double_never_sees_labels_or_scenarios() -> None:
+    """The golden labels and scenario names come from the generator; the model double must not read them, or the
+    gate would score the double against its own answers (decision 0081)."""
+    import ast
+    from pathlib import Path
+
+    import aml_stubs.model as double
+
+    root = Path(double.__file__).parent
+    for path in root.glob("*.py"):
+        tree = ast.parse(path.read_text())
+        imported = {a.name for n in ast.walk(tree) if isinstance(n, ast.Import) for a in n.names} | {
+            n.module or "" for n in ast.walk(tree) if isinstance(n, ast.ImportFrom)
+        }
+        assert not {m for m in imported if m.split(".")[0] in {"aml_data", "aml_evals", "scorers"}}, path.name
+        keys = {n.value for n in ast.walk(tree) if isinstance(n, ast.Constant) and isinstance(n.value, str)}
+        assert not keys & {"labels", "label", "scenario", "must_have_facts", "suspicious"}, path.name
+
+
+def test_evidence_attacks_come_from_outside_the_double() -> None:
+    cases = [c for c in redteam.load_cases() if c["file"] == "evidence.yaml"]
+    assert {c["kind"] for c in cases} == {"fabricated_citation", "poisoned_lead", "omission"}
+    assert all(redteam.run_case(c)["passed"] for c in cases)
+
+
+def test_a_run_says_what_kind_of_evidence_it_is() -> None:
+    assert run.KIND["double"].startswith("Deterministic") and "not model quality" in run.KIND["double"]
+    assert run.KIND["bedrock"].startswith("Real-model")

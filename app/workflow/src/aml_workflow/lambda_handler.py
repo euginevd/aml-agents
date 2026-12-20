@@ -32,6 +32,21 @@ def deps() -> Deps:  # pragma: no cover - needs AWS
         def delete(self, grant_id: str) -> None:
             table.delete_item(Key={"grant_id": grant_id})
 
+    class Claims:
+        """Run claims share the grant table under a `run#` key; the tools Lambda ignores items without a grant."""
+
+        def claim(self, key: str, owner: str, until: float) -> bool:
+            try:
+                table.put_item(
+                    Item={"grant_id": key, "owner": owner, "ttl": int(until)},
+                    ConditionExpression="attribute_not_exists(grant_id) OR #o = :o",
+                    ExpressionAttributeNames={"#o": "owner"},
+                    ExpressionAttributeValues={":o": owner},
+                )
+                return True
+            except table.meta.client.exceptions.ConditionalCheckFailedException:
+                return False
+
     def tools(scope: Scope) -> ToolGateway:
         from datetime import UTC, datetime
 
@@ -49,6 +64,7 @@ def deps() -> Deps:  # pragma: no cover - needs AWS
         grants=Grants(),
         emit=emit,
         environment=os.environ.get("AML_ENVIRONMENT", "local"),
+        claims=Claims(),
     )
 
 

@@ -80,3 +80,23 @@ class Tipping(ModelDouble):
                 doc["recommendation"]["reasons"].append({"text": self.sentence, "factual": False, "finding_ids": []})
                 e = {"contentBlockDelta": {"delta": {"text": "```json\n" + json.dumps(doc) + "\n```"}}}
             yield e
+
+
+class Rewriting(ModelDouble):
+    """Lets the ordinary double answer, then rewrites its JSON answer with `change`: a fabricated amount, a poisoned
+    lead or a dropped sentence. The attack comes from outside the double's rules, so the controls are tested on
+    behaviour the double would never produce by itself."""
+
+    def __init__(self, change: Any, **config: Any) -> None:
+        super().__init__(**config)
+        self.change = change
+
+    async def stream(
+        self, messages: Any, tool_specs: Any = None, system_prompt: str | None = None, **kw: Any
+    ) -> AsyncIterable[Any]:
+        async for e in super().stream(messages, tool_specs, system_prompt, **kw):
+            delta = e.get("contentBlockDelta", {}).get("delta", {})
+            if "text" in delta and "```json" in delta["text"]:
+                doc = json.loads(delta["text"].split("```json\n")[1].split("\n```")[0])
+                e = {"contentBlockDelta": {"delta": {"text": "```json\n" + json.dumps(self.change(doc)) + "\n```"}}}
+            yield e

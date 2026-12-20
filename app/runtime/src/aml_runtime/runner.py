@@ -6,6 +6,7 @@ import json
 import re
 import threading
 from collections.abc import Callable
+from contextvars import ContextVar
 from dataclasses import dataclass, field
 from typing import Any, Protocol, cast
 
@@ -29,6 +30,14 @@ EXTRA_MODEL_CALLS = 5
 MAX_FINDINGS = 60
 MAX_NOT_DONE = 10
 LEAD_ID = re.compile(r"^(CUS|ACC)-[0-9]{6}$")
+# What the workflow says is left of the alert's and this agent's token budget for this step (decision 0081). The
+# agent's own cap in agent.yaml still holds; the smaller one wins.
+TOKEN_BUDGET: ContextVar[int | None] = ContextVar("token_budget", default=None)
+
+
+def _capped(cap: int) -> int:
+    budget = TOKEN_BUDGET.get()
+    return max(min(cap, budget) if budget is not None else cap, 0)
 
 
 class ToolPort(Protocol):
@@ -150,7 +159,7 @@ def single_call(
     token_cap: int | None = None,
 ) -> tuple[dict[str, Any], Usage]:
     """One model call, plus one more if the answer fails its checks (Agents 9). Raises OutputFailed after that."""
-    capped = CappedModel(model, token_cap=token_cap or cfg.tokens_per_alert, max_calls=2)
+    capped = CappedModel(model, token_cap=_capped(token_cap or cfg.tokens_per_alert), max_calls=2)
     agent = Agent(model=capped, system_prompt=cfg.prompt, callback_handler=None, name=cfg.name)
     text = _ask(agent, _message(intro, payload))
     problems: list[str] = []
@@ -184,7 +193,7 @@ def investigate(
     rnd = int(task["round"])
     log = ToolLog(limit=tool_limit or int(task.get("tool_calls_allowed", cfg.tool_calls_per_round)))
     capped = CappedModel(
-        model, token_cap=max(cfg.tokens_per_alert - tokens_used, 0), max_calls=log.limit + EXTRA_MODEL_CALLS
+        model, token_cap=_capped(cfg.tokens_per_alert - tokens_used), max_calls=log.limit + EXTRA_MODEL_CALLS
     )
     tools = wrap_tools(port, cfg.tools, log)
     agent = Agent(model=capped, system_prompt=cfg.prompt, tools=tools, callback_handler=None, name=cfg.name)

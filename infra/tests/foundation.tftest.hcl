@@ -200,6 +200,7 @@ run "prod_has_no_stubs_and_a_compliance_lock" {
     gateway_id               = "amla-prod-syd-tools-abc123def4"
     permissions_boundary_arn = "arn:aws:iam::222222222222:policy/amla-prod-boundary"
     memory_id                = "amla_prod_syd_memory-AbC123dEf4"
+    policy_engine_id         = "amla_prod_syd_tools_policy-abc123def4"
     tags = {
       app-code            = "amla", owner = "amla-owners", cost-centre = "cc-4521", environment = "prod"
       data-classification = "restricted", criticality = "important", repo = "amla"
@@ -239,6 +240,7 @@ run "stubs_blocked_in_prod" {
     gateway_id               = "amla-prod-syd-tools-abc123def4"
     permissions_boundary_arn = "arn:aws:iam::222222222222:policy/amla-prod-boundary"
     memory_id                = "amla_prod_syd_memory-AbC123dEf4"
+    policy_engine_id         = "amla_prod_syd_tools_policy-abc123def4"
     tags = {
       app-code            = "amla", owner = "amla-owners", cost-centre = "cc-4521", environment = "prod"
       data-classification = "restricted", criticality = "important", repo = "amla"

@@ -41,6 +41,13 @@ def pick(sample: int | None, seed: int) -> list[str]:
     return chosen
 
 
+KIND = {
+    # Never read a double run as evidence of model quality: the double's rules were written against these scenarios.
+    "double": "Deterministic run on the model double: proves the plumbing and the code controls, not model quality",
+    "bedrock": "Real-model evaluation on Bedrock: scored against the bars in docs/guides/evaluation.md",
+}
+
+
 def bedrock_setup() -> tuple[Any, Judge]:  # pragma: no cover - needs Bedrock
     import os
 
@@ -65,7 +72,13 @@ def main(argv: list[str] | None = None) -> int:
     args = p.parse_args(argv)
 
     model_for, judge = (None, RuleJudge()) if args.model == "double" else bedrock_setup()
-    report: dict[str, Any] = {"seed": args.seed, "model": args.model, "judge": type(judge).__name__}
+    report: dict[str, Any] = {
+        "seed": args.seed,
+        "model": args.model,
+        "judge": type(judge).__name__,
+        "kind": KIND[args.model],
+    }
+    print(f"{KIND[args.model]}.")
     ok = True
     t0 = time.monotonic()
 

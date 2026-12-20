@@ -87,3 +87,18 @@ def test_images_hold_no_labels_or_local_state() -> None:
         assert path in ignore
     stubs = (ROOT / "stubs" / "Dockerfile").read_text()
     assert "labels.jsonl" not in stubs and "cp /tmp/bank/bank.json" in stubs
+
+
+def test_images_are_reproducible() -> None:
+    """Every image starts from a base pinned by digest and installs third-party packages only when their hashes match
+    uv.lock (decision 0081)."""
+    import re
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[2]
+    for path in ("app/agents/Dockerfile", "app/Dockerfile.lambda", "stubs/Dockerfile"):
+        text = (root / path).read_text()
+        assert re.search(r"^ARG PYTHON_IMAGE=\S+@sha256:[0-9a-f]{64}$", text, re.MULTILINE), path
+        assert "--require-hashes" in text and "--no-emit-workspace" in text, path
+        hashless = [line for line in text.splitlines() if "--no-hashes" in line]
+        assert all("--only-emit-workspace" in line for line in hashless), path

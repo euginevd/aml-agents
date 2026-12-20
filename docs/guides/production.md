@@ -2,12 +2,12 @@
 type: how-to
 owner: product owner
 status: current
-last-reviewed: 2026-12-19
+last-reviewed: 2026-12-20
 ---
 
 # Taking it to production
 
-This repo is a blueprint for a fictional bank. Everything in it has been tested locally against stubs, a model double and mocked AWS providers, and nothing has been deployed. This guide is the path from here to agents that work real alerts. Most of the time goes on evidence and sign-offs, not code.
+This repo is a production-oriented reference implementation for a fictional bank. Everything in it has been tested locally against stubs, a model double and mocked AWS providers, and nothing has been deployed. This guide is the path from here to agents that work real alerts. Most of the time goes on evidence and sign-offs, not code.
 
 ## 1. Fork it and make it yours
 
@@ -25,7 +25,7 @@ The app builds on what [landing-zones](https://github.com/euginevd/landing-zones
 | Publish the gateway and memory IDs as `GATEWAY_ID` and `MEMORY_ID` | Saves looking them up by name on every run | 0060 |
 | Add the `execute-api` interface endpoint to the hub | The stub API is private; dev and test can't reach it without it | 0063 |
 | Put Titan Text Embeddings v2 on the approved-model list (GR-13) | The knowledge base can't sync without it | 0064 |
-| Vend a policy engine named `amla_<env>_syd_tools_policy` and attach it to the gateway, in `LOG_ONLY` first, then `ENFORCE` once dev shows no unexpected denials. Give the gateway role `GetPolicyEngine`, `AuthorizeAction` and `PartiallyAuthorizeActions` on it, and the deploy role policy management on it plus `InvokeGateway` on the gateway | Cedar enforced at the Gateway, outside this repo's code, in front of the check in the tools Lambda. Until it exists the pipeline writes no gateway policies | 0073 |
+| Vend a policy engine named `amla_<env>_syd_tools_policy` and attach it to the gateway, in `LOG_ONLY` first, then `ENFORCE` once dev shows no unexpected denials. Give the gateway role `GetPolicyEngine`, `AuthorizeAction` and `PartiallyAuthorizeActions` on it, and the deploy role policy management on it plus `InvokeGateway` on the gateway | Cedar enforced at the Gateway, outside this repo's code, in front of the check in the tools Lambda. Until it exists dev and test write no gateway policies; prod won't plan without it, or with it in `LOG_ONLY` | 0073, 0081 |
 | Turn on CloudWatch Transaction Search in each account | Agent spans reach `aws/spans`, which online evaluation and the AgentCore Observability dashboards read | 0075 |
 | Put the Opus judge (`au.anthropic.claude-opus-5-5-v1:0`) and the built-in evaluators' judge on the approved-model list (GR-13) | Online evaluation can't score without them | 0074 |
 | Replicate the state bucket to Melbourne | Recovery of Terraform state if Sydney is lost | 0061 |
@@ -63,6 +63,23 @@ Prod has no stubs. Each stub in `stubs/` has an OpenAPI contract; the bank's rea
 3. In `.github/workflows/deploy.yml`, remove `false &&` from the `deploy-prod` job, by pull request.
 4. Start with the `rollout_stage` flag at `shadow` (its default): agents draft for live alerts, but analysts see a draft only after they've decided. Compare drafts with analysts' decisions before moving to `assisted`, with the compliance owner's approval.
 
+## Outstanding live dependencies and validation
+
+Everything below is built or written down but has never run against AWS, a real model or the bank's systems. Each needs evidence before prod. The [control status](assurance-status.md) page says which controls these affect.
+
+| Dependency or check | What proves it | Who |
+| --- | --- | --- |
+| The landing zone's asks in section 2, above all the policy engine in `ENFORCE` | The prod plan passes its preconditions; a tool call outside an agent's list is refused at the Gateway | Platform team |
+| `bedrock:GuardrailIdentifier` holds with application inference profiles | In dev, a Converse call from an agent role without the guardrail is denied, and one with it succeeds | Platform team |
+| Images build from the pinned base digests with hash-checked installs, and the runtimes start | `deploy.yml` builds; `/ping` answers | Product team |
+| Real-model evaluation meets every bar in the [evaluation guide](evaluation.md) | `aml-evals --model bedrock` report, repeat runs, held-out set, analyst review | Model owner, model risk |
+| The bank's case system binds approvals to the draft hash and analyst, keeps decisions single-use, honours shadow mode, and sets the SMR deadline | Contract tests against the stub's behaviour; a dev run with a forged approval refused | Bank case system owner |
+| Each alarm fires once, including `decision-refused` and `smr-deadline-near` | Deliberate triggers in dev | Product team |
+| Kill switch drill, including a flip just before Package and an AppConfig outage | The [runbook](../runbooks/kill-switch.md); runs end with the analyst | Product team |
+| Recovery meets the [recovery criteria](recovery.md) | A fail-over or restore drill in test | Platform team |
+| Spans in `aws/spans` hold customer data only where the privacy impact assessment allows | PIA sign-off, retention set by the landing zone | Privacy officer |
+| The [regulatory alignment](regulatory.md) holds for the bank's own program | Compliance officer's review | AML/CTF compliance officer |
+
 ## What this guide doesn't cover
 
-Your own AUSTRAC obligations, privacy impact assessment, CPS 230 and CPS 234 evidence, and model risk policy. The design follows them as the spec reads them, but each bank answers for its own.
+Your own AUSTRAC obligations, privacy impact assessment, CPS 230 and CPS 234 evidence, and model risk policy. The design follows them as the spec reads them ([regulatory alignment](regulatory.md)), but each bank answers for its own.

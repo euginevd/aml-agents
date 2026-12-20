@@ -87,6 +87,7 @@ Each has five headings: Context, Decision, Why, Consequences and Status.
 | 0079 | [No AgentCore Harness](0079-no-agentcore-harness.md) | Agents | Accepted |
 
 | 0080 | [Agent roles and workload identities built here, inside the vended boundary](0080-app-roles.md) | Platform | Accepted |
+| 0081 | [Final remediation pass: fail closed, bind decisions, budget the alert](0081-final-remediation.md) | Security | Accepted |
 ## AgentCore building blocks
 
 Where each of the ten AgentCore blocks stands, and the record that decides it.
@@ -94,12 +95,12 @@ Where each of the ten AgentCore blocks stands, and the record that decides it.
 | Block | Used | How | Records |
 | --- | --- | --- | --- |
 | Runtime | Yes | One runtime per agent, its own container, role and subnets | [0056](0056-agent-runtime.md), [0064](0064-runtime-wiring.md) |
-| Memory | Short-term only | One session per case, events expire after 30 days. No long-term memory, so one customer's facts can't surface in another's case | [0016](0016-memory.md) |
+| Memory | No | The landing zone vends it, but no agent uses it and the agent roles can't reach it: each step gets its context from the workflow, so nothing carries across cases | [0016](0016-memory.md), [0081](0081-final-remediation.md) |
 | Gateway | Yes | Every agent tool behind one Lambda target on the vended gateway | [0062](0062-gateway-target.md) |
 | Identity | Workload identities only | A workload identity and role per agent, built here inside the vended boundary; scope and the analyst ride in the run grant, so no token vault | [0076](0076-identity.md), [0080](0080-app-roles.md), [0049](0049-run-grants.md) |
 | Code Interpreter | No | Fixed, tested calculation tools instead | [0077](0077-no-code-interpreter.md) |
 | Browser | No | Adverse media from a vetted screening API instead | [0078](0078-no-browser.md) |
 | Observability | Yes | Strands spans through OpenTelemetry, plus the run metrics and alarms | [0075](0075-observability.md), [0065](0065-monitoring.md) |
-| Policy | Yes, two layers | AgentCore Policy at the Gateway once the landing zone vends the engine, and the Cedar check in the tools Lambda | [0073](0073-gateway-policy.md) |
+| Policy | Yes, two layers | AgentCore Policy at the Gateway once the landing zone vends the engine (required, in `ENFORCE` mode, for prod), and the Cedar check in the tools Lambda | [0073](0073-gateway-policy.md), [0081](0081-final-remediation.md) |
 | Evaluations | Yes, online | Samples of live traces scored after deploy, beside the deploy gate | [0074](0074-online-evaluation.md), [0057](0057-eval-runner.md) |
 | Harness | No | Our own Strands harness, which enforces the limits and runs locally | [0079](0079-no-agentcore-harness.md), [0053](0053-agent-harness.md) |

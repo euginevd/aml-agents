@@ -2,6 +2,13 @@
 
 Things that went wrong or surprised us, so the next person or agent doesn't repeat them. Newest first. Each fix adds a line here in the same pull request, and a test that catches it where one can.
 
+## 2026-12-20: final remediation
+
+- A control that lives only in config can be configured away. Prod would have deployed with the Gateway's policy engine missing or in LOG_ONLY; plan and the pipeline now refuse both.
+- A guardrail the code passes is a guardrail the code can drop. Each agent role may now call a model only with its own pinned guardrail version, enforced by IAM.
+- "Bound to the draft" has to be checked on our side too. The workflow trusted the case system to match the approval to the draft hash and the assigned analyst; it now refuses a mismatch itself.
+- The double drafter dropped a weak sanctions name match from the draft and the Checker didn't notice. Omission needs its own check, not just fact and citation checks.
+
 ## 2026-12-19: app roles
 
 - Mocked providers can't tell you a role can't be created. The app made eleven IAM roles, but the vended deploy role had PowerUserAccess, which leaves out IAM, so the first real apply would have failed on every one. Check what the deploy role may do whenever the Terraform adds a resource type; `infra/scripts/check_roles.py` now holds every role to the app-role module.

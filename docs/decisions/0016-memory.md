@@ -21,4 +21,4 @@ AgentCore Memory keeps one session per case and expires events after 30 days.
 
 ## Status
 
-Accepted
+Accepted. The consequence is superseded by [0081](0081-final-remediation.md): no agent uses memory, and the agent roles have no access to it.

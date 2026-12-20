@@ -4,8 +4,12 @@
   "States": {
     "Intake": {
       "Type": "Task",
-      "Comment": "Validate the alert.assigned event, read the flags, start the trace.",
+      "Comment": "Validate the alert.assigned event, claim the alert for this execution, read the flags, start the trace.",
       "Resource": "${step_intake}",
+      "Parameters": {
+        "event.$": "$",
+        "execution.$": "$$.Execution.Name"
+      },
       "Retry": [
         {
           "ErrorEquals": [
@@ -26,11 +30,20 @@
       "Choices": [
         {
           "Variable": "$.mode",
+          "StringEquals": "duplicate",
+          "Next": "Duplicate"
+        },
+        {
+          "Variable": "$.mode",
           "StringEquals": "manual",
           "Next": "Manual"
         }
       ],
       "Default": "Triage"
+    },
+    "Duplicate": {
+      "Type": "Succeed",
+      "Comment": "Another execution already holds this alert and analyst: a repeated alert.assigned event changes nothing."
     },
     "Triage": {
       "Type": "Task",

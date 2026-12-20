@@ -26,6 +26,15 @@ class ToolDenied(Exception):
     """Raised only by `call_or_raise`, for workflow steps where a refusal must stop the step."""
 
 
+def _loggable(args: dict[str, Any]) -> dict[str, Any]:
+    """IDs and dates only. A cited value can be a name or a quoted note, so it stays out of the logs; the package
+    goes to the case system, not the log."""
+    out = {k: v for k, v in args.items() if k not in ("package", "task_token")}
+    if isinstance(out.get("source"), dict):
+        out["source"] = {k: v for k, v in out["source"].items() if k != "value"}
+    return out
+
+
 def allowed_tools(caller: str) -> list[str]:
     return WORKFLOW_TOOLS if caller == WORKFLOW else AGENT_TOOLS.get(caller, [])
 
@@ -61,7 +70,7 @@ class ToolGateway:
             "analyst": self.scope.analyst_id,
             "trace_id": self.scope.trace_id,
             "alert_id": self.scope.alert_id,
-            "args": {k: v for k, v in args.items() if k != "package"},
+            "args": _loggable(args),
         }
         result = self._call(name, args)
         record |= {

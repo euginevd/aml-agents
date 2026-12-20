@@ -30,6 +30,7 @@ variables {
   gateway_id               = "amla-prod-syd-tools-abc123def4"
   permissions_boundary_arn = "arn:aws:iam::222222222222:policy/amla-prod-boundary"
   memory_id                = "amla_prod_syd_memory-AbC123dEf4"
+  policy_engine_id         = "amla_prod_syd_tools_policy-abc123def4"
   tags = {
     app-code            = "amla", owner = "amla-owners", cost-centre = "cc-4521", environment = "prod"
     data-classification = "restricted", criticality = "important", repo = "amla"
@@ -50,6 +51,10 @@ run "every_operations_signal_has_an_alarm" {
   assert {
     condition     = aws_cloudwatch_metric_alarm.tool_denials.threshold == 0 && aws_cloudwatch_metric_alarm.tool_denials.period == 60
     error_message = "Any tool denial raises an alarm within a minute."
+  }
+  assert {
+    condition     = aws_cloudwatch_metric_alarm.decision_refused.threshold == 0 && aws_cloudwatch_metric_alarm.decision_refused.metric_name == "DecisionsRefused"
+    error_message = "A decision that doesn't match its run raises an alarm."
   }
   assert {
     condition     = length(aws_cloudwatch_metric_alarm.guardrail_spike) == 6
