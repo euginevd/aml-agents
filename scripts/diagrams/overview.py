@@ -240,7 +240,7 @@ text(M, 70, "AML agents: platform overview", 38, 700)
 text(
     M,
     104,
-    "Secure by design: the landing zone vends the accounts, this repo builds the agents on top, and an analyst makes every decision.",
+    "Secure by design: the landing zone vends the accounts, this repo builds the agents on top, and an analyst makes every case disposition decision.",
     17,
     500,
     SUB,
@@ -263,7 +263,7 @@ head(
     y1 + 40,
     "1",
     "Governed delivery",
-    "the first ServiceNow request the landing zone vended; every change since takes the same path",
+    "the first workload vended through ServiceNow; all subsequent infrastructure and agent changes follow governed delivery",
 )
 steps = [
     ("servicenow", "Request", True),
@@ -303,7 +303,7 @@ rows = [
             ("aws-vpc", "Private VPC", "Sydney subnets"),
             ("aws-iam-role", "Agent roles", "inside the boundary"),
             ("aws-agentcore", "AgentCore Gateway", "one front door"),
-            ("aws-bedrock", "Inference profile", "kept in Australia"),
+            ("aws-bedrock", "Inference profile", "Australian processing only"),
             ("aws-kms", "KMS key", "data at rest"),
         ],
     ),
@@ -311,12 +311,12 @@ rows = [
         "Six agents",
         "one Runtime each",
         [
-            ("aws-agentcore", "Triage", "Claude Haiku"),
-            ("aws-agentcore", "Diligence", "Claude Sonnet"),
-            ("aws-agentcore", "Transactions", "Claude Sonnet"),
-            ("aws-agentcore", "Screening", "Claude Sonnet"),
-            ("aws-agentcore", "Drafter", "Claude Sonnet"),
-            ("aws-agentcore", "Checker", "Claude Opus"),
+            ("aws-agentcore", "Triage", "Claude Haiku 5.5"),
+            ("aws-agentcore", "Diligence", "Claude Sonnet 5.5"),
+            ("aws-agentcore", "Transactions", "Claude Sonnet 5.5"),
+            ("aws-agentcore", "Screening", "Claude Sonnet 5.5"),
+            ("aws-agentcore", "Drafter", "Claude Sonnet 5.5"),
+            ("aws-agentcore", "Checker", "Claude Opus 5.5"),
         ],
     ),
     (
@@ -327,7 +327,7 @@ rows = [
             ("aws-agentcore", "Cedar policy", "checked outside the model"),
             ("aws-dynamodb", "Run grants", "scope per agent and round"),
             ("aws-bedrock", "Knowledge base", "AML program, AUSTRAC"),
-            ("aws-s3", "S3 Vectors", "no customer data"),
+            ("aws-s3", "S3 Vectors", "approved knowledge only;|no customer data"),
         ],
     ),
     (
@@ -350,11 +350,11 @@ rows = [
             ("aws-s3", "Artefacts", "prompts, flags, knowledge"),
             ("aws-ecr", "Agent images", "signed, scanned"),
             ("aws-cloudwatch", "Alarms", "dashboard, SMR deadline"),
-            ("aws-s3", "Melbourne copies", "within 15 minutes"),
+            ("aws-s3", "Melbourne copies", "15-minute replication target"),
         ],
     ),
 ]
-rowh = 112
+rowh = 122
 hdr = 96
 top = y2 + 62 + hdr
 h2 = 62 + hdr + len(rows) * rowh + 24
@@ -364,7 +364,7 @@ head(
     y2 + 40,
     "2",
     "AWS workload accounts",
-    "infra/   the same code in amla-dev, amla-test and amla-prod, one Terraform state each",
+    "infra/   the app uses what the landing zone vends, looked up by name, without changing it",
 )
 py = y2 + 62
 chh = h2 - 82
@@ -372,7 +372,7 @@ cx = px + lw
 rect(cx + 5, py, colw - 10, chh, "#FFF6E8", "#EDC27E", 10, None, 1.6)
 img("aws", cx + 24, py + 16, 44)
 text(cx + 80, py + 44, "AWS", 24, 700)
-text(cx + 80, py + 70, "Bedrock AgentCore, Step Functions, Bedrock", 14, 500, SUB)
+text(cx + 80, py + 70, "amla-dev, amla-test and amla-prod, one Terraform state each", 14, 500, SUB)
 rx = cx + colw - 24
 for lab in ["Melbourne", "Sydney"]:
     w_ = len(lab) * 7.6 + 40
@@ -381,7 +381,7 @@ for lab in ["Melbourne", "Sydney"]:
     o.append(f'<circle cx="{rx + 15}" cy="{py + 40}" r="4" fill="{TEAL}"/>')
     text(rx + 26, py + 45, lab, 14, 600)
     rx -= 8
-text(cx + colw - 24, py + 76, "built in Sydney, copies in Melbourne", 14, 500, SUB, "end")
+text(cx + colw - 24, py + 76, "primary and recovery regions", 14, 500, SUB, "end")
 for r, (a, b, cells) in enumerate(rows):
     ry = top + r * rowh
     o.append(f'<line x1="{px}" y1="{ry - 6}" x2="{px + lw - 18}" y2="{ry - 6}" stroke="{RULE}"/>')
@@ -390,25 +390,34 @@ for r, (a, b, cells) in enumerate(rows):
         text(px + 4, ry + 14, "VENDED" if r == 0 else "BUILT HERE", 14, 600, TEAL, mono=True, ls="0.4")
     text(px + 4, ry + 40, a, 19, 700)
     text(px + 4, ry + 64, b, 16, 500, SUB)
+    if a == "Workflow":
+        text(px + 4, ry + 86, "→ see workflow image", 14, 600, TEAL)
     cell = (colw - 48) / 6
     for k, (h, t, s) in enumerate(cells):
         mx = cx + 24 + cell * k + cell / 2
         img(h, mx - 22, ry + 6, 44)
         text(mx, ry + 72, t, 16, 600, INK, "middle")
-        text(mx, ry + 93, s, 14, 500, SUB, "middle")
+        for j, part in enumerate(s.split("|")):
+            text(mx, ry + 93 + j * 18, part, 14, 500, SUB, "middle")
 line(dx, y1 + h1, dx, y2 - 4)
 _t = "Keyless deploy (OIDC)"
 tag(dx - 14 - (len(_t) * 7.8 + 18), y1 + h1 + 16, _t, anchor="start", mono=False, size=14)
 
 # 3 Secure by design (left) and 4 The bank (right)
 y3 = y2 + h2 + 64
-h3 = 488
+h3 = 554
 gap = 24
 w3 = 1130
 x4 = M + w3 + gap
 w4 = W - M - x4
 rect(M, y3, w3, h3, TINT, TEAL, 10, None, 1.6)
-head(M + 20, y3 + 40, "3", "Secure by design", "agents propose, people decide; every control is in code or IAM")
+head(
+    M + 20,
+    y3 + 40,
+    "3",
+    "Secure by design",
+    "agents propose, people decide; security controls enforced outside the model",
+)
 gx3 = M + w3 / 2
 dots(gx3, y3 - 4, gx3, y2 + h2 + 6)
 tag(gx3 + 12, y2 + h2 + 18, "applies to every account", anchor="start", mono=False, size=14, fill=PAPER)
@@ -427,15 +436,15 @@ gc = [
     ),
     (
         "bot",
-        "Untrusted in and out",
+        "Untrusted inputs and outputs",
         "decisions 0050, 0081",
-        ["Records quoted as data, guardrails on", "every call, facts checked in code."],
+        ["Records quoted as data, guardrails on", "every model call, facts checked in code."],
     ),
     (
         "key",
         "Keyless everywhere",
         "decisions 0076, 0080",
-        ["Each agent has its own workload", "identity and role. No stored keys."],
+        ["Each agent has its own workload", "identity and role. No long-lived", "workload credentials."],
     ),
     (
         "noweb",
@@ -447,14 +456,19 @@ gc = [
         "archive",
         "Evidence by default",
         "decision 0061",
-        ["Every tool call, model call and", "decision, locked for seven years."],
+        ["Tool calls, model interactions and", "decisions recorded in immutable", "audit storage for seven years."],
     ),
-    ("stop", "Kill switch", "decision 0066", ["One run stops every agent; open", "alerts go to the analyst by hand."]),
+    (
+        "stop",
+        "Kill switch",
+        "decision 0066",
+        ["Stops new agent execution at the", "next step. Run grants end with each", "step; alerts go to the analyst."],
+    ),
     ("spec", "Prompts in Git", "decision 0009", ["Reviewed by pull request, published", "as numbered versions."]),
     ("scale", "Control mappings", "docs/guides/regulatory.md", None),
 ]
 cw3 = (w3 - 40 - 2 * 14) / 3
-ch3 = 126
+ch3 = 148
 for i, (k, t, pth_, ls) in enumerate(gc):
     x = M + 20 + (i % 3) * (cw3 + 14)
     y = y3 + 62 + (i // 3) * (ch3 + 14)
@@ -472,7 +486,7 @@ for i, (k, t, pth_, ls) in enumerate(gc):
         fx = x + 16
         for s_ in ["Privacy Act", "OWASP LLM"]:
             fx += chip(fx, y + 98, s_, fill=TINT, stroke=TBOR, col=TEAL, mono=False) + 6
-        text(fx + 6, y + 115, "aligned only", 14, 500, SUB)
+        text(x + 16, y + 138, "No compliance certification implied.", 14, 500, SUB)
     else:
         for j, l in enumerate(ls):
             text(x + 16, y + 82 + j * 21, l, 16, 500, INK if j == 0 else SUB)
@@ -524,7 +538,7 @@ svg = wrap(
     W,
     H,
     "AML agents: platform overview",
-    "Secure by design AML agents on AWS. 1 Governed delivery: the first ServiceNow request the landing zone vended, then every change takes one path: request with business approval, account vending by the landing zone, pull request, checks and evals, review and merge, then a keyless deploy through GitHub Actions and OIDC with a person approving prod. 2 AWS workload accounts amla-dev, amla-test and amla-prod, built in Sydney with copies in Melbourne. Vended by the landing zone and looked up by name: the account, a private VPC, agent roles inside the permissions boundary, AgentCore Gateway, the inference profile and the KMS key. Built here: six agents on AgentCore Runtime (Triage on Claude Haiku, Diligence, Transactions, Screening and Drafter on Claude Sonnet, Checker on Claude Opus); nine read-only tools in Lambda on the Gateway with Cedar policy and run grants in DynamoDB; a Bedrock knowledge base on S3 Vectors; an EventBridge intake, Step Functions with a Lambda per step, Bedrock Guardrails, versioned prompts and AppConfig flags with a kill switch; an audit record under seven-year object lock, artefacts, signed agent images in ECR, CloudWatch alarms and Melbourne copies. 3 Secure by design: the analyst decides, least privilege, untrusted input and output, keyless identities, private by default, evidence by default, a kill switch, prompts in Git, and control mappings aligned to the AML/CTF Act, CPS 230, CPS 234, the Privacy Act and the OWASP Top 10 for LLM applications. 4 The bank: the case system, core banking, customer and KYC and screening systems, the analyst, compliance officer, Entra ID and code owners, reached only through the Gateway over the private network.",
+    "Secure by design AML agents on AWS. 1 Governed delivery: the first workload vended through ServiceNow; all subsequent infrastructure and agent changes follow governed delivery: request with business approval, account vending by the landing zone, pull request, checks and evals, review and merge, then a keyless deploy through GitHub Actions and OIDC with a person approving prod. 2 AWS workload accounts amla-dev, amla-test and amla-prod, built in Sydney with copies in Melbourne. Vended by the landing zone and looked up by name: the account, a private VPC, agent roles inside the permissions boundary, AgentCore Gateway, the inference profile and the KMS key. Built here: six agents on AgentCore Runtime (Triage on Claude Haiku 5.5, Diligence, Transactions, Screening and Drafter on Claude Sonnet 5.5, Checker on Claude Opus 5.5, all on Australian inference profiles); nine read-only tools in Lambda on the Gateway with Cedar policy and run grants in DynamoDB; a Bedrock knowledge base on S3 Vectors; an EventBridge intake, Step Functions with a Lambda per step, Bedrock Guardrails, versioned prompts and AppConfig flags with a kill switch; an audit record under seven-year object lock, artefacts, signed agent images in ECR, CloudWatch alarms and Melbourne copies. 3 Secure by design, with security controls enforced outside the model: the analyst makes every case disposition decision, least privilege, untrusted inputs and outputs, keyless identities, private by default, evidence by default, a kill switch, prompts in Git, and control mappings, with no compliance certification implied, to the AML/CTF Act, CPS 230, CPS 234, the Privacy Act and the OWASP Top 10 for LLM applications. 4 The bank: the case system, core banking, customer and KYC and screening systems, the analyst, compliance officer, Entra ID and code owners, reached only through the Gateway over the private network.",
 )
 svg = svg.replace(
     "format('woff2');}</style>",

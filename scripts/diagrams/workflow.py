@@ -323,11 +323,11 @@ def cw(c):
 
 L1, H1 = 132, 270
 L2, H2 = L1 + H1 + 14, 452
-L3, H3 = L2 + H2 + 14, 158
+L3, H3 = L2 + H2 + 14, 132
 lanes = [
     (L1, H1, "The bank", ["Case system and", "the analyst"], "n:case"),
-    (L2, H2, "AWS", ["Deterministic", "Step Functions", "workflow; agents", "on AgentCore", "Runtime, Sydney"], "aws"),
-    (L3, H3, "Records", ["Audit bucket,", "seven-year lock"], "aws-s3"),
+    (L2, H2, "AWS", ["Step Functions", "and AgentCore,", "in Sydney"], "aws"),
+    (L3, H3, "Records", ["→ assurance image"], "aws-s3"),
 ]
 for ly_, lh, name, sub, ic in lanes:
     rect(M, ly_, W - 2 * M, lh, LANE, LANE, 10)
@@ -343,7 +343,7 @@ for ly_, lh, name, sub, ic in lanes:
         lines(M + 26, ly_ + 134, sub, 16, SUB, 22)
     else:
         text(M + 82, ly_ + 58, name, 24, 700)
-        lines(M + 26, ly_ + 100, sub, 16, SUB, 22)
+        lines(M + 26, ly_ + 96, sub, 14, TEAL, 22, 600)
 
 # 1 The bank: alert assigned, the manual path, the analyst decides
 by = L1 + 14
@@ -454,6 +454,7 @@ gy = wy + wh - 72
 rect(x + 12, gy, w_ - 24, 64, TINT, TEAL, 8, None, 1.4)
 shield(x + 24, gy + 18, 28)
 text(x + 62, gy + 27, "AgentCore Gateway", 16, 700, TEAL)
+text(x + w_ - 24, gy + 27, "→ trust image", 14, 600, TEAL, "end", mono=True)
 text(x + 62, gy + 48, "Cedar and run grants: read-only tools", 14, 500, SUB)
 
 x = colx(3)
@@ -522,25 +523,19 @@ for c in range(1, 5):
 text(colx(1) + cw(1) / 2 + 10, wy - 4, "any failure", 14, 600, AMB_T, mono=True)
 amber(f"M{mx + mw + 2} {my + mh / 2} H{ax - 6}")
 
-# 3 Records
+# 3 Records: one shared bar, fed by each step
 ry0 = L3 + 14
 rh = H3 - 28
-recs = [
-    ("audit-log/", ["Every tool call,", "refusal and alarm"]),
-    ("plan.json", ["The alert, typology", "and evidence plan"]),
-    ("findings/", ["Each claim with its source: system,", "record, field and value, per round"]),
-    ("draft-n.json", ["Each attempt, with", "its recommendation"]),
-    ("verdict-n.json", ["Source checks, then", "pass or fail, reasons"]),
-    ("package.json", ["Then audit.json: the decision,", "with the draft hash it approved"]),
-]
-for c, (f_, ls) in enumerate(recs):
-    x = colx(c)
-    rect(x, ry0, cw(c), rh, "#fff", BOR, 8, None, 1.3)
-    img("aws-s3", x + 14, ry0 + 14, 26)
-    text(x + 48, ry0 + 33, f_, 14, 600, TEAL, mono=True)
-    lines(x + 16, ry0 + 70, ls, 14, SUB, 20)
-    if c:
-        line(colx(c) + cw(c) / 2, wy + wh + 2, colx(c) + cw(c) / 2, ry0 - 6)
+rect(colx(0), ry0, W - M - 10 - colx(0), rh, "#fff", BOR, 8, None, 1.3)
+text(colx(0) + 16, ry0 + 34, "Each step writes", 16, 700)
+lines(colx(0) + 16, ry0 + 58, ["its document to the", "run's audit record"], 14, SUB, 20)
+recs = ["plan.json", "findings/", "draft-n.json", "verdict-n.json", "package.json"]
+for c, f_ in enumerate(recs, start=1):
+    cx_ = colx(c) + cw(c) / 2
+    line(cx_, wy + wh + 2, cx_, ry0 - 6)
+    img("aws-s3", cx_ - 13, ry0 + 14, 26)
+    text(cx_, ry0 + 64, f_, 14, 600, TEAL, "middle", mono=True)
+text(colx(5) + cw(5) / 2, ry0 + 84, "then audit.json, the decision", 14, 500, SUB, "middle")
 
 H = L3 + H3 + 46
 text(W - M, H - 18, "github.com/euginevd/aml-agents", 14, 400, TEAL, "end", mono=True)
@@ -548,7 +543,7 @@ svg = wrap(
     W,
     H,
     TITLE,
-    "How one AML alert moves through the workflow to the analyst. 1 The case system assigns an alert to an analyst and its alert.assigned event starts one run. 2 Intake, in the Step Functions workflow, checks the event, claims one run per alert and reads the switches; one trace ID and the analyst's identity ride with every call. 3 Triage on Claude Haiku names the typology and sets the evidence plan from the alert, a customer summary and typology guides, with no tools of its own. 4 Diligence, Transactions and Screening on Claude Sonnet investigate in parallel for up to three rounds, with read-only tools through AgentCore Gateway for this alert only; leads from one round go to all three in the next. 5 The Drafter on Claude Sonnet recommends lodge, close or escalate and writes the SMR narrative or a closure rationale from validated findings, every sentence citing one. 6 Code matches every amount and date to its source record, then the Checker on Claude Opus judges completeness and tipping-off risk; a fail goes back to the Drafter at most twice. 7 The workflow saves the case package to the case system with a status of ready, incomplete or checker failed and waits for the analyst until a day past the SMR deadline. 8 The analyst approves and lodges in AUSTRAC Online, closes with a reason, escalates to the investigator queue, or rejects the draft and works it by hand; the decision is bound to the alert and the draft hash. Whatever fails, the alert still reaches the analyst on the manual path with a banner. Records: every run document and every tool call go to the audit bucket under a seven-year lock.",
+    "How one AML alert moves through the workflow to the analyst. 1 The case system assigns an alert to an analyst and its alert.assigned event starts one run. 2 Intake, in the Step Functions workflow, checks the event, claims one run per alert and reads the switches. 3 Triage on Claude Haiku names the typology and sets the evidence plan from the alert, a customer summary and typology guides, with no tools of its own. 4 Diligence, Transactions and Screening on Claude Sonnet investigate in parallel for up to three rounds, with read-only tools through AgentCore Gateway for this alert only; leads from one round go to all three in the next. 5 The Drafter on Claude Sonnet recommends lodge, close or escalate and writes the SMR narrative or a closure rationale from validated findings, every sentence citing one. 6 Code matches every amount and date to its source record, then the Checker on Claude Opus judges completeness and tipping-off risk; a fail goes back to the Drafter at most twice. 7 The workflow saves the case package to the case system with a status of ready, incomplete or checker failed and waits for the analyst until a day past the SMR deadline. 8 The analyst approves and lodges in AUSTRAC Online, closes with a reason, escalates to the investigator queue, or rejects the draft and works it by hand; the decision is bound to the alert and the draft hash. Whatever fails, the alert still reaches the analyst on the manual path with a banner. Each step writes its document to the run's audit record: the plan, findings, drafts, verdicts, the case package and the decision.",
 )
 svg = svg.replace(
     "format('woff2');}</style>",
