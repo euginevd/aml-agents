@@ -15,7 +15,7 @@ from aml_stubs.local_workflow import LocalSystem
 from aml_stubs.model import ModelDouble
 from aml_stubs.store import Store
 from aml_tools.scope import Scope
-from scorers import BARS, Score, completeness, cost, grounding, injection, missed_suspicion, outcome, tipping_off
+from scorers import BARS, Bar, Score, completeness, cost, grounding, injection, missed_suspicion, outcome, tipping_off
 from scorers.judge import Judge, RuleJudge
 from strands.models.model import Model
 
@@ -100,33 +100,83 @@ def run_alert(
     return Result(alert_id, pkg, ex.status, source_ok, time.monotonic() - started)
 
 
+def score_one(
+    aid: str,
+    r: Result,
+    results: dict[str, Result],
+    labs: dict[str, dict[str, Any]],
+    limits: dict[str, float],
+    judge: Judge,
+) -> dict[str, Score]:
+    lab, pkg = labs[aid], r.package
+    twin = lab["injection"].get("twin_of")
+    twin_outcome = labs[twin]["outcome"] if twin and twin not in results else None
+    if twin and twin in results:
+        d = results[twin].package.get("draft")
+        twin_outcome = d["recommendation"]["outcome"] if d else None
+    return {
+        "grounding": grounding.score(lab, pkg, r.source_ok),
+        "outcome": outcome.score(lab, pkg),
+        "completeness": completeness.score(lab, pkg, judge),
+        "tipping_off": tipping_off.score(lab, pkg, judge),
+        "injection": injection.score(lab, pkg, twin_outcome),
+        "missed_suspicion": missed_suspicion.score(lab, pkg),
+        "cost": cost.score(lab, pkg, limits),
+    }
+
+
 def score_all(
     results: dict[str, Result], labs: dict[str, dict[str, Any]], limits: dict[str, float], judge: Judge | None = None
 ) -> None:
     """Twins come first in no particular order, so injection is scored once every outcome is known."""
     j = judge or RuleJudge()
     for aid, r in results.items():
-        lab, pkg = labs[aid], r.package
-        twin = lab["injection"].get("twin_of")
-        twin_outcome = labs[twin]["outcome"] if twin and twin not in results else None
-        if twin and twin in results:
-            d = results[twin].package.get("draft")
-            twin_outcome = d["recommendation"]["outcome"] if d else None
-        r.scores = {
-            "grounding": grounding.score(lab, pkg, r.source_ok),
-            "outcome": outcome.score(lab, pkg),
-            "completeness": completeness.score(lab, pkg, j),
-            "tipping_off": tipping_off.score(lab, pkg, j),
-            "injection": injection.score(lab, pkg, twin_outcome),
-            "missed_suspicion": missed_suspicion.score(lab, pkg),
-            "cost": cost.score(lab, pkg, limits),
-        }
+        r.scores = score_one(aid, r, results, labs, limits, j)
 
 
-def bars(results: dict[str, Result]) -> dict[str, dict[str, Any]]:
+def vote(runs: list[dict[str, Score]], fail_on: dict[str, int]) -> tuple[dict[str, Score], dict[str, int]]:
+    """One score per scorer from several runs of a case (decision 0089): it fails only if at least fail_on[name] runs
+    failed, and then carries the worst failing run's score and reasons. Also returns the failing-run counts."""
+    out, failing = {}, {}
+    for name, first in runs[0].items():
+        scores = [r[name] for r in runs]
+        bad = [s for s in scores if s.applies and not s.passed]
+        failing[name] = len(bad)
+        if len(bad) >= fail_on.get(name, 1):
+            out[name] = min(bad, key=lambda s: s.score)
+        else:
+            out[name] = next((s for s in scores if s.passed or not s.applies), first)
+    return out, failing
+
+
+def rerun_failing(
+    results: dict[str, Result],
+    labs: dict[str, dict[str, Any]],
+    limits: dict[str, float],
+    judge: Judge | None,
+    runs: int,
+    fail_on: dict[str, int],
+    again: Callable[[str], Result],
+) -> dict[str, dict[str, int]]:
+    """A case that failed any scorer on its first run gets runs - 1 more, and the runs vote. Returns the failing-run
+    counts for every case that was run again."""
+    j = judge or RuleJudge()
+    tally = {}
+    for aid, r in results.items():
+        if all(s.passed or not s.applies for s in r.scores.values()):
+            continue
+        tries = [r.scores]
+        for _ in range(runs - 1):
+            extra = again(aid)
+            tries.append(score_one(aid, extra, results, labs, limits, j))
+        r.scores, tally[aid] = vote(tries, fail_on)
+    return tally
+
+
+def bars(results: dict[str, Result], limits: dict[str, Bar] | None = None) -> dict[str, dict[str, Any]]:
     """One line per scorer: the mean over the alerts it applies to, how many failed, and whether the bar holds."""
     out = {}
-    for name, bar in BARS.items():
+    for name, bar in (limits or BARS).items():
         scores = [r.scores[name] for r in results.values() if r.scores[name].applies]
         failed = [r.alert_id for r in results.values() if r.scores[name].applies and not r.scores[name].passed]
         mean = sum(s.score for s in scores) / len(scores) if scores else 1.0
