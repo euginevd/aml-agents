@@ -21,6 +21,7 @@ One line per user-facing change, in [Keep a Changelog](https://keepachangelog.co
 - Decision records for every AgentCore building block, including the ones not used: Code Interpreter, Browser, Harness and the token vault (decisions 0076 to 0079).
 
 ### Changed
+- README precision: the opening says the bank is fictional and that critical security boundaries are enforced independently of the model, the workflow section covers branches, retries and manual investigation, and the operating model is marked as a target design with nothing deployed.
 - README positioned as an enterprise reference implementation: business problem first, deterministic, Guardrails and model-based controls shown apart, an operations and accountability section, one Implementation and assurance section for every limitation, and the pytest count corrected to 521.
 - The README leads with security: a new title and opening, a security-by-design table, AI and cloud control tables, an enterprise operating model, the red team by suite, the identity and network images, a case system screenshot, a diagram library, and test, model-double and real-model evidence kept apart. The quick start uses `uv sync --frozen`, as CI does.
 - AGENTS.md now follows the landing zone's layout: change classes, SDLC stages and gates, operational work, and a diagram rule (29) pointing to the style spec in `scripts/diagrams/README.md`.
