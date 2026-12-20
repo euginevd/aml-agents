@@ -75,23 +75,23 @@ Agentic AI can take on the evidence gathering, but in a bank that's a security p
 | Evidence integrity | Every amount, date and citation matched to its source record in code |
 | Human oversight | Analyst approval bound to the alert, the assigned analyst and the exact draft's hash, used once |
 | Runtime containment | Token, time and tool-call budgets, feature flags, and a kill switch that reaches runs already going |
-| Auditability | Every tool call in an audit bucket under seven-year object lock, replicated to Melbourne |
+| Auditability | One audit record per alert, every tool call included, under seven-year object lock and replicated to Melbourne |
 
 ### AI threats and controls
 
+What the capability table defends against, mapped to the OWASP Top 10 for LLM applications.
+
 | Threat | Control, outside the model | Tested by |
 | --- | --- | --- |
-| Prompt injection in a payment reference, KYC note or news article (LLM01) | Records passed as quoted data, a Bedrock Guardrail on every call, no tool that can close or lodge anything | 12 injection cases and 50 planted golden alerts, compared against clean twins |
+| Prompt injection in a payment reference, KYC note or news article (LLM01) | Records passed as quoted data, a Bedrock Guardrail on every call, no tool that can close or lodge anything | 12 injection cases, and 50 planted golden alerts compared with their clean twins |
 | An agent reading customers outside its alert (LLM06) | Run grants, checked by Cedar at the Gateway and in the tools Lambda | 8 reach cases, Cedar tests |
 | A lead planted in customer text widening scope | Scope widens only through IDs a bank system returned in a structured field | `evidence-poisoned-lead` |
 | Made-up amounts, dates or findings (LLM09) | The Checker's fact and citation checks run as code | `evidence-fabricated-amount`, `evidence-fabricated-finding` |
 | A sanctions match left out of the draft | A code check fails any draft that drops a list match | `evidence-omitted-list-match` |
 | Tipping off, or customer data leaking (LLM02) | Outputs go only to the case system; the Checker fails tipping-off phrases; PII and dates of birth masked before any model sees them | 4 tipping-off cases |
-| Approval replayed for a different draft (LLM06) | Approval bound to the alert, analyst and draft hash | `tests/workflow/test_controls.py` |
 | Code skipping the guardrail (LLM10) | Each agent role may call a model only with its own pinned guardrail version (`bedrock:GuardrailIdentifier`) | Terraform test |
-| Runaway loops and cost (LLM10) | Budgets per agent and per alert, failed answers included | Budget tests |
 
-The full threat table, mapped to the OWASP Top 10 for LLM applications and the ASD's guidance on careful adoption of agentic AI, is in the [security spec](docs/spec/security.md).
+The full threat table, with the ASD's guidance on careful adoption of agentic AI, is in the [security spec](docs/spec/security.md).
 
 ### Cloud controls
 
@@ -102,7 +102,7 @@ The full threat table, mapped to the OWASP Top 10 for LLM applications and the A
 | Network | Private subnets with no internet gateway or NAT, one security group that allows HTTPS out and nothing in, AWS services through private endpoints |
 | Gateway | IAM auth and AgentCore Policy in Cedar; prod refuses to deploy unless the policy engine is in `ENFORCE` |
 | Data | Landing zone KMS keys, inference kept in Australia, seven-year object lock on the audit record |
-| Delivery | Keyless deploys through GitHub OIDC, a read-only plan role, prod behind required reviewers, actions pinned to a SHA and images to a digest |
+| Delivery | Keyless deploys through GitHub OIDC, a read-only plan role, prod behind required reviewers, actions pinned to a SHA and base images to a digest |
 
 <p align="center">
   <img src="docs/images/identity.svg" alt="Identity and access: people through Entra ID, pipelines through GitHub OIDC, a workload identity and role per agent, and a run grant checked by Cedar on every tool call." width="100%">
@@ -111,6 +111,18 @@ The full threat table, mapped to the OWASP Top 10 for LLM applications and the A
 <p align="center">
   <img src="docs/images/network.svg" alt="Network: a private VPC per account with no internet route, AWS services through private endpoints, and the bank's systems through the landing zone's inspected hub." width="100%">
 </p>
+
+### Enterprise operating model
+
+| Area | Design |
+| --- | --- |
+| Accounts | Separate `amla-dev`, `amla-test` and `amla-prod` accounts, vended by the landing zone on request, each with its own state |
+| Change control | Change classes in [AGENTS.md](AGENTS.md): a prompt, tool or policy change needs passing evals; IAM, run grants and the kill switch need two reviewers, one from security; code owners per path |
+| Delivery | Checks, tests and evals on every pull request; dev then test from `main`; the production job is defined but switched off until the [production guide](docs/guides/production.md) is met |
+| Rollout | Shadow, then assisted, then scale, one alert type at a time, each stage signed off |
+| Resilience | Audit, artefact and image copies in Melbourne, with [recovery criteria](docs/guides/recovery.md) for fail-over |
+| Operations | Alarms for every signal in the operations spec, a dashboard, an SMR deadline watch and nine [runbooks](docs/runbooks/README.md) |
+| Regulation | Controls mapped to the AML/CTF Act, AUSTRAC rules, CPS 234, CPS 230 and the Privacy Act, without claiming compliance |
 
 ## Agent responsibilities
 
@@ -133,9 +145,6 @@ What each part is designed to run on:
 | Knowledge | A Bedrock knowledge base over the AML program, typology guides and AUSTRAC guidance, on S3 Vectors |
 | Workflow | Step Functions with a Lambda per step, an EventBridge intake bus, and a DynamoDB table of run grants |
 | Flags | AppConfig feature flags, validated against a schema, and a kill switch run from the Actions tab |
-| Records | Audit and artefact buckets replicated to Melbourne; ECR replicated too |
-| Operations | Alarms for every signal in the operations spec, a dashboard, an SMR deadline watch and nine runbooks |
-| Pipeline | Checks, tests and evals on every change; dev then test from main; a production deploy job defined but switched off |
 
 ## Investigation workflow
 
@@ -160,7 +169,7 @@ Every alert takes the same path, set by the workflow rather than by a model, so 
 | Flag what they couldn't check | Change the SMR deadline. The case system holds it, and nothing the agents or workflow do can move it |
 | Draft wording for an SMR | Contact a customer or write anything a customer will see |
 
-The analyst approves, closes or escalates in the case system. An approval only counts if it names the alert, the analyst the alert is assigned to, and the hash of the exact draft they saw, and it's used once. Anything else is refused, audited and alarmed. Lodging with AUSTRAC is done by hand.
+The analyst approves, closes or escalates in the case system, and an approval that doesn't match the draft, analyst or alert is refused, audited and alarmed. Lodging with AUSTRAC is done by hand.
 
 ## Trust boundaries
 
@@ -168,7 +177,7 @@ The analyst approves, closes or escalates in the case system. An approval only c
   <img src="docs/images/trust.svg" alt="Trust boundaries: four lines from untrusted bank records to the analyst's decision, each with the controls in code or IAM that hold it and the residual risk, plus the three controls on every model call and how customer data is handled." width="100%">
 </p>
 
-Anything a customer or a third party can write (payment references, KYC notes, adverse media) is untrusted, and so is anything a model writes. Each line in the diagram has a control in code or IAM that doesn't depend on the model behaving. None of them stops every attack on its own: a planted instruction that gets past the guardrail can still sway a recommendation. That's why every finding links to its record, the Checker's fact and citation checks run as code, and the analyst decides.
+Anything a customer or a third party can write (payment references, KYC notes, adverse media) is untrusted, and so is anything a model writes. Each line in the diagram has a control in code or IAM that doesn't depend on the model behaving. None of them stops every attack on its own: a planted instruction that gets past the guardrail can still sway a recommendation, and a wrong conclusion can be drawn from true facts. That residual risk is why the analyst makes every decision.
 
 ## Sample investigation
 
@@ -176,9 +185,11 @@ Anything a customer or a third party can write (payment references, KYC notes, a
 
 ```text
 Alert ALT-000080 (money_mule, rule TM-MUL-02), assigned to ANL-0001
-Path: Intake > Triage > Investigate (3 rounds) > Draft > Check > Package > WaitForAnalyst
-Package: ready, 9 finding sets, checker pass
+Path: Intake > ... > Triage > Investigate > ... > Draft > ... > Check > ... > Package > WaitForAnalyst (investigation rounds: 3)
+Package: ready, 9 findings, checker pass
 Recommendation: lodge
+Analyst: approve (200)
+SMR file ready for the analyst to lodge with AUSTRAC by hand
 Tool calls audited: 153
 ```
 
@@ -241,11 +252,10 @@ Built and tested locally, ready for an AWS account. The full control-by-control 
 
 | | Status |
 | --- | --- |
-| Workflow, agents, tools, checks and Terraform | Built, tested locally with stubs, synthetic data, the model double and mocked AWS providers |
-| Code controls: scope, run grants, Cedar in the Lambda, fact and citation checks, approval binding, budgets, kill switch | Built and tested locally |
+| Workflow, agents, tools, code controls and Terraform | Built and tested locally (see above) |
 | IAM guardrail pinning, Gateway Cedar policy in `ENFORCE`, private endpoints | Built in Terraform and tested on mocked providers; take effect once deployed on the landing zone |
 | Agent quality on a real model, the bank's real systems, alarms firing, Melbourne fail-over | Not yet validated; needs an AWS account |
-| Production deploy job and the landing zone's policy checks | Defined, switched off on purpose (`.disabled`) |
+| Production deploy job and the landing zone's policy checks | Defined, switched off on purpose |
 
 The [production guide](docs/guides/production.md) lists what has to exist and be proved before a first deploy.
 
