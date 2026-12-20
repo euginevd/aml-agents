@@ -5,6 +5,7 @@ One line per user-facing change, in [Keep a Changelog](https://keepachangelog.co
 ## Unreleased
 
 ### Added
+- An enterprise view (`docs/images/enterprise.svg`, drawn by `scripts/diagrams/enterprise.py`): both repos and pipelines, what the landing zone vends and what this repo builds, the AWS organisation and the enterprise services, in a collapsed block under Architecture.
 - README reshaped to the outline shared with landing-zones: the problem, then the demo case record, a Start here table by role, one status table, and long tables folded away. `scripts/readme_counts.py` keeps the test and evaluation counts current, and `just check` fails when they drift.
 - `docs/README.md` (the docs by Diátaxis type and the conventions), `docs/roadmap.md`, `docs/glossary.md`, `docs/spec/dependencies.md` and a decision record template, as in landing-zones.
 - `just check-python`: lint, types, generated files and pytest without Terraform or Node.
