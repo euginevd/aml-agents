@@ -446,7 +446,7 @@ ew = 1010
 rect(M, y3, ew, h3, PAPER, MUTE, 12, "6 6", 1.6)
 head(M + 20, y3 + 42, "3", "Enterprise shared services", "run by the enterprise for every cloud")
 ENT = [
-    ("IDENTITY AND ACCESS", [("entra-id", "Identity", "Entra ID"), ("lock", "PAM, secrets", "CyberArk")]),
+    ("IDENTITY AND ACCESS", [("entra-id", "Identity", "Entra ID"), ("cyberark", "PAM, secrets", "CyberArk")]),
     (
         "DELIVERY",
         [
