@@ -1,7 +1,6 @@
 # 0082. Failed runs are redriven, agent calls wait for the step, and failed answers count
 
-- Area: Workflow
-- Date: 2026-12-20
+Dated 20 December 2026.
 
 ## Context
 
@@ -18,14 +17,8 @@ A review after decision 0081 found three places where the workflow didn't do wha
 3. The AgentCore client waits 840 seconds, under the Lambda's 900, and sends once. Throttling, service errors and failed connections read as `ModelUnavailable`, which the state machine retries. A read timeout isn't retried: the alert goes to the analyst as out of time.
 4. A failed answer carries its usage back, and the workflow adds it to the agent's and the alert's count.
 
-## Why
-
 Redrive needs no new code or permissions in the app, and keeps the one-run-per-alert control whole. Letting a new execution take over a failed one's claim would need the app to judge whether the old run is really dead.
 
 ## Consequences
 
 A run can be redriven for 14 days, and only on the definition it started with; past that the analyst works the alert by hand. When Triage's answer fails, the run goes manual and its package doesn't show those tokens, but no later step can spend against them. The timeout and the redrive haven't been tried on AWS.
-
-## Status
-
-Accepted

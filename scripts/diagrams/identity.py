@@ -5,7 +5,7 @@ usage: python3 scripts/diagrams/identity.py [out.svg], then scripts/diagrams/svg
 Style and sources: scripts/diagrams/README.md. Fonts are Geist (SIL OFL 1.1). Helpers as in overview.py.
 Facts come from infra/agents.tf, infra/roles.tf, infra/grants.tf, infra/gateway-policies.json, policies/cedar/,
 app/workflow (run grants and the decision check), app/tools (grant lookup, X-On-Behalf-Of), .github/workflows,
-CODEOWNERS, docs/intent.md (what the landing zone vends) and decisions 0049, 0067, 0073, 0076 and 0080.
+CODEOWNERS, docs/spec/dependencies.md (what the landing zone vends) and decisions 0049, 0067, 0073, 0076 and 0080.
 The platform side (Entra ID federation, PIM, emergency access) is the landing-zones identity image.
 """
 

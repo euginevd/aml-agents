@@ -1,28 +1,41 @@
-# Who approves what. The teams are placeholders for the fictional bank.
-# GitHub uses the last line that matches, so the catch-all comes first.
+# Who approves what (AGENTS.md section 2).
+# In a bank each section maps to the GitHub team named above it. In this public reference they all resolve to the repo owner.
+# The last matching pattern wins.
 
-*                        @bank/aml-agents
+# In a bank: @bank/aml-agents
+*                          @euginevd
 
-# The rules and the intent
-/AGENTS.md               @bank/aml-agents @bank/security
-/docs/intent.md          @bank/aml-compliance
-/.claude/                @bank/security
+# Intent and the rules everyone follows
+# In a bank: @bank/aml-compliance for intent; @bank/aml-agents and @bank/security for the rest
+/docs/intent.md            @euginevd
+/AGENTS.md                 @euginevd
+/docs/decisions/           @euginevd
+/.claude/                  @euginevd
 
 # What the agents are told, and how they're scored
-/app/agents/*/prompt.md  @bank/aml-model-owners
-/evals/                  @bank/aml-model-owners
-/app/agents/*/agent.yaml @bank/aml-model-owners
+# In a bank: @bank/aml-model-owners
+/app/agents/*/prompt.md    @euginevd
+/app/agents/*/agent.yaml   @euginevd
+/evals/                    @euginevd
 
 # AML policy knowledge and the report format
-/knowledge/              @bank/aml-compliance
-/schemas/smr.v1.json     @bank/aml-compliance
+# In a bank: @bank/aml-compliance
+/knowledge/                @euginevd
+/schemas/smr.v1.json       @euginevd
 
 # The kill switch and the other flags
-/flags/                  @bank/aml-agents @bank/aml-compliance
+# In a bank: @bank/aml-agents and @bank/aml-compliance
+/flags/                    @euginevd
 
 # Tool rules
-/policies/               @bank/security
+# In a bank: @bank/security
+/policies/                 @euginevd
 
 # Infrastructure and the pipeline
-/infra/                  @bank/platform
-/.github/                @bank/platform
+# In a bank: @bank/platform
+/infra/                    @euginevd
+/.github/                  @euginevd
+
+# Runbooks and operations
+# In a bank: @bank/aml-agents with @bank/sre
+/docs/runbooks/            @euginevd

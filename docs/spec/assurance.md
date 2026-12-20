@@ -1,5 +1,3 @@
-<!-- Generated from the spec's Assurance tab. The spec is the source of truth: change it there first, then here. -->
-
 # Assurance
 
 Evals, explainability, model risk, the audit trail, and the bank's AUSTRAC and APRA obligations.

@@ -29,7 +29,7 @@ flags:
     values: [shadow, assisted, scale]
     default: shadow
     owner: compliance
-    description: Matches the rollout in intent section 5. In shadow, analysts don't see drafts until they've decided.
+    description: Matches the rollout in docs/roadmap.md. In shadow, analysts don't see drafts until they've decided.
 
   alert_type_structuring_enabled: {type: boolean, default: true, owner: compliance, description: "Agents work structuring alerts."}
   alert_type_money_mule_enabled:

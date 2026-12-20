@@ -31,7 +31,7 @@
     },
     "rollout_stage": {
       "name": "rollout_stage",
-      "description": "Matches the rollout in intent section 5. In shadow, analysts don't see drafts until they've decided. Owner: AML/CTF compliance officer.",
+      "description": "Matches the rollout in docs/roadmap.md. In shadow, analysts don't see drafts until they've decided. Owner: AML/CTF compliance officer.",
       "attributes": {
         "value": {
           "constraints": {

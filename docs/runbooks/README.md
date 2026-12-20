@@ -1,7 +1,6 @@
 # Runbooks
 
-One page each, all on [the template](template.md) (spec Operations 6). Commands assume the environment's
-read-only role unless a step says break-glass; changes go through the pipeline.
+One page each, all on [the template](template.md) (spec Operations 6). Commands assume the environment's read-only role unless a step says break-glass; changes go through the pipeline.
 
 | Runbook | Use when |
 | --- | --- |
@@ -15,6 +14,4 @@ read-only role unless a step says break-glass; changes go through the pipeline.
 | [Rotate or revoke agent credentials](rotate-credentials.md) | An agent's identity may be compromised |
 | [Rebuild the knowledge base](rebuild-knowledge-base.md) | Retrieval returns stale or wrong guidance |
 
-Severity and first moves are in spec Operations 3. Any of these can be run by the on-call engineer; the ones that
-change behaviour in prod need the product owner's approval on the pull request, or the incident lead's in an
-emergency.
+Severity and first moves are in spec Operations 3. Any of these can be run by the on-call engineer; the ones that change behaviour in prod need the product owner's approval on the pull request, or the incident lead's in an emergency.

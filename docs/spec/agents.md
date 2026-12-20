@@ -1,5 +1,3 @@
-<!-- Generated from the spec's Agents tab. The spec is the source of truth: change it there first, then here. -->
-
 # Agents
 
 Which agents there are, how they're orchestrated, the tools each can use, and where a human signs off.
@@ -176,3 +174,27 @@ The workflow pauses with a Step Functions task token, held by the case system, u
 | Reject draft | The reason is recorded for evals; the analyst works the alert manually; the run ends |
 
 Approval is bound to the alert ID and the draft's hash, so it can't be reused. The deadline watch tells the analyst's team leader when an undecided alert is inside its escalation threshold: 12 hours left on a 24-hour terrorism financing deadline, one business day left otherwise (decision 0084); the task token times out one day after the deadline, leaving the alert open in the case system for manual work.
+
+## 11. Example alert
+
+Example: a salaried customer deposits about $9,500 in cash at three branches in one week, each just under the $10,000 reporting threshold, then wires the money overseas. This is called structuring.
+
+1. Transaction monitoring raises an alert in the case system; assigning it to an analyst starts the workflow.
+2. Triage names it as possible structuring and sets the evidence plan.
+3. In parallel: Diligence finds a salaried customer with no business income; Transactions finds three cash deposits under the threshold and an overseas wire; Screening finds no sanctions or PEP match.
+4. Drafter writes the SMR narrative from those findings, citing each transaction.
+5. Checker tests every amount and date against core banking, and that nothing could tip off the customer; a fail goes back to Drafter.
+6. The analyst approves and lodges the report in AUSTRAC Online, or closes the alert with a reason.
+7. One trace ID follows every step, from alert to decision.
+
+*From alert to decision: the human signs off at one point (Alert lifecycle · where the analyst signs off)*
+
+```mermaid
+flowchart LR
+  A[Alert raised] --> B[Assigned to analyst] --> C[Triage] --> D[Investigate x3] --> E[Drafter] --> F{Checker}
+  F -->|fail, up to twice| E
+  F -->|pass or failed twice| G((Analyst decides))
+  G --> H[Lodge in AUSTRAC Online]
+  G --> I[Close with reason]
+  G --> J[Escalate]
+```

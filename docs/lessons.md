@@ -2,6 +2,11 @@
 
 Things that went wrong or surprised us, so the next person or agent doesn't repeat them. Newest first. Each fix adds a line here in the same pull request, and a test that catches it where one can.
 
+## 2026-12-20: docs alignment
+
+- GitHub renders YAML front matter as a table at the top of the page. Keep owners in CODEOWNERS and index tables, and dates in git, as landing-zones does; a test now refuses front matter.
+- CODEOWNERS must name real users or teams. Placeholder teams like `@bank/...` make GitHub flag the file and request nobody; put the bank team in a comment instead.
+
 ## 2026-12-20: SMR deadlines and holidays
 
 - "Business day" is a legal term. Read its definition before counting: the AML/CTF Act's leaves out public and bank holidays in the place concerned, and the NSW bank holiday is not a public holiday.
@@ -34,6 +39,14 @@ Things that went wrong or surprised us, so the next person or agent doesn't repe
 - "Bound to the draft" has to be checked on our side too. The workflow trusted the case system to match the approval to the draft hash and the assigned analyst; it now refuses a mismatch itself.
 - The double drafter dropped a weak sanctions name match from the draft and the Checker didn't notice. Omission needs its own check, not just fact and citation checks.
 
+## 2026-12-20: independent audit
+
+- A fact check is only as strict as its loosest comparison. Matching a cited value as a substring of any list item let $500 pass against $5,000 and an empty value pass against anything. Compare amounts, dates and IDs as whole values; allow a fragment only for a long quoted passage.
+- Whatever widens scope needs a check outside the model. Leads only had to cite a finding, so a model could name any customer and the next round would read them. The harness now keeps only leads a tool returned in a structured field that round.
+- If the docs say a switch reaches runs already going, every step has to read it. The per-alert-type flags were read only at intake.
+- A cap on a list must say what it cut. Findings past 60 and checks not done past 10 were dropped silently, which breaks "nothing fails silently".
+- A credential scoped to a step should end with the step, not with a timer. Run grants now get deleted when the round ends; the table's TTL is the backstop.
+
 ## 2026-12-19: app roles
 
 - Mocked providers can't tell you a role can't be created. The app made eleven IAM roles, but the vended deploy role had PowerUserAccess, which leaves out IAM, so the first real apply would have failed on every one. Check what the deploy role may do whenever the Terraform adds a resource type; `infra/scripts/check_roles.py` now holds every role to the app-role module.
@@ -42,11 +55,3 @@ Things that went wrong or surprised us, so the next person or agent doesn't repe
 
 - A record that says "the platform enforces it" needs a resource behind it. The Cedar policy's comments said AgentCore Policy enforced it at the Gateway, but no engine was ever attached. Check each named service against the Terraform before trusting the docs.
 - Online evaluation reads spans, and an agent emits none unless something exports them. Strands traced every call into nothing until the image ran under `opentelemetry-instrument`.
-
-## 2026-12-20: independent audit
-
-- A fact check is only as strict as its loosest comparison. Matching a cited value as a substring of any list item let $500 pass against $5,000 and an empty value pass against anything. Compare amounts, dates and IDs as whole values; allow a fragment only for a long quoted passage.
-- Whatever widens scope needs a check outside the model. Leads only had to cite a finding, so a model could name any customer and the next round would read them. The harness now keeps only leads a tool returned in a structured field that round.
-- If the docs say a switch reaches runs already going, every step has to read it. The per-alert-type flags were read only at intake.
-- A cap on a list must say what it cut. Findings past 60 and checks not done past 10 were dropped silently, which breaks "nothing fails silently".
-- A credential scoped to a step should end with the step, not with a timer. Run grants now get deleted when the round ends; the table's TTL is the backstop.

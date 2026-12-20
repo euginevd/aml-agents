@@ -346,6 +346,7 @@ Each one is drawn from a script in [`scripts/diagrams/`](scripts/diagrams/README
 | [`schemas/`](schemas/) and [`flags/`](flags/) | Handoff, case package and SMR schemas; flag definitions, per-environment values and the kill switch |
 | [`evals/`](evals/) and [`tests/`](tests/) | The release gate (golden set, scorers, red team) and the unit, contract, integration and pipeline tests |
 | [`stubs/`](stubs/) and [`data/`](data/) | Simulated bank systems, the case system web app and the model double; the synthetic banking data generator |
+| [Docs index](docs/README.md) | Every page by type, and the docs conventions |
 | [Intent](docs/intent.md) | What this is for, and the rules it keeps. Everything else follows it |
 | [Spec](docs/spec/) | Agents, data, platform, security, assurance and operations |
 | [Decision records](docs/decisions/README.md) | Every design choice, including each place the spec was silent |
@@ -353,6 +354,10 @@ Each one is drawn from a script in [`scripts/diagrams/`](scripts/diagrams/README
 | [Runbooks](docs/runbooks/README.md) | Kill switch, roll back, replay, suspected injection or tipping off, fail-over and more |
 | [Lessons](docs/lessons.md) | Issues found during the build and the checks added so they don't recur |
 | [AGENTS.md](AGENTS.md) | Rules for people and coding agents working in the repository |
+
+## Companion project
+
+[landing-zones](https://github.com/euginevd/landing-zones) is the companion enterprise multi-cloud landing zone this app is built on. It vends the `amla` accounts, network, permissions boundary, AgentCore Gateway, KMS key and state bucket, and holds the guardrails and AI kill switch that apply here. What this repo needs from it is in [Dependencies](docs/spec/dependencies.md).
 
 ---
 

@@ -1,5 +1,3 @@
-<!-- Generated from the spec's Platform tab. The spec is the source of truth: change it there first, then here. -->
-
 # Platform
 
 The AWS build on the vended account: Bedrock AgentCore, models, network, the pipeline and the repo layout.
@@ -175,7 +173,7 @@ aml-agents/               starts from the landing zone's team-repo template
   tests/                  unit, contract, integration
   infra/                  Terraform, one state per environment
   flags/                  AppConfig flag definitions
-  docs/                   intent.md, decisions/, spec/, runbooks/, guides/
+  docs/                   README.md, intent.md, roadmap.md, glossary.md, decisions/, spec/, runbooks/, guides/
   .github/workflows/      the vended deploy workflow, extended
 ```
 
