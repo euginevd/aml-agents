@@ -27,7 +27,7 @@ This repo shows how I'd build agents to take on that legwork: gather the evidenc
 ## Architecture
 
 <p align="center">
-  <img src="docs/images/architecture.svg" alt="What it builds: one AWS account per environment, amla-dev, amla-test and amla-prod in Sydney. The landing zone vends the permissions boundary, a private VPC, AgentCore Gateway, memory, the inference profile, the KMS key and the state bucket; this repo builds the six agents with their roles and workload identities, tools, workflow, intake, run grants, guardrails and prompts, knowledge, flags, records and operations, with Melbourne copies of the records and images" width="100%">
+  <img src="docs/images/overview.svg" alt="AML agents: platform overview. 1 Governed delivery: the first ServiceNow request the landing zone vended, then request, vend accounts, pull request, checks and evals, review and merge, and a keyless deploy through OIDC. 2 AWS workload accounts amla-dev, amla-test and amla-prod, built in Sydney with copies in Melbourne: the account, private VPC, agent roles, AgentCore Gateway, inference profile and KMS key vended by the landing zone; six agents on AgentCore Runtime, nine read-only tools with Cedar policy and run grants, a knowledge base, the workflow, guardrails, prompts, flags, the audit record, images, alarms and Melbourne copies built here. 3 Secure by design controls. 4 The bank's systems and people, reached only through the Gateway" width="100%">
 </p>
 
 The accounts, network, permissions boundary, gateway, KMS key and state bucket come from the landing zone, looked up by name. The landing zone also vends AgentCore Memory; the agents don't use it, so nothing carries from one case to the next (decision 0081). This repo builds the app on top, in Sydney, with copies in Melbourne, including every IAM role and each agent's workload identity, all inside the vended boundary (decision 0080).
@@ -181,6 +181,7 @@ The local evals run on a model double whose rules were written against the gener
 | [`tests/`](tests/) | Unit, contract, integration and pipeline tests |
 | [`stubs/`](stubs/) | Stand-ins for the bank's systems and the case system web app, and the model double |
 | [`data/`](data/) | The synthetic bank generator |
+| [`scripts/diagrams/`](scripts/diagrams/) | The scripts, icons and fonts that draw the images in `docs/images/` |
 | [`docs/`](docs/) | [Intent](docs/intent.md), [decisions](docs/decisions/README.md), [spec](docs/spec/), [runbooks](docs/runbooks/README.md), [guides](docs/guides/) and [lessons](docs/lessons.md) |
 | [`AGENTS.md`](AGENTS.md) | Rules for coding agents |
 
@@ -194,7 +195,7 @@ The local evals run on a model double whose rules were written against the gener
 | [Guides](docs/guides/README.md) | Production, regulatory, evaluation, recovery and control status |
 | [Runbooks](docs/runbooks/README.md) | Kill switch, roll back, replay, suspected injection or tipping-off, fail-over and more |
 | [Lessons](docs/lessons.md) | What went wrong, so it doesn't again |
-| [Diagrams](docs/images/README.md) | The diagram sources and how to edit them |
+| [Diagrams](scripts/diagrams/README.md) | How the images are drawn, and their style |
 
 ---
 

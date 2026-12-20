@@ -50,6 +50,8 @@ ignore = ["S101"]
 "tests/**" = ["S603", "S607", "S311", "S105", "S106"]
 # A seeded generator wants a repeatable PRNG, not a secure one; scenario stories are long strings.
 "data/**" = ["S311", "E501"]
+# Diagram scripts hold long label strings and read their own icons and SVGs.
+"scripts/diagrams/**" = ["E501", "E741", "SIM115", "S314"]
 
 [tool.mypy]
 python_version = "3.12"

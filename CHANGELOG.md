@@ -17,6 +17,7 @@ One line per user-facing change, in [Keep a Changelog](https://keepachangelog.co
 - Decision records for every AgentCore building block, including the ones not used: Code Interpreter, Browser, Harness and the token vault (decisions 0076 to 0079).
 
 ### Changed
+- The README's architecture image is now `overview.svg`, drawn by `scripts/diagrams/overview.py` in the landing zone's image style; draw.io sources go as each image is redrawn (decision 0083).
 - Prod refuses to plan or deploy unless the Gateway's policy engine is attached in `ENFORCE` mode (decision 0081).
 - Each agent role may call a model only with its own pinned guardrail version (IAM `bedrock:GuardrailIdentifier`), and the runtime no longer falls back to the DRAFT guardrail.
 - Agents no longer use AgentCore Memory, so nothing carries between cases.
