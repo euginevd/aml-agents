@@ -1,10 +1,3 @@
----
-type: how-to
-owner: product owner
-status: current
-last-reviewed: 2026-12-20
----
-
 # Taking it to production
 
 This repo is a production-oriented reference implementation for a fictional bank. Everything in it has been tested locally against stubs, a model double and mocked AWS providers, and nothing has been deployed. This guide is the path from here to agents that work real alerts. Most of the time goes on evidence and sign-offs, not code.

@@ -5,6 +5,9 @@ One line per user-facing change, in [Keep a Changelog](https://keepachangelog.co
 ## Unreleased
 
 ### Added
+- An enterprise view (`docs/images/enterprise.svg`, drawn by `scripts/diagrams/enterprise.py`): both repos and pipelines, what the landing zone vends and what this repo builds, the AWS organisation and the enterprise services, in a collapsed block under Architecture.
+- README reshaped to the outline shared with landing-zones: the problem, then the demo case record, a Start here table by role, one status table, and long tables folded away. `scripts/readme_counts.py` keeps the test and evaluation counts current, and `just check` fails when they drift.
+- `docs/README.md` (the docs by Diátaxis type and the conventions), `docs/roadmap.md`, `docs/glossary.md`, `docs/spec/dependencies.md` and a decision record template, as in landing-zones.
 - `just check-python`: lint, types, generated files and pytest without Terraform or Node.
 - A social preview image (`docs/images/social.png`, drawn by `scripts/diagrams/social.py`) for the repo's GitHub settings, from one template shared with landing-zones.
 - A `terrorism_financing` flag on the case system's `alert.assigned` event puts an alert on AUSTRAC's 24-hour SMR clock, and a business-day calendar leaves out national and state public and bank holidays, NSW for the Sydney bank (decision 0086). Four golden alerts are flagged.
@@ -22,6 +25,7 @@ One line per user-facing change, in [Keep a Changelog](https://keepachangelog.co
 - Decision records for every AgentCore building block, including the ones not used: Code Interpreter, Browser, Harness and the token vault (decisions 0076 to 0079).
 
 ### Changed
+- Docs follow the landing-zones conventions: no front matter; runbooks open with a Use when, Who and Tell table, then Steps, Verify and Rollback; decision records are Context, Decision and Consequences, with status, area and owner in the index and supersede notes under the title; `docs/intent.md` is a short vision page, with the worked example, dependencies, rollout, build order and glossary moved to their own pages; CODEOWNERS names the repo owner, with the bank's teams in comments; the README has a companion project section.
 - README precision: the opening says the bank is fictional and that critical security boundaries are enforced independently of the model, the workflow section covers branches, retries and manual investigation, and the operating model is marked as a target design with nothing deployed.
 - README positioned as an enterprise reference implementation: business problem first, deterministic, Guardrails and model-based controls shown apart, an operations and accountability section, one Implementation and assurance section for every limitation, and the pytest count corrected to 521.
 - The README leads with security: a new title and opening, a security-by-design table, AI and cloud control tables, an enterprise operating model, the red team by suite, the identity and network images, a case system screenshot, a diagram library, and test, model-double and real-model evidence kept apart. The quick start uses `uv sync --frozen`, as CI does.

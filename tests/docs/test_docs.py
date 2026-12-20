@@ -1,18 +1,18 @@
-"""Docs hold together: every decision record has its five headings and is in the index, and relative links resolve."""
+"""Docs hold together: no front matter, decision records complete and indexed, and relative links resolve."""
 
 import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 DECISIONS = ROOT / "docs" / "decisions"
-HEADINGS = ["## Context", "## Decision", "## Why", "## Consequences", "## Status"]
+HEADINGS = ["## Context", "## Decision", "## Consequences"]
 
 
 def records() -> list[Path]:
     return sorted(p for p in DECISIONS.glob("[0-9][0-9][0-9][0-9]-*.md"))
 
 
-def test_records_have_five_headings_in_order() -> None:
+def test_records_have_their_headings_in_order() -> None:
     for path in records():
         text = path.read_text()
         positions = [text.find(h + "\n") for h in HEADINGS]
@@ -49,12 +49,12 @@ def test_relative_links_resolve() -> None:
 
 RUNBOOKS = ROOT / "docs" / "runbooks"
 RUNBOOK_HEADINGS = [
-    "## When to use",
-    "## Who runs it",
+    "| Use when |",
+    "| Who |",
+    "| Tell |",
     "## Steps",
-    "## How to confirm it worked",
-    "## How to undo it",
-    "## Who to tell",
+    "## Verify",
+    "## Rollback",
 ]
 REQUIRED_RUNBOOKS = {
     "kill-switch.md",
@@ -79,6 +79,17 @@ def test_every_runbook_in_spec_operations_6_exists_and_is_listed() -> None:
 def test_runbooks_follow_the_template() -> None:
     for name in [*REQUIRED_RUNBOOKS, "template.md"]:
         text = (RUNBOOKS / name).read_text()
-        positions = [text.find(h + "\n") for h in RUNBOOK_HEADINGS]
+        positions = [text.find(h) for h in RUNBOOK_HEADINGS]
         assert all(p >= 0 for p in positions), f"{name} is missing a heading"
         assert positions == sorted(positions), f"{name} has headings out of order"
+
+
+def test_no_front_matter() -> None:
+    pages = [p for p in ROOT.rglob("*.md") if ".git" not in p.parts and "node_modules" not in p.parts]
+    assert not [str(p.relative_to(ROOT)) for p in pages if p.read_text().startswith("---\n")]
+
+
+def test_records_carry_no_metadata_lines() -> None:
+    for path in records():
+        text = path.read_text()
+        assert "\n- Area:" not in text and "\n- Date:" not in text and "\n## Status\n" not in text, path.name
