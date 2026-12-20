@@ -419,7 +419,7 @@ lines(x + 16, wy + 240, ["Kill switch or", "alert type off:", "straight to the",
 
 x = colx(1)
 box(x, wy, cw(1), wh, "3", "Triage")
-agent(x + 16, wy + 70, "Triage", "Claude Haiku")
+agent(x + 16, wy + 70, "Triage", "Claude Haiku 5.5")
 lines(x + 16, wy + 134, ["Names the typology", "and sets the", "evidence plan."])
 lines(
     x + 16,
@@ -443,7 +443,7 @@ yy = wy + 68
 for name, rows_ in inv:
     img("aws-agentcore", x + 16, yy, 28)
     text(x + 54, yy + 20, name, 16, 700)
-    text(x + 54 + len(name) * 8.9 + 8, yy + 20, "Claude Sonnet", 14, 500, SUB)
+    text(x + 54 + len(name) * 8.9 + 8, yy + 20, "Claude Sonnet 5.5", 14, 500, SUB)
     for r_, row_ in enumerate(rows_):
         tx = x + 54
         for t_ in row_:
@@ -459,7 +459,7 @@ text(x + 62, gy + 48, "Cedar and run grants: read-only tools", 14, 500, SUB)
 
 x = colx(3)
 box(x, wy, cw(3), wh, "5", "Draft")
-agent(x + 16, wy + 70, "Drafter", "Claude Sonnet")
+agent(x + 16, wy + 70, "Drafter", "Claude Sonnet 5.5")
 lines(
     x + 16,
     wy + 134,
@@ -477,7 +477,7 @@ lines(
 x = colx(4)
 box(x, wy, cw(4), wh, "6", "Check")
 lines(x + 16, wy + 84, ["Code validates", "amounts and dates", "against source", "records."])
-agent(x + 16, wy + 176, "Checker", "Claude Opus")
+agent(x + 16, wy + 176, "Checker", "Claude Opus 5.5")
 lines(x + 16, wy + 238, ["Judges completeness", "and tipping-off risk."])
 lines(
     x + 16,

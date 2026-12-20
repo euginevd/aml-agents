@@ -20,7 +20,7 @@ GitHub serves SVGs opened on their own with a policy that blocks embedded images
 | [network.svg](../../docs/images/network.svg) | Network: the workload VPC, private endpoints and the path to the bank | [network.py](network.py) |
 | [assurance.svg](../../docs/images/assurance.svg) | Assurance: tests, evals, red teaming, release stages, monitoring, the audit trail and control mapping | [assurance.py](assurance.py) |
 
-Each `.drawio` file is deleted in the change that redraws its image (decision 0083).
+Every image is drawn by a script; no draw.io files remain (decision 0083).
 
 ## Style
 

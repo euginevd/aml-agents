@@ -17,7 +17,7 @@ A script redraws the same way every time, reviews as a diff, and keeps the two r
 
 ## Consequences
 
-Supersedes the diagram part of decision 0072. architecture.svg becomes overview.svg. workflow.svg and trust-boundaries.svg stay as they are until they're redrawn.
+Supersedes the diagram part of decision 0072. architecture.svg becomes overview.svg and trust-boundaries.svg becomes trust.svg. All six images (overview, workflow, trust, identity, network, assurance) are drawn by script, and no .drawio files remain.
 
 ## Status
 

@@ -469,7 +469,7 @@ watch = [
             "AgentCore Evaluations scores a",
             "sample of live traces: correctness,",
             "faithfulness, tool choice, and a",
-            "tipping-off judge on Claude Opus.",
+            "tipping-off judge on Claude Opus 5.5.",
         ],
         ("c", "Prod: 10%, after model risk sign-off"),
     ),
