@@ -413,7 +413,7 @@ card(
         ("bot", "Named to its runtime", "the six agents never share one"),
         ("key", "No token vault", "no outbound call needs a stored credential"),
     ],
-    ("g", "No stored credentials"),
+    ("g", "No long-lived credentials"),
 )
 card(
     CX + CW + CG,
@@ -465,7 +465,7 @@ cy = y + 52
 mid = cy + CH / 2
 xs = [CX + i * (CW + CG) for i in range(3)]
 seg([(IX + IW, mid), (xs[0] - 4, mid)])
-text(IX + IW + 8, mid - 10, "_run", 14, 400, TEAL, mono=True)
+text(IX + IW + 6, mid - 10, "grant", 14, 400, TEAL, mono=True)
 for i in range(2):
     seg([(xs[i] + CW, mid), (xs[i + 1] - 4, mid)])
 card(
