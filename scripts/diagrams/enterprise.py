@@ -151,6 +151,12 @@ def tag(x, y, s, filled=False):
     return w
 
 
+def role_pill(xe, y, s):
+    w = len(s) * 9.6 + 24
+    rect(xe - w, y, w, 30, "#fff", TEAL, 15, None, 1.6)
+    text(xe - w / 2, y + 20, s, 16, 400, TEAL, "middle", True)
+
+
 def label(x, y, s, anchor="start"):
     text(x, y, s, 14, 500, TEAL, anchor, True)
 
@@ -261,7 +267,7 @@ label(dx - 14, yh - 10, "hands over: account, VPC, roles, boundary", "end")
 rx = W - M - 22
 ry = rA + CH / 2
 pth(f"M{xa[4] + CW + 4} {ry} H{rx - 10} Q{rx} {ry} {rx} {ry + 10} V{y1 + h1 + 74}")
-label(rx - 12, y1 + h1 + 36, "lz-deploy role", "end")
+role_pill(rx - 12, y1 + h1 + 18, "lz-deploy role")
 
 # ---- 2 AWS organisation
 y2 = y1 + h1 + 80
@@ -358,7 +364,7 @@ VEND = [
     ("aws-kms", "KMS|key"),
     ("aws-bedrock", "Sonnet|inference profile"),
     ("aws-agentcore", "AgentCore Gateway|and Cedar engine"),
-    ("aws-agentcore", "Short-term memory,|case-scoped"),
+    ("aws-agentcore", "Case-scoped|session context"),
     ("aws-backup", "Backup|vault"),
 ]
 BUILT = [
@@ -403,7 +409,7 @@ head(
     y2 + 44,
     "2",
     "AWS organisation",
-    "Control Tower 4.0 and the Security Reference Architecture; Sydney, Melbourne and Singapore",
+    "AWS Control Tower (landing zone 4.0, pinned in code) and the SRA; Sydney, Melbourne and Singapore",
 )
 img("aws", ax + aw - 80, y2 + 18, 52)
 text((xb[3] + xb[4] + CW) / 2 - 18, y2 + 44, "Azure and Google Cloud: equivalent foundations", 14, 500, MUTE, "end")
@@ -430,7 +436,7 @@ pth(
 )
 mx = (d4 + d5) / 2
 line(mx, yj, mx, wy - 6)
-label(mx - 12, yj + 34, "amla-<env>-deploy role", "end")
+role_pill(mx - 12, yj + 16, "amla-<env>-deploy role")
 
 # ---- 3 Enterprise and the bank
 y3 = y2 + h2 + 70
@@ -476,7 +482,7 @@ text(
 # connections up into AWS
 ex = M + 20 + 5 * ecw + 3 * 10 + 2 * 26 + ecw / 2
 line(ex, y3 - 6, ex, y2 + h2 + 6, dash="7 5", head=False)
-label(ex - 12, y3 - 30, "reads logs and findings", "end")
+label(ex - 12, y3 - 30, "enterprise integrations", "end")
 bxx = bx + bw / 2
 line(bxx, y3 - 6, bxx, built_bottom + 6, dash="7 5", head=False)
 label(bxx + 12, y3 - 40, "authenticated event intake;")
@@ -495,7 +501,7 @@ desc = (
     "approval and a change record, with the amla-<env>-deploy role over OIDC. 2 AWS organisation: Control Tower and the Security Reference "
     "Architecture. The landing zone owns the Management, Security and Infrastructure OUs and their accounts, and in each amla-dev, "
     "amla-test and amla-prod account vends the account and budget, private VPC, plan and deploy roles, permissions boundary, state bucket, "
-    "KMS key, inference profile, AgentCore Gateway with its Cedar policy engine, case-scoped short-term memory and backup vault. The aml-agents repo "
+    "KMS key, inference profile, AgentCore Gateway with its Cedar policy engine, case-scoped session context and backup vault. The aml-agents repo "
     "builds the six agents, app roles inside the boundary, nine tools, the workflow, Haiku and Opus inference profiles and a guardrail per agent, prompts and knowledge, "
     "flags, the audit record, agent images and alarms. Logs go to sec-log-archive and traffic through infra-network. Landing zone guardrails "
     "apply across governed accounts. 3 Enterprise shared services, not deployed here: Entra ID, ServiceNow, GitHub, Sentinel as SIEM, Wiz as CNAPP, Datadog, Artifactory and CyberArk. "
