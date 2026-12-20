@@ -4,7 +4,7 @@
 
 **An enterprise reference implementation for AI-assisted anti-money laundering (AML) investigations in Australian banking, built with Amazon Bedrock AgentCore, AWS Step Functions and Terraform.**
 
-Six specialised agents investigate transaction monitoring alerts, gather evidence and draft suspicious matter reports (SMRs) inside deterministic security boundaries. An analyst makes every decision.
+Six specialised agents investigate transaction monitoring alerts, gather evidence and draft suspicious matter reports (SMRs) for a fictional Australian bank. Critical security boundaries are enforced independently of the model, and an analyst makes every decision.
 
 **Agents investigate. Code enforces. Analysts decide.**
 
@@ -121,13 +121,13 @@ The full threat table, with the ASD's guidance on careful adoption of agentic AI
   <img src="docs/images/workflow.svg" alt="Alert workflow from intake through the agents to the analyst's decision." width="100%">
 </p>
 
-Every alert follows a deterministic, policy-governed workflow, set by Step Functions rather than by a model, so model risk and auditors can see what happened and why. Each agent exercises judgement only inside its own step, with only the tools and data that step needs.
+Every alert follows a deterministic, policy-governed workflow, set by Step Functions rather than by a model, so model risk and auditors can see what happened and why. Deterministic doesn't mean one straight line: the state machine defines every conditional branch, retry and route to manual investigation, and no model can add a step or choose a path outside it. Each agent exercises judgement only inside its own step, with only the tools and data that step needs.
 
 1. The case system assigns an alert, and its event starts a Step Functions run.
 2. Triage identifies the likely typology and sets the evidence plan.
 3. Diligence, Transactions and Screening investigate in parallel through AgentCore Gateway. Leads a tool returns in one round go to all three in the next, for up to three rounds.
 4. The Drafter recommends an outcome and drafts the narrative. The Checker matches every amount, date and citation against the findings in code, then assesses completeness, tipping-off risk and consistency. A failed draft goes back to the Drafter twice at most.
-5. The run pauses on a task token until the analyst approves, closes or escalates. If anything fails, the analyst still receives a case record, marked for manual investigation.
+5. The run pauses on a task token until the analyst approves, closes or escalates. If a step after intake fails once its retries run out, the analyst still receives a case record, marked for manual investigation. A failed intake raises an alarm and is redriven.
 
 ### Where the agents stop
 
@@ -216,6 +216,8 @@ The full ownership, monitoring and recovery targets are in the [operations spec]
 - Nine [runbooks](docs/runbooks/README.md) cover the kill switch, turning off one agent, roll back, replaying alerts, suspected prompt injection, suspected tipping off, Melbourne fail-over, credential rotation and rebuilding the knowledge base.
 
 ### Enterprise operating model
+
+This is the target design. The deployment pipelines are configured in the repository, but no cloud environment is deployed ([delivery pipeline](#delivery-pipeline)).
 
 | Area | Design |
 | --- | --- |
