@@ -406,7 +406,11 @@ by = TOP + H3 + 24
 bh = H_MAIN - H3 - 24
 rect(cx_, by, cw, bh, LANE, MUTE, 10, "6 6", 1.4)
 head(
-    cx_ + 20, by + 42, "4", "The bank, on premises", "Reached only from Lambdas in the VPC, over HTTPS to bank.internal"
+    cx_ + 20,
+    by + 42,
+    "4",
+    "The bank's on-premises systems",
+    "Reached only from Lambdas in the VPC, over HTTPS to bank.internal",
 )
 # hybrid link card
 lkx, lky, lkw = cx_ + 20, by + 84, 270
@@ -454,8 +458,8 @@ notes = [
         "Controlled event intake",
         [
             "The case system starts a run with an event",
-            "on the intake bus, through AWS APIs and",
-            "its own IAM role, not a network call.",
+            "on the intake bus: an authenticated EventBridge",
+            "API request, not direct workload ingress.",
         ],
     ),
     (
@@ -496,8 +500,8 @@ DESC = (
     "and to on-premises. A Route 53 Profile gives private zones for the shared endpoints, forwarding for bank.internal and DNS "
     "Firewall on the VPC. 3 AWS services through shared interface endpoints in Sydney: Bedrock, AgentCore, Step Functions, EventBridge, "
     "AppConfig, KMS, CloudWatch, ECR, Secrets Manager and STS. A service control policy allows Bedrock only through VPC endpoints "
-    "and only approved models; inference is restricted to Australian processing through the approved inference profile. Tool calls go from the agent through AgentCore Gateway, with IAM auth and Cedar policy, to the tools Lambda in the VPC. 4 The bank, on premises: Direct Connect, with MACsec on supported dedicated links and VPN backup, "
-    "reaches the case system, core banking, customer and KYC and screening over HTTPS. The case system starts runs through AWS APIs "
+    "and only approved models; inference is restricted to Australian processing through the approved inference profile. Tool calls go from the agent through AgentCore Gateway, with IAM auth and Cedar policy, to the tools Lambda in the VPC. 4 The bank's on-premises systems: Direct Connect, with MACsec on supported dedicated links and VPN backup, "
+    "reaches the case system, core banking, customer and KYC and screening over HTTPS. The case system starts runs with an authenticated EventBridge API request "
     "with its own role, never into the VPC. Dev and test use stub bank systems behind a private API that admits only the VPC."
 )
 svg = wrap(W, H, TITLE, DESC)

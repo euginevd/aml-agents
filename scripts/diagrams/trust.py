@@ -276,8 +276,8 @@ def ic(k, x, y, s=24):
 def row(x, y, k, a, b=None):
     ic(k, x, y + 2, 24)
     text(x + 38, y + 17, a, 16, 600)
-    if b:
-        text(x + 38, y + 38, b, 14, 500, SUB)
+    for j, part in enumerate((b or "").split("|") if b else []):
+        text(x + 38, y + 38 + j * 18, part, 14, 500, SUB)
 
 
 def boxhead(x, y, w, k, t, hl=False):
@@ -438,7 +438,7 @@ lanes = [
             "amber",
             "Wrong conclusions",
             ["Drawn from true facts. Only", "the Checker's judgement and", "the analyst stand in the way."],
-            "Passes the code checks",
+            "May pass code checks",
         ),
     ),
     (
@@ -592,7 +592,7 @@ for i, (k, t, ls, ft) in enumerate(cards5):
 
 # customer data
 y6 = y5 + h5 + 24
-LH = 286
+LH = 300
 h6 = LH + 20
 rect(M, y6, W - 2 * M, h6, LANE, LANE, 10)
 rect(M + 10, y6 + 10, LW - 10, h6 - 20, TINT, TBOR, 8)
@@ -620,7 +620,7 @@ for c in [
     ["Australian inference profile:", "Australian processing only"],
     ["Encrypted with bank-managed KMS keys"],
     ["Each step sees only what it needs"],
-    ["Outputs go only to the case system"],
+    ["Case outputs go only to the case system"],
 ]:
     py += control(dx[1] + 16, py, cw6 - 32, c) + 10
 boxhead(dx[2], dy, cw6, "clock", "How long it's kept")
@@ -628,11 +628,11 @@ for j, (ik, a, b) in enumerate(
     [
         ("archive", "Audit record", "Seven years, immutable, masked"),
         ("spec", "Traces and logs", "90 days in prod, 30 in dev and test"),
-        ("key", "Run grants", "End with each step"),
+        ("key", "Run grants", "Revoked after each step or|expire after 20 minutes"),
         ("bot", "Agent memory", "None. Nothing carries across cases"),
     ]
 ):
-    row(dx[2] + 16, dy + 72 + j * 50, ik, a, b)
+    row(dx[2] + 16, dy + 72 + j * 50 + (18 if j == 3 else 0), ik, a, b)
 boxhead(dx[3], dy, cw6, "lock", "Excluded from model inputs", hl=True)
 for j, (a, b) in enumerate(
     [
@@ -652,7 +652,7 @@ svg = wrap(
     W,
     H,
     TITLE,
-    "Trust boundaries in the AML agents. Bank records and model output are both untrusted, and each boundary is held by a control in code or IAM, not by the model. 1 Bank records: payment references, case and KYC notes and adverse media for one alert reach the tools through a run grant for one agent, one alert and one round, the Gateway's IAM caller check and AgentCore Policy (enforced in prod), and a Cedar check in the tools; free text is quoted as data and identifiers masked. This restricts reading outside the alert, leads no tool returned, tools an agent wasn't given, and any save, close or lodge. Text inside the alert's own records still reaches the agent, quoted and flagged. 2 Model call: Bedrock Guardrails with a pinned version per agent, required by IAM; no persistent agent memory, internet access, code interpreter or browser; a step limit and token budget per agent and per alert. A planted instruction that gets past the guardrail is a residual risk: it can still sway a recommendation. 3 Agent output is untrusted too: schemas and limits, leads kept only if a tool returned them, a source check on every cited value, and Checker code for facts, citations and sanctions or PEP list matches. A wrong conclusion drawn from true facts is a residual risk, so only the Checker's judgement and the analyst stand in the way. 4 Analyst decision: approval is bound to the alert, its assigned analyst and the draft hash, used once, and anything else is refused, audited and alarmed; the kill switch withholds the draft. The analyst decides every alert, human review is the final decision gate, and lodges with AUSTRAC by hand. Every model call has three separate controls: a private network, model authorisation and a mandatory Bedrock Guardrail; none implies another. Customer data: the agents read customer, KYC and transaction records, alerts, findings and drafts, screening results and policy guides for one alert; model calls use the Australian inference profile (Australian processing only), data is encrypted with bank-managed KMS keys, each step sees only what it needs and outputs go only to the case system. The audit record is kept seven years, traces and logs 90 days in prod, run grants end with each step and agents keep no memory. Full card and account numbers, tax file, passport and licence numbers, full dates of birth and notes marked sensitive are excluded from model inputs, in structured fields and free text.",
+    "Trust boundaries in the AML agents. Bank records and model output are both untrusted, and each boundary is held by a control in code or IAM, not by the model. 1 Bank records: payment references, case and KYC notes and adverse media for one alert reach the tools through a run grant for one agent, one alert and one round, the Gateway's IAM caller check and AgentCore Policy (enforced in prod), and a Cedar check in the tools; free text is quoted as data and identifiers masked. This restricts reading outside the alert, leads no tool returned, tools an agent wasn't given, and any save, close or lodge. Text inside the alert's own records still reaches the agent, quoted and flagged. 2 Model call: Bedrock Guardrails with a pinned version per agent, required by IAM; no persistent agent memory, internet access, code interpreter or browser; a step limit and token budget per agent and per alert. A planted instruction that gets past the guardrail is a residual risk: it can still sway a recommendation. 3 Agent output is untrusted too: schemas and limits, leads kept only if a tool returned them, a source check on every cited value, and Checker code for facts, citations and sanctions or PEP list matches. A wrong conclusion drawn from true facts is a residual risk, so only the Checker's judgement and the analyst stand in the way. 4 Analyst decision: approval is bound to the alert, its assigned analyst and the draft hash, used once, and anything else is refused, audited and alarmed; the kill switch withholds the draft. The analyst decides every alert, human review is the final decision gate, and lodges with AUSTRAC by hand. Every model call has three separate controls: a private network, model authorisation and a mandatory Bedrock Guardrail; none implies another. Customer data: the agents read customer, KYC and transaction records, alerts, findings and drafts, screening results and policy guides for one alert; model calls use the Australian inference profile (Australian processing only), data is encrypted with bank-managed KMS keys, each step sees only what it needs and case outputs go only to the case system. The audit record is kept seven years, traces and logs 90 days in prod, run grants are revoked after each step or expire after 20 minutes and agents keep no memory. Full card and account numbers, tax file, passport and licence numbers, full dates of birth and notes marked sensitive are excluded from model inputs, in structured fields and free text.",
 )
 svg = svg.replace(
     "format('woff2');}</style>",

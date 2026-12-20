@@ -189,7 +189,7 @@ text(M, 70, TITLE, 38, 700)
 text(
     M,
     104,
-    "Secure by design: least-privilege agents. One analyst per run, an identity per agent, a grant per tool call. No long-lived deployment or agent credentials.",
+    "Secure by design: least-privilege agents. One analyst per run, an identity per agent, a run grant authorising each tool call, issued per agent and round. No long-lived deployment or agent credentials.",
     17,
     500,
     SUB,
@@ -306,10 +306,10 @@ card(
     "Team in AWS",
     [
         ("i:aws-iam-identity-center", "IAM Identity Center", "Entra read-only group, vended per account"),
-        ("eye", "Read only in test and prod", "change by pull request and pipeline"),
+        ("eye", "Read-only in test and prod", "change by pull request and pipeline"),
         ("key", "Emergency change", "the landing zone's break-glass"),
     ],
-    ("g", "Read only, break-glass to change"),
+    ("g", "Read-only, break-glass to change"),
 )
 card(
     CX + 2 * (CW + CG),
@@ -354,7 +354,7 @@ card(
     "Plan role",
     [
         ("spec", "Pull requests", "plans the first environment"),
-        ("eye", "Read only", "can't change the account"),
+        ("eye", "Read-only", "can't change the account"),
         ("check", "Any branch of this repo", "token claims checked by the role"),
     ],
     ("g", "Trusts only this repo"),
@@ -512,7 +512,7 @@ card(
     "Bank systems",
     [
         ("i:entra-id", "X-On-Behalf-Of: analyst context", "not proof of identity or authorisation"),
-        ("eye", "Read only", "customer, accounts, screening"),
+        ("eye", "Read-only", "customer, accounts, screening"),
         ("user", "Access restricted", "to the analyst's authorised scope"),
     ],
     ("g", "Agent, analyst and trace on every call"),
@@ -527,7 +527,7 @@ svg = wrap(
     "How people, pipelines, agents and tool calls get identity and permissions in the vended AWS accounts. "
     "1 People: the bank's Entra ID signs analysts in to the case system and the team in to AWS. The alert.assigned "
     "event carries the assigned analyst, and the decision is checked in code: same analyst, exact draft. The team "
-    "gets the Entra read-only group through IAM Identity Center, read only in test and prod with the landing zone's "
+    "gets the Entra read-only group through IAM Identity Center, read-only in test and prod with the landing zone's "
     "break-glass to change. Code owners approve changes by path. Sign-in, PIM and emergency access are in the "
     "landing zone. 2 Pipelines: Authorised GitHub Actions jobs request short-lived OIDC tokens. The read-only plan role "
     "trusts any branch of this repo and plans pull requests; the deploy role trusts main and named environments, "
