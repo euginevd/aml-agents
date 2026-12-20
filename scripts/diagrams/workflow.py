@@ -291,7 +291,7 @@ text(M, 70, TITLE, 38, 700)
 text(
     M,
     104,
-    "A deterministic Step Functions workflow takes each alert through six agents. An analyst makes every case disposition decision.",
+    "Step Functions orchestrates six agents through a controlled investigation workflow. An analyst makes every case disposition decision.",
     18,
     500,
     SUB,
@@ -322,7 +322,7 @@ def cw(c):
 
 
 L1, H1 = 132, 270
-L2, H2 = L1 + H1 + 14, 452
+L2, H2 = L1 + H1 + 14, 490
 L3, H3 = L2 + H2 + 14, 132
 lanes = [
     (L1, H1, "The bank", ["Case system and", "the analyst"], "n:case"),
@@ -364,7 +364,7 @@ mh = bh
 my = by
 rect(mx, my, mw, mh, AMB_F, AMB_S, 8, "7 5", 1.4)
 warn(mx + 16, my + 16, 24)
-text(mx + 50, my + 36, "Whatever fails, the alert still reaches the analyst", 18, 700)
+text(mx + 50, my + 36, "Failures route the alert to manual investigation", 18, 700)
 lines(
     mx + 16,
     my + 70,
@@ -377,7 +377,7 @@ lines(
     INK,
     23,
 )
-text(mx + 16, my + mh - 52, "SENDS THE ALERT TO THE ANALYST BY HAND WHEN", 14, 600, AMB_T, mono=True, ls="0.4")
+text(mx + 16, my + mh - 52, "ROUTES TO MANUAL INVESTIGATION WHEN", 14, 600, AMB_T, mono=True, ls="0.4")
 fx = mx + 16
 for s_ in [
     "A step fails",
@@ -408,7 +408,7 @@ gate(ax + 12, by + bh - 46, aw - 24, "Bound to the alert and draft hash")
 
 # 2 AWS: the workflow and the agents
 wy = L2 + 14
-wh = H2 - 28
+wh = H2 - 66
 mid = wy + 30
 x = colx(0)
 box(x, wy, cw(0), wh, "2", "Intake")
@@ -465,14 +465,28 @@ lines(
     wy + 134,
     ["Recommends lodge,", "close or escalate,", "then writes the SMR", "narrative or a", "closure rationale."],
 )
-lines(x + 16, wy + 266, ["Sees validated", "findings only. Every", "sentence cites one."], 14, SUB, 20)
+lines(
+    x + 16,
+    wy + 266,
+    ["Sees validated", "findings only. Every", "factual claim", "references supporting", "evidence."],
+    14,
+    SUB,
+    20,
+)
 
 x = colx(4)
 box(x, wy, cw(4), wh, "6", "Check")
-lines(x + 16, wy + 84, ["Code matches every", "amount and date to", "its source record."])
-agent(x + 16, wy + 160, "Checker", "Claude Opus")
-lines(x + 16, wy + 222, ["Judges completeness", "and tipping-off risk."])
-lines(x + 16, wy + 284, ["A fail goes back to the", "Drafter, at most twice."], 14, SUB, 20)
+lines(x + 16, wy + 84, ["Code validates", "amounts and dates", "against source", "records."])
+agent(x + 16, wy + 176, "Checker", "Claude Opus")
+lines(x + 16, wy + 238, ["Judges completeness", "and tipping-off risk."])
+lines(
+    x + 16,
+    wy + 296,
+    ["A fail goes back to the", "Drafter, at most twice,", "then to the analyst", "marked checker failed."],
+    14,
+    SUB,
+    20,
+)
 fail(x + 12, wy + wh - 46, cw(4) - 24, "Fail: redraft")
 
 x = colx(5)
@@ -496,9 +510,10 @@ lines(
         "and model version, and a banner for",
         "anything missing.",
         "",
-        "If no decision comes by a day past",
-        "the SMR deadline, the alert stays",
-        "open for manual work.",
+        "A business day before the SMR",
+        "deadline, an alarm escalates any",
+        "undecided alert to the team leader,",
+        "so the SMR can be lodged on time.",
     ],
     14,
     SUB,
@@ -514,8 +529,13 @@ line(cx0, by + bh + 2, cx0, wy - 6)
 cx5 = colx(5) + cw(5) / 2
 line(cx5, wy - 2, cx5, by + bh + 6)
 # fail: back to the Drafter
-ry = wy + wh - 30
-pth(f"M{colx(4) - 2} {ry} H{colx(3) + cw(3) + 6}", dash="7 5")
+lx1 = colx(4) + 50
+lx2 = colx(3) + cw(3) - 50
+lb = wy + wh + 34
+pth(
+    f"M{lx1} {wy + wh + 2} V{lb - 10} Q{lx1} {lb} {lx1 - 10} {lb} H{lx2 + 10} Q{lx2} {lb} {lx2} {lb - 10} V{wy + wh + 8}",
+    dash="7 5",
+)
 # any failure: the manual path
 for c in range(1, 5):
     ux = colx(c) + cw(c) / 2
@@ -543,7 +563,7 @@ svg = wrap(
     W,
     H,
     TITLE,
-    "How one AML alert moves through the workflow to the analyst. 1 The case system assigns an alert to an analyst and its alert.assigned event starts one run. 2 Intake, in the Step Functions workflow, checks the event, claims one run per alert and reads the switches. 3 Triage on Claude Haiku names the typology and sets the evidence plan from the alert, a customer summary and typology guides, with no tools of its own. 4 Diligence, Transactions and Screening on Claude Sonnet investigate in parallel for up to three rounds, with read-only tools through AgentCore Gateway for this alert only; leads from one round go to all three in the next. 5 The Drafter on Claude Sonnet recommends lodge, close or escalate and writes the SMR narrative or a closure rationale from validated findings, every sentence citing one. 6 Code matches every amount and date to its source record, then the Checker on Claude Opus judges completeness and tipping-off risk; a fail goes back to the Drafter at most twice. 7 The workflow saves the case package to the case system with a status of ready, incomplete or checker failed and waits for the analyst until a day past the SMR deadline. 8 The analyst approves and lodges in AUSTRAC Online, closes with a reason, escalates to the investigator queue, or rejects the draft and works it by hand; the decision is bound to the alert and the draft hash. Whatever fails, the alert still reaches the analyst on the manual path with a banner. Each step writes its document to the run's audit record: the plan, findings, drafts, verdicts, the case package and the decision.",
+    "How one AML alert moves through the workflow to the analyst. 1 The case system assigns an alert to an analyst and its alert.assigned event starts one run. 2 Intake, in the Step Functions workflow, checks the event, claims one run per alert and reads the switches. 3 Triage on Claude Haiku names the typology and sets the evidence plan from the alert, a customer summary and typology guides, with no tools of its own. 4 Diligence, Transactions and Screening on Claude Sonnet investigate in parallel for up to three rounds, with read-only tools through AgentCore Gateway for this alert only; leads from one round go to all three in the next. 5 The Drafter on Claude Sonnet recommends lodge, close or escalate and writes the SMR narrative or a closure rationale from validated findings, every factual claim referencing supporting evidence. 6 Code validates amounts and dates against source records, then the Checker on Claude Opus judges completeness and tipping-off risk; a fail goes back to the Drafter at most twice, then to the analyst marked checker failed. 7 The workflow saves the case package to the case system with a status of ready, incomplete or checker failed and waits for the analyst; a business day before the SMR deadline, an alarm escalates any undecided alert to the team leader. 8 The analyst approves and lodges in AUSTRAC Online, closes with a reason, escalates to the investigator queue, or rejects the draft and works it by hand; the decision is bound to the alert and the draft hash. Failures route the alert to manual investigation, with a banner saying what's missing. Each step writes its document to the run's audit record: the plan, findings, drafts, verdicts, the case package and the decision.",
 )
 svg = svg.replace(
     "format('woff2');}</style>",
