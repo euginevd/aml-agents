@@ -112,7 +112,7 @@ def label(x, y, s, anchor="start"):
 
 
 # owner styles
-LZS = (TINT, TBOR)
+LZS = ("#E1EFF0", "#A9CDD0")
 APS = ("#fff", BOR)
 
 # ---- header and legend
@@ -161,8 +161,8 @@ head(
 def lanecard(y, ic, name, sub, style):
     rect(M + 20, y, LW, CH, *style, 10)
     img(ic, M + 34, y + 14, 30)
-    text(M + 74, y + 28, name, 18, 700)
-    text(M + 74, y + 48, sub, 14, 500, SUB)
+    text(M + 74, y + 30, name, 22, 700)
+    text(M + 74, y + 50, sub, 14, 500, SUB)
 
 
 def steps(y, items, style):
@@ -225,10 +225,10 @@ ax = M
 aw = W - 2 * M
 # column split
 LX = ax + 30
-LWc = 700
+LWc = 650
 RX = LX + LWc + 70
 RW = ax + aw - 30 - RX
-top2 = y2 + 110
+top2 = y2 + 80
 
 # platform OUs (left)
 AWS_AT = len(o)
@@ -255,7 +255,7 @@ ous = [
     ),
     ("Other OUs", "aws-organizational-unit", [("", "Sandbox, Policy Staging, Exceptions, Transitional, Suspended")]),
 ]
-RH = 34
+RH = 38
 oy = top2
 ou_y = {}
 for name, ic, accts in ous:
@@ -300,9 +300,9 @@ BUILT = [
     ("aws-s3", "Audit record, seven-year lock"),
     ("aws-ecr", "Signed agent images, alarms"),
 ]
-IR = 46
-inner_h = 96 + 66 + len(VEND) * IR + 24
-rect(RX, wy, RW, inner_h, "#fff", BOR, 10, None, 1.6)
+IR = 54
+inner_h = 90 + 72 + len(VEND) * IR + 24
+rect(RX, wy, RW, inner_h, "#fff", TEAL, 10, None, 2.2)
 img("aws-organizational-unit", RX + 16, wy + 14, 30)
 text(RX + 56, wy + 36, "Workloads OU", 20, 700)
 text(RX + 210, wy + 36, "amla-dev and amla-test in NonProd, amla-prod in Prod", 16, 500, SUB)
@@ -318,19 +318,19 @@ hw = (RW - 48 - 20) / 2
 cx1 = RX + 24
 cx2 = cx1 + hw + 20
 cy = wy + 90
-rect(cx1, cy, hw, 66 + len(VEND) * IR, *LZS, 10)
-rect(cx2, cy, hw, 66 + len(BUILT) * IR, *APS, 10)
-text(cx1 + 18, cy + 32, "VENDED BY THE LANDING ZONE", 14, 600, TEAL, mono=True)
-text(cx1 + 18, cy + 52, "blueprints/ai-agent, via tenants/amla", 14, 400, MUTE, mono=True)
-text(cx2 + 18, cy + 32, "BUILT BY THE AML AGENTS REPO", 14, 600, TEAL, mono=True)
-text(cx2 + 18, cy + 52, "infra/, app/, prompts, flags, knowledge", 14, 400, MUTE, mono=True)
+rect(cx1, cy, hw, 72 + len(VEND) * IR, *LZS, 10, None, 1.6)
+rect(cx2, cy, hw, 72 + len(BUILT) * IR, "#fff", TEAL, 10, None, 1.6)
+text(cx1 + 18, cy + 34, "Vended by the landing zone", 20, 700, TEAL)
+text(cx1 + 18, cy + 56, "blueprints/ai-agent, via tenants/amla", 14, 400, MUTE, mono=True)
+text(cx2 + 18, cy + 34, "Built by the AML agents repo", 20, 700, TEAL)
+text(cx2 + 18, cy + 56, "infra/, app/, prompts, flags, knowledge", 14, 400, MUTE, mono=True)
 for col, items in ((cx1, VEND), (cx2, BUILT)):
     for i, (ic, t) in enumerate(items):
-        yy = cy + 66 + i * IR
+        yy = cy + 72 + i * IR
         if i:
             line(col + 16, yy, col + hw - 16, yy, head=False, sw=1, c=RULE)
-        img(ic, col + 18, yy + 9, 28)
-        text(col + 58, yy + 29, t, 16, 600)
+        img(ic, col + 18, yy + 10, 34)
+        text(col + 64, yy + 33, t, 18, 600)
 right_bottom = wy + inner_h
 
 body_bottom = max(left_bottom, right_bottom)
@@ -339,17 +339,15 @@ gh = 64
 h2 = gy + gh + 26 - y2
 rect(ax, y2, aw, h2, AWSF, AWSB, 12, None, 1.6)
 o.insert(AWS_AT, o.pop())
-img("aws", ax + 24, y2 + 22, 48)
-text(ax + 86, y2 + 48, "AWS organisation", 24, 700)
-circ(ax + aw - 40, y2 + 40, "2")
-text(
-    ax + 86,
-    y2 + 74,
-    "AWS Control Tower (landing zone 4.0, pinned in code) and the Security Reference Architecture. Azure and Google Cloud implement equivalent cloud-native foundations.",
-    14,
-    500,
-    SUB,
+head(
+    ax + 20,
+    y2 + 44,
+    "2",
+    "AWS organisation",
+    "Control Tower 4.0 and the Security Reference Architecture; Sydney, Melbourne and Singapore",
 )
+img("aws", ax + aw - 80, y2 + 18, 52)
+text((xb[3] + xb[4] + CW) / 2 - 18, y2 + 44, "Azure and Google Cloud: equivalent foundations", 14, 500, MUTE, "end")
 # guardrail band
 rect(LX, gy, aw - 60, gh, *LZS, 10, None, 1.6)
 shield(LX + 18, gy + 18, 28)
@@ -402,9 +400,9 @@ ecw = (ew - 40 - 5 * 14) / 6
 for i, (ic, t, s) in enumerate(ent):
     x = M + 20 + i * (ecw + 14)
     rect(x, y3 + 72, ecw, 150, "#fff", RULE, 10)
-    img(ic, x + ecw / 2 - 20, y3 + 92, 40)
-    text(x + ecw / 2, y3 + 162, t, 16, 600, INK, "middle")
-    text(x + ecw / 2, y3 + 184, s, 14, 500, SUB, "middle")
+    img(ic, x + ecw / 2 - 26, y3 + 86, 52)
+    text(x + ecw / 2, y3 + 168, t, 16, 600, INK, "middle")
+    text(x + ecw / 2, y3 + 190, s, 14, 500, SUB, "middle")
 bx = M + ew + 30
 bw = W - M - bx
 rect(bx, y3, bw, h3, PAPER, MUTE, 12, "6 6", 1.6)
@@ -419,9 +417,9 @@ bcw = (bw - 40 - 2 * 14) / 3
 for i, (ic, t, s) in enumerate(bank):
     x = bx + 20 + i * (bcw + 14)
     rect(x, y3 + 72, bcw, 150, "#fff", RULE, 10)
-    img(ic, x + bcw / 2 - 20, y3 + 92, 40)
-    text(x + bcw / 2, y3 + 162, t, 16, 600, INK, "middle")
-    text(x + bcw / 2, y3 + 184, s, 14, 500, SUB, "middle")
+    img(ic, x + bcw / 2 - 26, y3 + 86, 52)
+    text(x + bcw / 2, y3 + 168, t, 16, 600, INK, "middle")
+    text(x + bcw / 2, y3 + 190, s, 14, 500, SUB, "middle")
 # connections up into AWS
 ex = M + 20 + 3 * (ecw + 14) + ecw / 2
 line(ex, y3 - 6, ex, y2 + h2 + 6, dash="7 5", head=False)
