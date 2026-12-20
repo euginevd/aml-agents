@@ -1,7 +1,8 @@
 # 0086. SMR deadlines: a terrorism financing flag and a business-day calendar with public holidays
 
-- Area: Operations
-- Date: 2026-12-20
+> Partly supersedes [0084](0084-smr-escalation-by-urgency.md) (point 1's "no new field").
+
+Dated 20 December 2026.
 
 ## Context
 
@@ -22,8 +23,6 @@ Before this record (#55):
 5. The 3-business-day deadline is the end (23:59:59 local) of the third business day after the local day the suspicion was formed. The 24-hour deadline is 24 clock hours, through weekends and holidays.
 6. The stub case system sets deadlines with the same calendar, taking `raised_at` as the moment of suspicion, the conservative reading in the regulatory guide. Four golden alerts (`ovs_escalate_terrorism`) are flagged terrorism financing: transfers to a beneficiary designated for terrorism, due 24 hours after they're raised.
 
-## Why
-
 A flag says what the case system knows instead of making the watch guess it from arithmetic, and taking the earlier deadline means a disagreement between the flag and the deadline can only make the alarm come sooner. One calendar for the stub and the watch means the deadline and the warning can't drift apart. A maintained package tracks one-off and changed holidays (NSW added the Anzac Day Mondays for 2026 and 2027 in a 2026 announcement) better than hand-written rules, and pinning it means a change to the calendar shows up in review. It's a library, not a service, so it adds no vendor (AGENTS.md rule 21).
 
 ## Consequences
@@ -33,7 +32,3 @@ A flag says what the case system knows instead of making the watch guess it from
 - Updating the `holidays` pin can move deadlines. The pinned-date tests in `tests/shared/test_business_days.py` catch a change for 2026 and 2027; later years need the list checked when the pin moves.
 - The golden set's pin changed: four of the ten sanctions escalations became terrorism financing escalations, and every 3-business-day deadline moved to the end of its day. Outcomes are unchanged (319 close, 149 lodge, 32 escalate).
 - Decision 0084's inference from the deadline window stays as a fallback; its "no new field" choice is superseded by point 1.
-
-## Status
-
-Accepted

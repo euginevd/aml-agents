@@ -1,5 +1,3 @@
-<!-- Generated from the spec's Operations tab. The spec is the source of truth: change it there first, then here. -->
-
 # Operations
 
 Monitoring, incidents, cost, disaster recovery (DR) and the runbooks.
@@ -86,4 +84,4 @@ Kept in the repo under docs/runbooks/, one page each:
 - Rotate or revoke agent credentials.
 - Rebuild the knowledge base from the repo.
 
-Every runbook uses the same template: When to use, Who runs it, Steps (numbered, with the exact commands or console paths), How to confirm it worked, How to undo it, and Who to tell.
+Every runbook uses the same template as the landing zone's: a table of Use when, Who and Tell (who to tell), then Steps (numbered, with the exact commands or console paths), Verify and Rollback.

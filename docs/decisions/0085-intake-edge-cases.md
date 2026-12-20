@@ -1,7 +1,6 @@
 # 0085. A retried intake returns the same run, claims lapse on time, and late alerts get a day
 
-- Area: Workflow
-- Date: 2026-12-20
+Dated 20 December 2026.
 
 ## Context
 
@@ -22,14 +21,8 @@ An external review of the repo found edge cases at intake that the tests didn't 
 5. The analyst's wait is at least a day. An alert that arrives more than a day after its deadline waits a day from intake.
 6. A token cap of 0 means no model call.
 
-## Why
-
 Each is a small change at the point of failure, with a test, and none adds a state, a service or a permission. A Catch on Intake was considered and left out: it could only end in a Fail state, which adds nothing to the failed execution and its alarm.
 
 ## Consequences
 
 A redriven intake keeps the execution's original start time, so a run redriven after its time budget goes to the analyst by hand, as later steps already did. Local runs (`LocalSystem`) now set their clock to an hour after the alert was raised, so the synthetic alerts' deadlines, claims and waits behave as they would on the day. None of this has run on AWS.
-
-## Status
-
-Accepted

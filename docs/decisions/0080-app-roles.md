@@ -1,7 +1,6 @@
 # 0080. Agent roles and workload identities built here, inside the vended boundary
 
-- Area: Platform
-- Date: 2026-12-19
+> Partly supersedes [0040](0040-vended-inputs.md), [0071](0071-app-code-and-tags.md) and [0076](0076-identity.md) (roles and workload identities).
 
 ## Context
 
@@ -13,14 +12,8 @@ Make every IAM role here through the landing zone's `modules/aws/app-role`, pinn
 
 `just check` runs `infra/scripts/check_roles.py`, which refuses a raw `aws_iam_role`, a module call without `prefix = local.name` and the vended boundary, admin managed policies, `*` on `*`, and more than one module pin. `just new-role <name> <service>` writes a new role that passes. In the sandbox, `standalone` stands in a same-named boundary.
 
-## Why
-
 Agents and the roles they run as ship in one pull request, and the app's own roles can be created at all. The landing zone still sets the most any role can do, and enforces it at apply even if a check here is skipped. The check runs today, while the landing zone's Checkov workflow here is still off (decision 0069).
 
 ## Consequences
 
 Supersedes the vended agent roles and workload identities in decisions 0040, 0071 and 0076, and the landing zone table in docs/intent.md. The names don't change. A role that needs something the boundary leaves out needs a landing-zones change. The pipeline now needs `PERMISSIONS_BOUNDARY_ARN`; `infra/scripts/env.sh` stops without it.
-
-## Status
-
-Accepted

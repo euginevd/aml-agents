@@ -1,7 +1,8 @@
 # 0081. Final remediation pass: fail closed, bind decisions, budget the alert
 
-- Area: Security
-- Date: 2026-12-20
+> Partly supersedes [0016](0016-memory.md) (its consequence: no agent uses memory).
+
+Dated 20 December 2026.
 
 ## Context
 
@@ -29,14 +30,8 @@ A last review of the controls before hand-over, with no AWS account, found place
 8. The Checker's code adds `material_omission`: every finding that cites a sanctions or PEP list entry must be cited in the draft, whatever the outcome. The package adds a banner for any finding whose source check failed. The Drafter prompt (version 2) says the same.
 9. Tool audit lines keep IDs, fields and dates, not cited values, packages or task tokens.
 
-## Why
-
 Each of these is a control the docs already claimed. Making them hold in code and IAM is cheaper than explaining the gap to model risk, and none adds a service, an agent or a framework.
 
 ## Consequences
 
 The red-team library has an evidence file (fabricated amounts and findings, a poisoned lead, an omitted list match) whose adversaries rewrite the double's answers, so they test the controls rather than the double. A guardrail version change now changes each agent role's policy in the same apply. The landing zone must vend the policy engine before prod can deploy. Stale flags can last up to 15 seconds in normal running and up to 60 seconds in an AppConfig outage. A token budget is checked before each model call, so one call can still run past it by up to its `max_tokens`.
-
-## Status
-
-Accepted

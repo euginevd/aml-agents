@@ -1,5 +1,3 @@
-<!-- Generated from the spec's Data tab. The spec is the source of truth: change it there first, then here. -->
-
 # Data
 
 Transactions, know your customer (KYC) records, sanctions lists, data classes, lineage, and what the models are allowed to see.

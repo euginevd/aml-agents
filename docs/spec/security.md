@@ -1,5 +1,3 @@
-<!-- Generated from the spec's Security tab. The spec is the source of truth: change it there first, then here. Edited here on 2026-12-20 (decision 0081): the trust-boundary paragraph, gateway bypass, defence in depth and identity rows; the Security tab needs the same edits. -->
-
 # Security
 
 AI threats, an identity per agent, prompt injection and guardrails, mapped to the OWASP Top 10 for LLM applications.
