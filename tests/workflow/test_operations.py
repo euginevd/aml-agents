@@ -52,9 +52,11 @@ def test_business_days_skip_weekends() -> None:
 
 
 class Sfn:
-    def __init__(self, deadlines: list[str]) -> None:
+    def __init__(self, deadlines: list[str], raised: list[str] | None = None) -> None:
+        raised = raised or ["2026-12-15T09:00:00Z"] * len(deadlines)
         self.inputs = {
-            f"arn:ex:{i}": {"detail": {"alert_id": f"ALT-00000{i}", "deadline_at": d}} for i, d in enumerate(deadlines)
+            f"arn:ex:{i}": {"detail": {"alert_id": f"ALT-00000{i}", "raised_at": r, "deadline_at": d}}
+            for i, (d, r) in enumerate(zip(deadlines, raised, strict=True))
         }
 
     def get_paginator(self, name: str) -> Any:
@@ -77,6 +79,40 @@ def test_deadline_watch_counts_alerts_within_a_business_day() -> None:
     line = deadline.check(sfn, "arn:sm", now, "dev")
     assert line["AlertsNearDeadline"] == 2.0 and line["RunsWaiting"] == 3.0
     assert {a["alert_id"] for a in line["alerts"]} == {"ALT-000000", "ALT-000002"}
+
+
+def test_terrorism_financing_alert_escalates_with_half_its_24_hours_left() -> None:
+    """A 24-hour deadline (AUSTRAC, terrorism financing) escalates at 12 hours left, not a business day out."""
+    raised, due = "2026-12-21T09:00:00Z", "2026-12-22T09:00:00Z"  # Monday to Tuesday
+    for hour, near in [(9, False), (20, False), (21, True), (23, True)]:
+        now = datetime(2026, 12, 21, hour, tzinfo=UTC)
+        line = deadline.check(Sfn([due], [raised]), "arn:sm", now, "dev")
+        assert line["AlertsNearDeadline"] == float(near), hour
+        if near:
+            assert line["alerts"][0]["urgency"] == "24_hours" and line["alerts"][0]["hours_left"] <= 12
+
+
+def test_urgent_alert_over_a_weekend_runs_on_clock_hours() -> None:
+    """Business days don't stretch the 24-hour clock: raised Friday night, it escalates on Saturday morning."""
+    now = datetime(2026, 12, 19, 10, tzinfo=UTC)  # Saturday
+    line = deadline.check(Sfn(["2026-12-19T21:00:00Z"], ["2026-12-18T21:00:00Z"]), "arn:sm", now, "dev")
+    assert line["AlertsNearDeadline"] == 1.0
+
+
+def test_three_day_alert_still_warns_a_business_day_out() -> None:
+    raised, due = "2026-12-14T09:00:00Z", "2026-12-17T09:00:00Z"  # Monday to Thursday
+    early = deadline.check(Sfn([due], [raised]), "arn:sm", datetime(2026, 12, 15, 9, tzinfo=UTC), "dev")
+    late = deadline.check(Sfn([due], [raised]), "arn:sm", datetime(2026, 12, 16, 10, tzinfo=UTC), "dev")
+    assert early["AlertsNearDeadline"] == 0.0
+    assert late["AlertsNearDeadline"] == 1.0 and late["alerts"][0]["urgency"] == "3_business_days"
+
+
+def test_urgency_comes_from_the_deadline_window() -> None:
+    assert deadline.urgency({"raised_at": "2026-12-21T09:00:00Z", "deadline_at": "2026-12-22T09:00:00Z"}) == "24_hours"
+    assert deadline.urgency({"raised_at": "2026-12-21T09:00:00Z", "deadline_at": "2026-12-24T09:00:00Z"}) == (
+        "3_business_days"
+    )
+    assert deadline.urgency({"deadline_at": "2026-12-24T09:00:00Z"}) == "24_hours"
 
 
 class AppConfig:

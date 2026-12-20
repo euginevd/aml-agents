@@ -9,7 +9,7 @@ The landing zone vends a single application inference profile on Sonnet 5.5; the
 
 ## Decision
 
-Each agent pins its model in agent.yaml, per Platform 3: Triage on Claude Haiku 5.5, the three investigators and the Drafter on Claude Sonnet 5.5, the Checker on Claude Opus 5.5, all as au. inference profiles (`au.anthropic.claude-<family>-5-5-v1:0`, the landing zone's naming). Sonnet agents call the vended application inference profile `aml-agents-<env>-syd`. Triage and the Checker get their own application profiles, built in infra/ the same way (copied from the au. profile, tagged, in Sydney), because the landing zone vends one profile and it copies Sonnet.
+Each agent pins its model in agent.yaml, per Platform 3: Triage on Claude Haiku 5.5, the three investigators and the Drafter on Claude Sonnet 5.5, the Checker on Claude Opus 5.5, all as au. inference profiles (`au.anthropic.claude-<family>-5-5`, as AWS's model cards publish them; corrected 2026-12-20 from a `-v1:0` suffix the 5.5 IDs don't have, #38). Sonnet agents call the vended application inference profile `aml-agents-<env>-syd`. Triage and the Checker get their own application profiles, built in infra/ the same way (copied from the au. profile, tagged, in Sydney), because the landing zone vends one profile and it copies Sonnet.
 
 ## Why
 

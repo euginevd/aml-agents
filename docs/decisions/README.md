@@ -89,6 +89,7 @@ Each has five headings: Context, Decision, Why, Consequences and Status.
 | 0081 | [Final remediation pass: fail closed, bind decisions, budget the alert](0081-final-remediation.md) | Security | Accepted |
 | 0082 | [Failed runs are redriven, agent calls wait for the step, and failed answers count](0082-replay-timeouts-and-token-count.md) | Workflow | Accepted |
 | 0083 | [Diagrams drawn by script, in the landing zone's image style](0083-diagrams-by-script.md) | Delivery | Accepted |
+| 0084 | [SMR deadline escalation follows reporting urgency](0084-smr-escalation-by-urgency.md) | Operations | Accepted |
 
 ## AgentCore building blocks
 

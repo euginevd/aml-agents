@@ -6,8 +6,8 @@
 locals {
   agent_config = { for a in local.agents : a => yamldecode(file("${path.module}/../app/agents/${a}/agent.yaml")) }
   own_profiles = {
-    haiku = "au.anthropic.claude-haiku-5-5-v1:0"
-    opus  = "au.anthropic.claude-opus-5-5-v1:0"
+    haiku = "au.anthropic.claude-haiku-5-5"
+    opus  = "au.anthropic.claude-opus-5-5"
   }
   profile_for = {
     for a, c in local.agent_config : a => (

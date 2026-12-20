@@ -2,6 +2,12 @@
 
 Things that went wrong or surprised us, so the next person or agent doesn't repeat them. Newest first. Each fix adds a line here in the same pull request, and a test that catches it where one can.
 
+## 2026-12-20: image gap check
+
+- Check model IDs against the provider's model card, not a pattern from an older model. The Claude 5.5 IDs have no `-v1:0` suffix, and every agent and profile had one.
+- A deadline rule with two clocks needs two thresholds. One business day of warning means nothing for a 24-hour deadline.
+- Structured masking isn't enough while people type into notes. A date of birth in a KYC note went straight past it.
+
 ## 2026-12-20: replay, timeouts and token count
 
 - A claim that stops a second run also stops a replay. Intake held the alert's claim and could then fail, and the runbook's new execution ended as a duplicate. When adding a lock, walk every failure after it's taken, and try the runbook against it.

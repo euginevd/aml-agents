@@ -2,7 +2,9 @@
 
 - Full card and account numbers: last four digits only.
 - Tax file numbers, passport and licence numbers: removed; the agent sees only that one is held and verified.
-- Full dates of birth: never returned to agents. Screening matches on them inside the tool.
+- Full dates of birth: never returned to agents. Screening matches on them inside the tool. In free text, a full date
+  next to a birth word ("DOB", "born", "date of birth") goes, and so does the customer's own date of birth in any
+  common format; ordinary dates stay.
 - Health or other sensitive notes: removed.
 
 The same functions mask model invocation logs and logs sent to the SIEM.
@@ -14,14 +16,45 @@ from typing import Any
 ACCOUNT_RE = re.compile(r"\b\d{6,16}\b")
 TFN_RE = re.compile(r"\b\d{3} ?\d{3} ?\d{3}\b")
 DOC_RE = re.compile(r"\b[A-Z]\d{7}\b")
+_MONTHS = "jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec"
+_MONTH = rf"(?:{_MONTHS})[a-z]*\.?"
+FULL_DATE = (
+    r"(?:\d{1,2}[/.\-]\d{1,2}[/.\-]\d{2,4}"
+    r"|\d{4}[/.\-]\d{1,2}[/.\-]\d{1,2}"
+    rf"|\d{{1,2}}(?:st|nd|rd|th)?(?:\s+of)?\s+{_MONTH},?\s+\d{{4}}"
+    rf"|{_MONTH}\s+\d{{1,2}}(?:st|nd|rd|th)?,?\s+\d{{4}})"
+)
+BIRTH_WORDS = r"(?:d\.?\s?o\.?\s?b\.?|date\s+of\s+birth|birth\s?date|birthday|born(?:\s+on)?)"
+DOB_RE = re.compile(rf"\b{BIRTH_WORDS}(?!\w)[\s:=\-–,()]*{FULL_DATE}", re.IGNORECASE)
+DATE_RE = re.compile(rf"\b{FULL_DATE}\b", re.IGNORECASE)
+_MONTH_NUM = {m: i for i, m in enumerate(_MONTHS.replace("|sept", "").split("|"), start=1)}
 
 
 def last_four(number: str | None) -> str | None:
     return None if not number else "****" + number[-4:]
 
 
-def mask_text(text: str) -> str:
-    """Belt and braces for free text and logs: anything that looks like an identity or account number goes."""
+def _ymd(date: str) -> tuple[int, int, int] | None:
+    """A full date in any FULL_DATE format as (year, month, day); day first for numeric dates, as in Australia."""
+    parts = re.findall(r"\d+|[a-z]+", date.lower())
+    nums = [int(p) for p in parts if p.isdigit()]
+    month = next((_MONTH_NUM[p[:3]] for p in parts if p[:3] in _MONTH_NUM), None)
+    if month is not None and len(nums) == 2:
+        day, year = (nums[0], nums[1]) if nums[1] > 31 else (nums[1], nums[0])
+    elif len(nums) == 3:
+        year, month, day = nums if nums[0] > 31 else (nums[2], nums[1], nums[0])
+    else:
+        return None
+    return (year + 1900 if year >= 30 else year + 2000) if year < 100 else year, month, day
+
+
+def mask_text(text: str, dob: str | None = None) -> str:
+    """Belt and braces for free text and logs: anything that looks like an identity or account number goes, and so
+    does a date of birth: any full date next to a birth word, and `dob` (ISO) in any format."""
+    text = DOB_RE.sub("[date of birth removed]", text)
+    if dob:
+        born = tuple(int(x) for x in dob.split("-"))
+        text = DATE_RE.sub(lambda m: "[date of birth removed]" if _ymd(m.group()) == born else m.group(), text)
     text = DOC_RE.sub("[document number removed]", text)
     text = TFN_RE.sub("[number removed]", text)
     return ACCOUNT_RE.sub(lambda m: "****" + m.group()[-4:], text)

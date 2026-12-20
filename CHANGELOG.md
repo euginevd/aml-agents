@@ -5,6 +5,8 @@ One line per user-facing change, in [Keep a Changelog](https://keepachangelog.co
 ## Unreleased
 
 ### Added
+- The SMR deadline watch escalates by reporting urgency: 12 hours left on a 24-hour terrorism financing deadline, one business day left on a 3-business-day one (decision 0084).
+- Dates of birth in free text are masked before any model sees them, with two red-team cases (37 in all).
 - Red-team cases for fabricated amounts, fabricated findings, poisoned leads and an omitted sanctions match, and a Checker code check for material omissions (decision 0081).
 - Regulatory, evaluation, recovery and control status guides, and a trust boundary diagram in the README.
 - An alarm when a decision is refused for not matching the draft, analyst or alert.
@@ -34,6 +36,7 @@ One line per user-facing change, in [Keep a Changelog](https://keepachangelog.co
 - Commits and pull requests carry the human author only, with no AI co-author lines (AGENTS.md rule 20).
 
 ### Fixed
+- Claude 5.5 model IDs in agent.yaml, the inference profiles and Terraform tests now match AWS's model cards (`au.anthropic.claude-<family>-5-5`, no `-v1:0`) (#38).
 - An alert whose flags can't be read at intake goes to its analyst by hand, and failed runs are replayed by redriving them (decision 0082).
 - Agent calls wait up to 840 seconds and are sent once, instead of timing out at 60 seconds and being resent.
 - Tokens spent on an answer that fails its checks count towards the agent's and the alert's budget.

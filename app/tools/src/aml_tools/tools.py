@@ -88,7 +88,12 @@ def customer_lookup(ctx: ToolContext, customer_id: str) -> dict[str, Any]:
     c = ctx.get("customer-kyc", f"/customers/{customer_id}")
     out = masking.customer(c, ctx.as_of)
     out["notes"] = [
-        n | {"text": quote(masking.mask_text(n["text"]), f"{customer_id}.notes.{n.get('note_id')}")}
+        n
+        | {
+            "text": quote(
+                masking.mask_text(n["text"], c.get("date_of_birth")), f"{customer_id}.notes.{n.get('note_id')}"
+            )
+        }
         for n in out["notes"]
     ]
     return out
