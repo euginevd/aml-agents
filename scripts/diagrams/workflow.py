@@ -291,7 +291,7 @@ text(M, 70, TITLE, 38, 700)
 text(
     M,
     104,
-    "Step Functions orchestrates six agents through a controlled investigation workflow. An analyst makes every case disposition decision.",
+    "Secure by design: a human decision gate. Step Functions runs six agents on a fixed path, and an analyst makes every case disposition decision.",
     18,
     500,
     SUB,

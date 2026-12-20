@@ -189,7 +189,7 @@ text(M, 70, TITLE, 38, 700)
 text(
     M,
     104,
-    "Secure by design: every run belongs to one analyst, every agent has its own identity, and every tool call carries a grant for one alert. No long-lived deployment or agent credentials.",
+    "Secure by design: least-privilege agents. One analyst per run, an identity per agent, a grant per tool call. No long-lived deployment or agent credentials.",
     17,
     500,
     SUB,

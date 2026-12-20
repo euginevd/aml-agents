@@ -293,7 +293,7 @@ text(M, 70, TITLE, 38, 700)
 text(
     M,
     104,
-    "Secure by design: bank records and model output are both untrusted, each line is held by a control in code or IAM, and the analyst decides.",
+    "Secure by design: prompt injection and data leakage. Bank records and model output are both untrusted, and each line is held outside the model.",
     17,
     500,
     SUB,

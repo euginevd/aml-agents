@@ -328,7 +328,7 @@ text(M, 70, "AML agents: assurance", 38, 700)
 text(
     M,
     104,
-    "How the agents are proven before release, watched after it and recorded for seven years. An analyst makes every case disposition decision.",
+    "Secure by design: proven agent safety. Tested, evaluated and red-teamed before release, watched after it, and recorded for seven years.",
     18,
     500,
     SUB,
