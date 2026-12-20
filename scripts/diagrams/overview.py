@@ -240,7 +240,7 @@ text(M, 70, "AML agents: platform overview", 38, 700)
 text(
     M,
     104,
-    "Secure by design: the landing zone vends the accounts, this repo builds the agents on top, and an analyst makes every case disposition decision.",
+    "Secure by design: cloud security from the landing zone, AI security built into the agents, and an analyst makes every case disposition decision.",
     17,
     500,
     SUB,

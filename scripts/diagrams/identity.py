@@ -108,9 +108,15 @@ def shield(x, y, s=18, c=TEAL, fill=TINT):
 
 
 def gate(x, y, w, label):
-    rect(x, y, w, 32, TINT, TEAL, 16, None, 1.6)
+    ls = label.split("\n")
+    rect(x, y, w, 32 + 20 * (len(ls) - 1), TINT, TEAL, 16, None, 1.6)
     shield(x + 9, y + 6, 20)
-    text(x + 36, y + 21, label, 14, 600, TEAL)
+    for j, s in enumerate(ls):
+        text(x + 36, y + 21 + j * 20, s, 14, 600, TEAL)
+
+
+def ph(label):
+    return 32 + 20 * label.count("\n")
 
 
 def alert(x, y, w, label):
@@ -183,7 +189,7 @@ text(M, 70, TITLE, 38, 700)
 text(
     M,
     104,
-    "Secure by design: every run belongs to one analyst, every agent has its own identity, and every tool call carries a grant for one alert. No long-lived credentials.",
+    "Secure by design: least-privilege agents. One analyst per run, an identity per agent, a grant per tool call. No long-lived deployment or agent credentials.",
     17,
     500,
     SUB,
@@ -220,7 +226,7 @@ def intro(y, h, n, title, k, body, pills, pointer=None):
     ic(k, IX + IW - 42, y + 30, 28)
     for j, s in enumerate(body):
         text(IX + 20, y + 86 + j * 22, s, 16, 500, INK if j == 0 else SUB)
-    py = y + h - 28 - 16 - 32 * len(pills) - 8 * (len(pills) - 1)
+    py = y + h - 28 - 16 - sum(ph(s) for _, s in pills) - 8 * (len(pills) - 1)
     if pointer:
         text(IX + 20, py - 14, pointer, 14, 600, TEAL)
     for j, (kind, s) in enumerate(pills):
@@ -237,7 +243,7 @@ def card(x, y, w, h, k, title, items, pill):
         text(x + 54, iy + 13, t, 16, 600, INK)
         text(x + 54, iy + 33, s, 14, 500, SUB)
     kind, s = pill
-    (gate if kind == "g" else alert)(x + 14, y + h - 46, w - 28, s)
+    (gate if kind == "g" else alert)(x + 14, y + h - 14 - ph(s), w - 28, s)
 
 
 def bus(y, label, from_y):
@@ -251,7 +257,7 @@ def bus(y, label, from_y):
     text(x0 + 40, by - 8, label, 14, 400, TEAL, mono=True)
 
 
-LH = 330
+LH = 350
 CH = LH - 66
 y = 132
 lanes = []
@@ -330,8 +336,8 @@ intro(
     "CI/CD: GitHub Actions",
     "i:github",
     [
-        "Each job gets a short-lived",
-        "OIDC token. Vended roles trust",
+        "Authorised jobs request short-lived",
+        "OIDC tokens. Vended roles trust",
         "only this repo; a GitHub",
         "environment per account.",
     ],
@@ -379,7 +385,7 @@ card(
         ("lock", "amla-<env>-boundary", "the most any role here may do"),
         ("check", "check_roles.py", "refuses raw roles, admin policies, * on *"),
     ],
-    ("g", "Boundary enforced at apply"),
+    ("g", "Permissions boundary enforced by IAM"),
 )
 
 # 3 AI agents
@@ -397,7 +403,7 @@ intro(
         "identity and IAM role, made here",
         "inside the vended boundary.",
     ],
-    [("g", "CloudTrail names the agent")],
+    [("g", "CloudTrail records the agent's\nIAM identity")],
 )
 bus(y, "Workload identity", y + 66)
 cy = y + 52
@@ -457,7 +463,8 @@ intro(
         "The workflow writes one per agent",
         "per round: alert, analyst, trace,",
         "in-scope customers and accounts.",
-        "It expires after 20 minutes.",
+        "Revoked when the step ends,",
+        "or expires after 20 minutes.",
     ],
     [("g", "Grant ID added outside the model")],
 )
@@ -480,7 +487,7 @@ card(
         ("i:aws-agentcore", "AgentCore Policy, Cedar", "one permit per agent, its own tools"),
         ("ticket", "Run grant required", "nothing else is permitted"),
     ],
-    ("g", "Triage, Drafter and Checker call nothing"),
+    ("g", "Triage, Drafter and Checker have\nno tool access"),
 )
 card(
     xs[1],
@@ -492,7 +499,7 @@ card(
     [
         ("i:aws-dynamodb", "Looks up the grant", "builds the scope; ignores the model's"),
         ("lock", "Cedar in policies/cedar", "agent, tool, scope and analyst"),
-        ("nowrite", "Agents never write", "saving and closing are the workflow's"),
+        ("nowrite", "Agents cannot modify bank records", "saving and closing are the workflow's"),
     ],
     ("a", "No live grant: refused, alarm raised"),
 )
@@ -504,9 +511,9 @@ card(
     "bank",
     "Bank systems",
     [
-        ("i:entra-id", "X-On-Behalf-Of: the analyst", "sent with every read"),
+        ("i:entra-id", "X-On-Behalf-Of: analyst context", "not proof of identity or authorisation"),
         ("eye", "Read only", "customer, accounts, screening"),
-        ("user", "No more than the analyst sees", "restricted customers stay hidden"),
+        ("user", "Access restricted", "to the analyst's authorised scope"),
     ],
     ("g", "Agent, analyst and trace on every call"),
 )
@@ -522,7 +529,7 @@ svg = wrap(
     "event carries the assigned analyst, and the decision is checked in code: same analyst, exact draft. The team "
     "gets the Entra read-only group through IAM Identity Center, read only in test and prod with the landing zone's "
     "break-glass to change. Code owners approve changes by path. Sign-in, PIM and emergency access are in the "
-    "landing zone. 2 Pipelines: GitHub Actions gets a short-lived OIDC token per job. The read-only plan role "
+    "landing zone. 2 Pipelines: Authorised GitHub Actions jobs request short-lived OIDC tokens. The read-only plan role "
     "trusts any branch of this repo and plans pull requests; the deploy role trusts main and named environments, "
     "deploys dev then test, prod after required reviewers, and runs the kill switch. Every role is made through the "
     "landing zone's app-role module inside amla-<env>-boundary, checked by check_roles.py and enforced at apply. "
@@ -530,9 +537,9 @@ svg = wrap(
     "identity and IAM role, trusted by AgentCore in this account, calling only its own model profile with its "
     "pinned guardrail. No token vault. The app's other roles are each trusted only by their own AWS service. "
     "4 Tool calls: the workflow writes a run grant per agent per round with the alert, analyst, trace and in-scope "
-    "parties, expiring after 20 minutes. The harness adds its ID outside the model. AgentCore Gateway checks the "
+    "parties, revoked when the step ends or expiring after 20 minutes. The harness adds its ID outside the model. AgentCore Gateway checks the "
     "agent's role and AgentCore Policy in Cedar; the tools Lambda looks up the grant and checks Cedar again; bank "
-    "systems are read with the analyst's identity. A call with no live grant is refused and raises an alarm.",
+    "systems are read with the analyst's context in X-On-Behalf-Of, not proof of identity or authorisation. A call with no live grant is refused and raises an alarm.",
 )
 out = sys.argv[1] if len(sys.argv) > 1 else str(HERE.parents[1] / "docs/images/identity.svg")
 open(out, "w").write(svg)
