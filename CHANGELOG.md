@@ -19,6 +19,7 @@ One line per user-facing change, in [Keep a Changelog](https://keepachangelog.co
 - Decision records for every AgentCore building block, including the ones not used: Code Interpreter, Browser, Harness and the token vault (decisions 0076 to 0079).
 
 ### Changed
+- The README leads with the AI and cloud security controls: threat tables, the red team by suite, and the identity and network images. The quick start uses `uv sync --frozen`, as CI does.
 - AGENTS.md now follows the landing zone's layout: change classes, SDLC stages and gates, operational work, and a diagram rule (29) pointing to the style spec in `scripts/diagrams/README.md`.
 - The README's architecture image is now `overview.svg`, drawn by `scripts/diagrams/overview.py` in the landing zone's image style; draw.io sources go as each image is redrawn (decision 0083).
 - Prod refuses to plan or deploy unless the Gateway's policy engine is attached in `ENFORCE` mode (decision 0081).
