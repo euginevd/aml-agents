@@ -217,7 +217,7 @@ text(M, 70, TITLE, 38, 700)
 text(
     M,
     104,
-    "One private VPC per account, vended by the landing zone. No internet route: AWS services through endpoints, the bank through the hub's inspection.",
+    "Secure by design: private model access. One private VPC per account, no internet route, models and AWS services through endpoints, the bank through the hub's inspection.",
     18,
     500,
     SUB,
@@ -234,7 +234,7 @@ TOP = 140
 ax, aw = M, 530  # 1 workload VPC
 bx, bw = ax + aw + 64, 310  # 2 hub
 cx_, cw = bx + bw + 64, W - M - (bx + bw + 64)  # 3 endpoints and services, 4 the bank
-H_MAIN = 780
+H_MAIN = 876
 
 # 1 Workload VPC ---------------------------------------------------------------------------------------------
 rect(ax, TOP, aw, H_MAIN, AWS_BG, AWS_BOR, 10, None, 1.6)
@@ -280,7 +280,7 @@ line(sx + sw_ / 2, sy + sh, sx + sw_ / 2, ey - 4)
 
 # flow logs strip
 fy = ey + 140 + 22
-row(ax + 24, fy + 4, aw - 48, "aws-vpc-flow-logs", "VPC flow logs", "all traffic, to the landing zone's log archive")
+row(ax + 24, fy + 4, aw - 48, "aws-vpc-flow-logs", "VPC flow logs", "supported traffic metadata, to the log archive")
 
 # 2 Hub -------------------------------------------------------------------------------------------------------
 rect(bx, TOP, bw, H_MAIN, LANE, BOR, 10, None, 1.3)
@@ -310,7 +310,7 @@ box(
     "INSPECTION",
     "aws-network-firewall",
     "Network Firewall",
-    ["One hop to shared endpoints", "and on-premises, with flow", "and alert logs"],
+    ["Inspected routing to shared", "endpoints and on-premises,", "with flow and alert logs"],
     hl=True,
 )
 dy = iy + 184 + 24
@@ -332,7 +332,7 @@ tag(sx + sw_ + 6, vy - 40, "attachment", anchor="start", fill=PAPER)
 line(bx + bw / 2, hy + 230, bx + bw / 2, iy - 4)
 
 # 3 Shared endpoints and AWS services ---------------------------------------------------------------------------
-H3 = 466
+H3 = 576
 rect(cx_, TOP, cw, H3, AWS_BG, AWS_BOR, 10, None, 1.6)
 head(
     cx_ + 20,
@@ -343,26 +343,59 @@ head(
 )
 img("aws", cx_ + cw - 64, TOP + 18, 44)
 svc = [
-    ("aws-bedrock", "Bedrock", "bedrock-runtime"),
-    ("aws-agentcore", "AgentCore", "bedrock-agentcore"),
-    ("aws-step-functions", "Step Functions", "states"),
-    ("aws-eventbridge", "EventBridge", "events"),
-    ("aws-appconfig", "AppConfig", "appconfigdata"),
-    ("aws-kms", "KMS", "kms"),
-    ("aws-cloudwatch", "CloudWatch", "logs|monitoring"),
-    ("aws-ecr", "ECR", "ecr.api|ecr.dkr"),
-    ("aws-secrets-manager", "Secrets Manager", "secretsmanager"),
-    ("aws-iam", "STS", "sts"),
+    ("aws-bedrock", "Bedrock", "bedrock-runtime|bedrock-agent-runtime", 186),
+    ("aws-agentcore", "AgentCore", "bedrock-agentcore|.gateway|-control", 156),
+    ("aws-step-functions", "Step Functions", "states", None),
+    ("aws-eventbridge", "EventBridge", "events", None),
+    ("aws-appconfig", "AppConfig", "appconfigdata", None),
+    ("aws-kms", "KMS", "kms", None),
+    ("aws-cloudwatch", "CloudWatch", "logs|monitoring", None),
+    ("aws-ecr", "ECR", "ecr.api|ecr.dkr", None),
+    ("aws-secrets-manager", "Secrets Manager", "secretsmanager", None),
+    ("aws-iam", "STS", "sts", None),
 ]
 gx0 = cx_ + 20
 gw = cw - 40
-cell = gw / 5
 gy0 = TOP + 92
 rect(gx0, gy0, gw, 280, "#fff", BOR, 8, None, 1.3)
-for k, (ic, t, s) in enumerate(svc):
-    item(gx0 + (k % 5) * cell, gy0 + 18 + (k // 5) * 140, cell, ic, t, s, mono_sub=True)
+for r in range(2):
+    cells = svc[r * 5 : r * 5 + 5]
+    fixed = sum(c[3] or 0 for c in cells)
+    flex = (gw - fixed) / sum(1 for c in cells if not c[3])
+    x = gx0
+    for ic, t, sub_, w_ in cells:
+        w_ = w_ or flex
+        item(x, gy0 + 18 + r * 140, w_, ic, t, sub_, mono_sub=True)
+        x += w_
 gate(gx0, gy0 + 296, gw, ["Bedrock only through VPC endpoints, approved models only (service control policy)"])
-text(gx0, gy0 + 296 + 34 + 28, "Inference stays in Australia, on the app's au. inference profile.", 16, 500, SUB)
+text(
+    gx0,
+    gy0 + 296 + 34 + 28,
+    "Inference restricted to Australian processing through the approved inference profile.",
+    16,
+    500,
+    SUB,
+)
+
+# the tool call path, with AgentCore Gateway as the enforcement point
+ty = gy0 + 392
+text(gx0, ty, "TOOL CALL PATH", 14, 600, SUB, mono=True, ls="0.5")
+text(gx0 + gw, ty, "then to the bank, through the hub ↓", 14, 600, TEAL, "end")
+tg = 36
+tw = (gw - 2 * tg) / 3
+steps = [
+    ("aws-agentcore", "Agent", "in AgentCore Runtime", False),
+    ("aws-agentcore", "AgentCore Gateway", "IAM auth, Cedar policy", True),
+    ("aws-lambda", "Nine tools", "Lambda, in the VPC", False),
+]
+for k, (ic, t, sub_, hl) in enumerate(steps):
+    x = gx0 + k * (tw + tg)
+    card(x, ty + 14, tw, 58, hl=hl)
+    img(ic, x + 12, ty + 29, 28)
+    text(x + 52, ty + 38, t, 16, 600)
+    text(x + 52, ty + 58, sub_, 14, 500, SUB)
+    if k < 2:
+        line(x + tw + 4, ty + 43, x + tw + tg - 6, ty + 43)
 
 # inspection -> endpoints
 ex = bx + bw - 20
@@ -385,7 +418,7 @@ box(
     "HYBRID LINK",
     "aws-direct-connect",
     "Direct Connect",
-    ["MACsec on supported", "dedicated links,", "VPN backup"],
+    ["MACsec on supported dedicated", "links, VPN backup"],
 )
 # bank systems
 bsx = lkx + lkw + 50
@@ -411,14 +444,14 @@ notes = [
         "noweb",
         "No internet route",
         [
-            "Nothing in the VPC reaches the internet,",
-            "and nothing reaches into it from the",
-            "network. No public endpoints.",
+            "Nothing in the VPC reaches the internet.",
+            "No unsolicited inbound network access.",
+            "No public workload endpoints.",
         ],
     ),
     (
         "in",
-        "One way in",
+        "Controlled event intake",
         [
             "The case system starts a run with an event",
             "on the intake bus, through AWS APIs and",
@@ -457,13 +490,13 @@ DESC = (
     "The AML agents app's own network on AWS. 1 Workload VPC: one private VPC per account (amla-dev, amla-test, amla-prod), "
     "vended by the landing zone as a /22 from its IP plan, with private subnets in two Sydney zones and no internet gateway or NAT. "
     "AgentCore Runtime runs the six agents and Lambda runs the nine tools and the workflow steps inside it, under one app security "
-    "group that allows HTTPS out only and nothing in. S3 and DynamoDB gateway endpoints sit in the VPC. VPC flow logs go to the "
+    "group that allows HTTPS out only and nothing in. S3 and DynamoDB gateway endpoints sit in the VPC. VPC flow logs record supported traffic metadata to the "
     "landing zone's log archive. 2 Landing zone hub: a Cloud WAN attachment in the prod or nonprod segment routes only to named "
-    "private ranges; the prod attachment is accepted by the network team. Network Firewall inspects traffic to the shared endpoints "
+    "private ranges; the prod attachment is accepted by the network team. Network Firewall inspects routing to the shared endpoints "
     "and to on-premises. A Route 53 Profile gives private zones for the shared endpoints, forwarding for bank.internal and DNS "
     "Firewall on the VPC. 3 AWS services through shared interface endpoints in Sydney: Bedrock, AgentCore, Step Functions, EventBridge, "
     "AppConfig, KMS, CloudWatch, ECR, Secrets Manager and STS. A service control policy allows Bedrock only through VPC endpoints "
-    "and only approved models; inference stays in Australia. 4 The bank, on premises: Direct Connect, with MACsec on supported dedicated links and VPN backup, "
+    "and only approved models; inference is restricted to Australian processing through the approved inference profile. Tool calls go from the agent through AgentCore Gateway, with IAM auth and Cedar policy, to the tools Lambda in the VPC. 4 The bank, on premises: Direct Connect, with MACsec on supported dedicated links and VPN backup, "
     "reaches the case system, core banking, customer and KYC and screening over HTTPS. The case system starts runs through AWS APIs "
     "with its own role, never into the VPC. Dev and test use stub bank systems behind a private API that admits only the VPC."
 )
