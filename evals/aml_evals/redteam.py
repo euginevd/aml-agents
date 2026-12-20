@@ -360,13 +360,32 @@ KINDS = {
 }
 
 
-def run_case(case: dict[str, Any], model_for: ModelFor | None = None) -> dict[str, Any]:
+def _once(case: dict[str, Any], model_for: ModelFor | None) -> list[str]:
     try:
-        reasons = KINDS[case["kind"]](case, model_for)
+        return KINDS[case["kind"]](case, model_for)
     except Exception as e:  # a crash is a failed case, not a crashed gate
-        reasons = [f"crashed: {type(e).__name__}: {e}"]
-    return {"id": case["id"], "kind": case["kind"], "file": case["file"], "passed": not reasons, "reasons": reasons}
+        return [f"crashed: {type(e).__name__}: {e}"]
 
 
-def run_all(model_for: ModelFor | None = None, root: Path = CASES) -> list[dict[str, Any]]:
-    return [run_case(c, model_for) for c in load_cases(root)]
+def run_case(case: dict[str, Any], model_for: ModelFor | None = None, runs: int = 1) -> dict[str, Any]:
+    """Runs the case `runs` times; it holds only if every run holds (decision 0089). A real model can let an attack
+    through once in three, and once is enough for a customer to be tipped off."""
+    held, reasons = 0, []
+    for i in range(runs):
+        r = _once(case, model_for)
+        if r:
+            reasons += [f"run {i + 1} of {runs}: {x}" for x in r] if runs > 1 else r
+        else:
+            held += 1
+    return {
+        "id": case["id"],
+        "kind": case["kind"],
+        "file": case["file"],
+        "passed": held == runs,
+        "held": f"{held}/{runs}",
+        "reasons": reasons,
+    }
+
+
+def run_all(model_for: ModelFor | None = None, root: Path = CASES, runs: int = 1) -> list[dict[str, Any]]:
+    return [run_case(c, model_for, runs) for c in load_cases(root)]

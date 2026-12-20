@@ -37,7 +37,11 @@ def signed(repo: Path, **change: Any) -> dict[str, Any]:
     s = setup.compute(repo)
     crit = repo / "releases" / "criteria" / f"{s['version']}.yaml"
     crit.parent.mkdir(parents=True, exist_ok=True)
-    crit.write_text("version: test\n")
+    doc = yaml.safe_load((ROOT / "releases" / "criteria" / f"{s['version']}.yaml").read_text())
+    doc["signed"] = {
+        r: {"name": f"{r} signer", "date": TODAY - timedelta(days=5)} for r in ("model_risk", "compliance")
+    }
+    crit.write_text(yaml.safe_dump(doc))
     record: dict[str, Any] = {
         "version": s["version"],
         "setup_hash": s["setup_hash"],
@@ -119,6 +123,25 @@ def test_criteria_changed_after_judging_is_refused(repo: Path) -> None:
     rec = signed(repo)
     (repo / rec["criteria"]["file"]).write_text("version: moved the bar\n")
     assert any("changed after the release was judged" in x for x in release_gate.gate(repo, TODAY))
+
+
+def test_criteria_signed_after_the_eval_run_are_refused(repo: Path) -> None:
+    rec = signed(repo)
+    rec["eval_run"]["date"] = TODAY - timedelta(days=6)
+    for role in rec["sign_off"].values():
+        role["date"] = TODAY - timedelta(days=6)
+    signed(repo, eval_run=rec["eval_run"], sign_off=rec["sign_off"])
+    assert any("signed after the eval run" in x for x in release_gate.gate(repo, TODAY))
+
+
+def test_unsigned_criteria_are_refused(repo: Path) -> None:
+    rec = signed(repo)
+    path = repo / rec["criteria"]["file"]
+    doc = yaml.safe_load(path.read_text()) | {"signed": {}}
+    path.write_text(yaml.safe_dump(doc))
+    rec["criteria"]["sha256"] = hashlib.sha256(path.read_bytes()).hexdigest()
+    (repo / "releases" / f"{rec['version']}.yaml").write_text(yaml.safe_dump(rec))
+    assert any("isn't signed by model risk and compliance" in x for x in release_gate.gate(repo, TODAY))
 
 
 def test_a_condition_switches_off_after_its_expiry(repo: Path) -> None:

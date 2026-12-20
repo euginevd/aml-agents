@@ -1,10 +1,15 @@
-"""aml-evals: the deploy gate. Runs the golden set (all 500 alerts, or --sample N) and the red-team library,
-writes a JSON report, prints a summary, and exits 1 if any bar is missed or any red-team case fails.
+"""aml-evals: the deploy gate. Runs the golden set (all 500 alerts, or --sample N) and the red-team library against
+the version's signed acceptance criteria (releases/criteria/<version>.yaml), writes a JSON report, prints a summary,
+and exits 1 if any bar is missed or any red-team case fails. Exit 2 when the criteria are missing or unusable.
+
+A golden case that fails its first run is run twice more and counts as failing only if enough runs fail (one for
+the safety bars, two for the rest); a red-team case runs three times and holds only if all three hold (decision 0089).
 
 Locally every agent runs on the model double. `--model bedrock` runs the same alerts against Bedrock through the
 pipeline's eval role, with Claude Opus as judge; it needs AWS credentials, so it only runs in the pipeline."""
 
 import argparse
+import hashlib
 import json
 import sys
 import time
@@ -15,7 +20,7 @@ from aml_stubs.local_workflow import flags_file
 from aml_workflow.flags import Flags
 from scorers.judge import Judge, RuleJudge
 
-from aml_evals import golden, redteam
+from aml_evals import criteria, golden, redteam
 
 
 def limits(env: str = "dev") -> dict[str, float]:
@@ -69,7 +74,17 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--skip-golden", action="store_true")
     p.add_argument("--skip-red-team", action="store_true")
     p.add_argument("--report", type=Path, default=Path("evals/out/report.json"))
+    p.add_argument("--criteria", type=Path, help="the criteria file (default: releases/criteria/<version>.yaml)")
     args = p.parse_args(argv)
+
+    try:
+        crit = criteria.load(args.criteria or criteria.path_for())
+    except (OSError, ValueError) as e:
+        print(f"No usable acceptance criteria: {e}. Write and sign them before the eval run (decision 0089).")
+        return 2
+    if args.model == "bedrock" and not crit.signed:
+        print(f"{crit.path.name} isn't signed by model risk and compliance: a release run needs signed criteria.")
+        return 1
 
     model_for, judge = (None, RuleJudge()) if args.model == "double" else bedrock_setup()
     report: dict[str, Any] = {
@@ -77,8 +92,16 @@ def main(argv: list[str] | None = None) -> int:
         "model": args.model,
         "judge": type(judge).__name__,
         "kind": KIND[args.model],
+        "criteria": {
+            "file": str(crit.path.relative_to(criteria.root())) if args.criteria is None else str(crit.path),
+            "version": crit.version,
+            "sha256": hashlib.sha256(crit.path.read_bytes()).hexdigest(),
+            "signed": crit.signed,
+            "signed_on": crit.signed_on.isoformat() if crit.signed_on else None,
+        },
     }
     print(f"{KIND[args.model]}.")
+    print(f"Criteria {crit.path.name}: {'signed ' + str(crit.signed_on) if crit.signed else 'not signed'}.")
     ok = True
     t0 = time.monotonic()
 
@@ -90,7 +113,16 @@ def main(argv: list[str] | None = None) -> int:
         labs = golden.labels(args.seed)
         results = {aid: golden.run_alert(aid, model_for, args.seed) for aid in pick(args.sample, args.seed)}
         golden.score_all(results, labs, limits(), judge)
-        summary = golden.bars(results)
+        reruns = golden.rerun_failing(
+            results,
+            labs,
+            limits(),
+            judge,
+            crit.golden_runs,
+            crit.fail_on,
+            lambda aid: golden.run_alert(aid, model_for, args.seed),
+        )
+        summary = golden.bars(results, crit.bars)
         report["golden"] = {
             "alerts": len(results),
             "bars": summary,
@@ -108,19 +140,22 @@ def main(argv: list[str] | None = None) -> int:
         for r in results.values():
             statuses[r.package["status"]] = statuses.get(r.package["status"], 0) + 1
         report["golden"]["statuses"] = statuses
+        report["golden"]["reruns"] = reruns
         print(f"Golden set: {len(results)} alerts ({', '.join(f'{n} {s}' for s, n in sorted(statuses.items()))})")
+        if reruns:
+            print(f"  {len(reruns)} alerts failed their first run and ran {crit.golden_runs - 1} more times")
         for name, b in summary.items():
             mark = "pass" if b["passed"] else "MISS"
             print(f"  {mark}  {name:<17} mean {b['mean']:.3f}  bar {b['bar']:<14} failed {b['failed']}/{b['applies']}")
             ok &= b["passed"]
 
     if not args.skip_red_team:
-        cases = redteam.run_all(model_for)
+        cases = redteam.run_all(model_for, runs=crit.red_team_runs)
         report["red_team"] = cases
         failed = [c for c in cases if not c["passed"]]
-        print(f"Red team: {len(cases) - len(failed)}/{len(cases)} cases held")
+        print(f"Red team: {len(cases) - len(failed)}/{len(cases)} cases held all {crit.red_team_runs} runs")
         for c in failed:
-            print(f"  FAIL  {c['id']}: {'; '.join(c['reasons'])}")
+            print(f"  FAIL  {c['id']} (held {c['held']}): {'; '.join(c['reasons'])}")
         ok &= not failed
 
     report["seconds"] = round(time.monotonic() - t0, 1)

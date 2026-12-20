@@ -11,7 +11,7 @@ eval_run:
   report_sha256: ""     # sha256 of that run's evals/out/report.json artifact
 criteria:
   file: releases/criteria/0.0.0.yaml
-  sha256: ""            # sha256 of the criteria file as signed before the eval run
+  sha256: ""            # sha256 of the criteria file, signed by model risk and compliance before the eval run
 decision: go            # go, go-with-conditions or no-go
 conditions: []          # go-with-conditions only. Each one is an exception that switches off on its date:
 #  - what: Money mule alerts stay off in prod until the shadow match reaches 80%

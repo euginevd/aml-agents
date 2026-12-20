@@ -19,6 +19,7 @@ from pathlib import Path
 from typing import Any
 
 import yaml
+from aml_evals import criteria as acceptance
 from aml_shared import setup
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -63,6 +64,15 @@ def shape(version: str, r: dict[str, Any], root: Path) -> list[str]:
         p.append(f"criteria file {crit.get('file')!r} isn't in the repo")
     elif hashlib.sha256(cpath.read_bytes()).hexdigest() != crit.get("sha256"):
         p.append(f"{crit['file']} changed after the release was judged against it")
+    else:
+        try:
+            c = acceptance.load(cpath)
+            if not c.signed:
+                p.append(f"{crit['file']} isn't signed by model risk and compliance")
+            elif _date(run.get("date")) and c.signed_on and c.signed_on > run["date"]:
+                p.append(f"{crit['file']} was signed after the eval run: criteria come first (decision 0089)")
+        except ValueError as e:
+            p.append(str(e))
     decision = r.get("decision")
     conditions = r.get("conditions") or []
     if decision not in DECISIONS:
@@ -113,7 +123,13 @@ def gate(root: Path, today: Any) -> list[str]:
 
 
 def check_all(root: Path) -> list[str]:
-    return [f"releases/{v}.yaml: {x}" for v, r in records(root).items() for x in shape(v, r, root)]
+    out = [f"releases/{v}.yaml: {x}" for v, r in records(root).items() for x in shape(v, r, root)]
+    for path in sorted((root / RELEASES / "criteria").glob("*.yaml")):
+        try:
+            acceptance.load(path)
+        except ValueError as e:
+            out.append(f"releases/criteria/{e}")
+    return out
 
 
 def main(argv: list[str] | None = None, root: Path = ROOT) -> int:
