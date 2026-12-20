@@ -7,6 +7,8 @@ To change a diagram that has a script, edit the script, run it, then make the SV
 ```sh
 python3 scripts/diagrams/overview.py
 scripts/diagrams/svg-for-github.py docs/images/overview.svg
+python3 scripts/diagrams/workflow.py
+scripts/diagrams/svg-for-github.py docs/images/workflow.svg
 ```
 
 GitHub serves SVGs opened on their own with a policy that blocks embedded images and fonts, so `svg-for-github.py` inlines each icon and adds system font fallbacks. It's safe to run more than once.
@@ -14,7 +16,7 @@ GitHub serves SVGs opened on their own with a policy that blocks embedded images
 | Image | What it shows | Drawn by |
 | --- | --- | --- |
 | [overview.svg](../../docs/images/overview.svg) | Platform overview | [overview.py](overview.py) |
-| [workflow.svg](../../docs/images/workflow.svg) | How an alert flows | [workflow.drawio](../../docs/images/workflow.drawio), until it's redrawn |
+| [workflow.svg](../../docs/images/workflow.svg) | Alert workflow | [workflow.py](workflow.py) |
 | [trust-boundaries.svg](../../docs/images/trust-boundaries.svg) | Trust boundaries | Hand-written SVG, until it's redrawn |
 
 Each `.drawio` file is deleted in the change that redraws its image (decision 0083).
