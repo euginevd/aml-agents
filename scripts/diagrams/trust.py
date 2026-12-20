@@ -241,24 +241,47 @@ AMB_T = "#7A5410"
 P["warn"] = (
     '<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/>'
 )
+P["flag"] = '<path d="M4 22V4M4 4h13l-2 4 2 4H4"/>'
 
 
 def control(x, y, w, lines):
     h = 32 if len(lines) == 1 else 52
     rect(x, y, w, h, TINT, TEAL, 16, None, 1.6)
     shield(x + 9, y + h / 2 - 10, 20)
-    for j, l in enumerate(lines):
-        text(x + 38, y + 21 + j * 20, l, 14, 600, TEAL)
+    for j, ln in enumerate(lines):
+        text(x + 36, y + 21 + j * 20, ln, 14, 600, TEAL)
     return h
 
 
-def alert(x, y, w, lines):
-    h = 20 + len(lines) * 20
-    rect(x, y, w, h, AMB_F, AMB_S, 12, None, 1.4)
-    nic("warn", x + 12, y + 11, 20, AMB_T)
-    for j, l in enumerate(lines):
-        text(x + 42, y + 26 + j * 20, l, 14, 600 if j == 0 else 500, AMB_T)
-    return h
+def alert(x, y, w, label):
+    rect(x, y, w, 32, AMB_F, AMB_S, 16, None, 1.2)
+    nic("warn", x + 11, y + 7, 18, AMB_T)
+    text(x + 36, y + 21, label, 14, 500, AMB_T)
+
+
+def ic(k, x, y, s=24):
+    if k == "shield":
+        shield(x, y, s)
+    elif k == "warn":
+        nic(k, x, y, s, AMB_T)
+    elif k.startswith("i:"):
+        img(k[2:], x, y, s)
+    else:
+        nic(k, x, y, s)
+
+
+def row(x, y, k, a, b=None):
+    ic(k, x, y + 2, 24)
+    text(x + 38, y + 17, a, 16, 600)
+    if b:
+        text(x + 38, y + 38, b, 14, 500, SUB)
+
+
+def boxhead(x, y, w, k, t, hl=False):
+    card(x, y, w, LH, hl=hl, stroke=None if hl else BOR)
+    ic(k, x + 16, y + 15, 26)
+    text(x + 52, y + 35, t, 18, 700)
+    o.append(f'<line x1="{x + 16}" y1="{y + 56}" x2="{x + w - 16}" y2="{y + 56}" stroke="{RULE}"/>')
 
 
 # header and legend
@@ -267,214 +290,263 @@ text(M, 70, TITLE, 38, 700)
 text(
     M,
     104,
-    "Bank records and model output are both untrusted. Each line is held by a control in code or IAM, not by the model, and the analyst decides.",
+    "Secure by design: bank records and model output are both untrusted, each line is held by a control in code or IAM, and the analyst decides.",
     17,
     500,
     SUB,
 )
-lx = W - M - 520
-ly = 52
+lx = 1330
+ly = 50
 control(lx, ly, 104, ["Control"])
-alert(lx + 120, ly - 4, 196, ["Still gets through"])
-line(lx + 336, ly + 16, lx + 380, ly + 16)
-text(lx + 392, ly + 21, "Flow, top to bottom", 14, 500, SUB)
+alert(lx + 120, ly, 186, "Still gets through")
+line(lx + 330, ly + 16, lx + 380, ly + 16)
+text(lx + 390, ly + 21, "Flow", 14, 500, SUB)
 
-# column headings
-LW = 250
-X0 = M + LW + 30
+# column headers
+LW = 190
+X0 = M + LW + 12
 G = 16
-CWS = [300, 470, 300]
-CWS.append(W - M - 14 - X0 - sum(CWS) - 3 * G)
+CWS = [380, 440, 310]
+CWS.append(W - M - 10 - X0 - sum(CWS) - 3 * G)
 CX = [X0 + sum(CWS[:i]) + i * G for i in range(4)]
-HY = 150
-for i, h_ in enumerate(["WHAT CROSSES", "CONTROLS AT THE LINE", "STOPS", "STILL GETS THROUGH"]):
-    text(CX[i] + 4, HY, h_, 14, 600, TEAL, mono=True, ls="0.6")
-text(M + 10, HY, "BOUNDARY", 14, 600, TEAL, mono=True, ls="0.6")
+HY = 132
+for i, (k, t) in enumerate(
+    [
+        ("case", "What crosses"),
+        ("shield", "Controls at the line"),
+        ("stop", "Restricts"),
+        ("warn", "Still gets through"),
+    ]
+):
+    fill, st = (AMB_F, AMB_S) if k == "warn" else ("#fff", BOR)
+    rect(CX[i], HY, CWS[i], 52, fill, st, 8, None, 1.3)
+    ic(k, CX[i] + 16, HY + 13, 26)
+    text(CX[i] + 54, HY + 34, t, 20, 700, AMB_T if k == "warn" else INK)
 
 lanes = [
     (
-        "Bank records",
-        ["Untrusted text from the", "bank's systems into the", "tools, one alert at a time"],
+        ["Bank", "records"],
+        ["Untrusted text", "from the bank's", "systems, one alert", "at a time"],
         (
-            "case",
-            "UNTRUSTED",
             "Records for one alert",
             [
-                "Payment references, case",
-                "and KYC notes, adverse",
-                "media. Anyone who pays a",
-                "customer or writes a note",
-                "can put text here.",
+                ("case", "Payment references", "Anyone who pays a customer"),
+                ("idcard", "Case and KYC notes", "Anyone who writes a note"),
+                ("search", "Adverse media", "From screening sources"),
             ],
         ),
-        [
-            ["Run grant: one agent, one alert, one round"],
-            ["Gateway: IAM caller and AgentCore Policy,", "enforced in prod"],
-            ["Cedar check in the tools, outside the model"],
-            ["Free text quoted as data, IDs masked"],
-        ],
-        [
-            "Reading outside the alert",
-            "Leads no tool returned",
-            "Tools an agent wasn't given",
-            "Any save, close or lodge",
-        ],
         (
-            "text",
+            "Gateway and tools",
+            [
+                ["Run grant: one agent, one alert, one round"],
+                ["Gateway: IAM caller and AgentCore Policy,", "enforced in prod"],
+                ["Cedar check in the tools, outside the model"],
+                ["Free text quoted as data, IDs masked"],
+            ],
+        ),
+        (
+            "Reach and actions",
+            [
+                "Reading outside the alert",
+                "Leads no tool returned",
+                "Tools an agent wasn't given",
+                "Any save, close or lodge",
+            ],
+        ),
+        (
+            "plain",
+            "Quoted text",
             [
                 "Text inside the alert's own",
                 "records reaches the agent,",
                 "quoted, and flagged if it",
                 "reads like an instruction.",
             ],
+            None,
         ),
     ),
     (
-        "Model call",
-        ["Quoted records and the", "prompt into the model,", "one step at a time"],
+        ["Model", "call"],
+        ["Quoted records and", "the prompt into the", "model, one step at", "a time"],
         (
-            "bot",
-            "UNTRUSTED",
             "Prompt and tool results",
-            ["Numbered prompt version", "and only the fields the", "step needs. No memory", "of other cases."],
-        ),
-        [
-            ["Bedrock Guardrails: pinned version per", "agent, required by IAM"],
-            ["No memory, no internet, no code", "interpreter or browser"],
-            ["Step limit and token budget, per agent", "and per alert"],
-        ],
-        ["Prompt attacks the filter catches", "Personal details in outputs", "Denied topics", "Runaway cost"],
-        ("amber", ["A planted instruction that gets", "past the guardrail can still", "sway a recommendation."]),
-    ),
-    (
-        "Agent output",
-        ["Findings and the draft", "into the workflow.", "Model output is", "untrusted too"],
-        (
-            "spec",
-            "UNTRUSTED",
-            "Findings, leads, draft",
-            ["Each finding cites its", "record. The draft", "recommends lodge, close", "or escalate."],
-        ),
-        [
-            ["Schemas and limits on every answer"],
-            ["Leads kept only if a tool returned them"],
-            ["Source check on every cited value"],
-            ["Checker code: facts, citations and", "sanctions or PEP list matches"],
-        ],
-        [
-            "Made-up amounts and dates",
-            "Omitted list matches",
-            "Scope widened by free text",
-            "Values the cited record lacks",
-        ],
-        (
-            "amber",
             [
-                "A wrong conclusion drawn from",
-                "true facts. Only the Checker's",
-                "judgement and the analyst",
-                "stand in the way.",
+                ("spec", "Numbered prompt version", "Reviewed in Git"),
+                ("case", "Only the fields the step needs", "Records as quoted data"),
+                ("archive", "No memory of other cases", "Context comes from the workflow"),
             ],
         ),
+        (
+            "Bedrock and the runtime",
+            [
+                ["Bedrock Guardrails: pinned version per", "agent, required by IAM"],
+                ["No memory, no internet, no code", "interpreter or browser"],
+                ["Step limit and token budget, per agent", "and per alert"],
+            ],
+        ),
+        (
+            "Known attacks and cost",
+            ["Prompt attacks the filter", "catches", "Personal details in outputs", "Denied topics", "Runaway cost"],
+        ),
+        (
+            "amber",
+            "Planted instructions",
+            ["One that gets past the", "guardrail and the model."],
+            "Can sway a recommendation",
+        ),
     ),
     (
-        "Analyst decision",
-        ["The package into the", "bank's case system,", "where a person decides"],
+        ["Agent", "output"],
+        ["Findings and the", "draft into the", "workflow. Model", "output is untrusted", "too"],
         (
-            "user",
-            "CHECKED",
-            "Package for the analyst",
-            ["Every finding linked to its", "record, with a banner for", "anything not done or not", "checked."],
+            "Findings, leads, draft",
+            [
+                ("spec", "Findings", "Each cites its record"),
+                ("search", "Leads", "Customers or accounts to read next"),
+                ("decision", "Draft", "Recommends lodge, close or escalate"),
+            ],
         ),
-        [
-            ["Approval bound to the alert, its", "assigned analyst and the draft hash"],
-            ["Used once. Anything else is refused,", "audited and alarmed"],
-            ["Kill switch withholds the draft and", "sends the alert to the manual path"],
-        ],
-        [
-            "Approval replay",
-            "A decision by another analyst",
-            "Approval of a different draft",
-            "Agents closing or lodging",
-        ],
+        (
+            "Workflow and Checker code",
+            [
+                ["Schemas and limits on every answer"],
+                ["Leads kept only if a tool returned them"],
+                ["Source check on every cited value"],
+                ["Checker code: facts, citations and", "sanctions or PEP list matches"],
+            ],
+        ),
+        (
+            "Made-up and missing facts",
+            [
+                "Made-up amounts and dates",
+                "Omitted list matches",
+                "Scope widened by free text",
+                "Values the cited record lacks",
+            ],
+        ),
+        (
+            "amber",
+            "Wrong conclusions",
+            ["Drawn from true facts. Only", "the Checker's judgement and", "the analyst stand in the way."],
+            "Passes the code checks",
+        ),
+    ),
+    (
+        ["Analyst", "decision"],
+        ["The package into", "the bank's case", "system, where a", "person decides"],
+        (
+            "Package for the analyst",
+            [
+                ("case", "Every finding", "Linked to its record"),
+                ("warn", "Banners", "For anything not done or checked"),
+                ("spec", "The draft and its hash", "What an approval must name"),
+            ],
+        ),
+        (
+            "Case system",
+            [
+                ["Approval bound to the alert, its", "assigned analyst and the draft hash"],
+                ["Used once. Anything else is refused,", "audited and alarmed"],
+                ["Kill switch withholds the draft and", "sends the alert to the manual path"],
+            ],
+        ),
+        (
+            "Misused approvals",
+            [
+                "Approval replay",
+                "A decision by another analyst",
+                "Approval of a different draft",
+                "Agents closing or lodging",
+            ],
+        ),
         (
             "teal",
+            "The analyst decides",
             [
-                "The analyst decides",
-                "every alert",
-                "",
                 "The one control that applies",
                 "to every planted instruction.",
                 "Lodging with AUSTRAC is",
                 "done by hand.",
             ],
+            None,
         ),
     ),
 ]
+flows = ["quoted records", "model answers", "package"]
 
-y = HY + 20
-GAPL = 34
-for k, (name, sub, cross, ctrls, stops, still) in enumerate(lanes):
-    ch = sum(32 if len(c) == 1 else 52 for c in ctrls) + 10 * (len(ctrls) - 1) + 56
-    h = max(ch, 70 + 21 * len(cross[3]) + 14, 196, 40 + 22 * len(still[1]))
+y = HY + 52 + 26
+GAPL = 44
+for k, (name, sub, cross, ctrl, stops, still) in enumerate(lanes):
+    pills = ctrl[1]
+    LH = max(72 + sum(32 if len(c) == 1 else 52 for c in pills) + 10 * (len(pills) - 1) + 16, 72 + 3 * 50 + 8)
+    h = LH + 20
     rect(M, y, W - 2 * M, h, LANE, LANE, 10)
     rect(M + 10, y + 10, LW - 10, h - 20, TINT, TBOR, 8)
     circ(M + 41, y + 41, str(k + 1))
-    text(M + 26, y + 92, name, 24, 700)
-    for j, l in enumerate(sub):
-        text(M + 26, y + 120 + j * 21, l, 15, 500, SUB)
-    if k:
-        line(M + 41, y - GAPL + 2, M + 41, y + 22)
+    for j, ln in enumerate(name):
+        text(M + 26, y + 92 + j * 27, ln, 24, 700)
+    for j, ln in enumerate(sub):
+        text(M + 26, y + 147 + j * 21, ln, 15, 500, SUB)
+    cy = y + 10
     # what crosses
-    ic, tg, hd, ls = cross
-    card(CX[0], y + 10, CWS[0], h - 20, stroke=TBOR)
-    nic(ic, CX[0] + 16, y + 24, 26)
-    text(CX[0] + 52, y + 42, tg, 14, 600, TEAL, mono=True, ls="0.6")
-    text(CX[0] + 16, y + 76, hd, 18, 700)
-    for j, l in enumerate(ls):
-        text(CX[0] + 16, y + 100 + j * 21, l, 16, 500, SUB)
+    boxhead(CX[0], cy, CWS[0], "flag", cross[0])
+    for j, (ik, a, b) in enumerate(cross[1]):
+        row(CX[0] + 16, cy + 72 + j * 50, ik, a, b)
+    if k:
+        fx = CX[0] + CWS[0] / 2
+        line(fx, cy - GAPL - 8, fx, cy - 4)
+        text(fx + 14, cy - GAPL / 2 - 2, flows[k - 1], 14, 400, TEAL, mono=True)
     # controls
-    card(CX[1], y + 10, CWS[1], h - 20, stroke=TBOR)
-    cy = y + 28
-    for c in ctrls:
-        cy += control(CX[1] + 16, cy, CWS[1] - 32, c) + 10
+    boxhead(CX[1], cy, CWS[1], "shield", ctrl[0])
+    py = cy + 72
+    for c in pills:
+        py += control(CX[1] + 16, py, CWS[1] - 32, c) + 10
     # stops
-    card(CX[2], y + 10, CWS[2], h - 20, stroke=TBOR)
-    for j, l in enumerate(stops):
-        nic("check", CX[2] + 16, y + 31 + j * 30, 18)
-        text(CX[2] + 44, y + 46 + j * 30, l, 16, 500, INK)
+    boxhead(CX[2], cy, CWS[2], "stop", stops[0])
+    sy = cy + 72
+    for ln in stops[1]:
+        cont = ln == "catches"
+        if not cont:
+            nic("check", CX[2] + 16, sy + 2, 20)
+        text(CX[2] + 46, sy + 17 - (8 if cont else 0), ln, 16, 600)
+        sy += 22 if cont else 30
     # still gets through
-    kind, sl = still
-    x3 = CX[3]
-    if kind == "amber":
-        alert(x3, y + 10, CWS[3], sl)
-    elif kind == "teal":
-        rect(x3, y + 10, CWS[3], h - 20, TINT, TEAL, 8, None, 2.2)
-        shield(x3 + 16, y + 26, 28)
-        text(x3 + 54, y + 46, sl[0], 18, 700)
-        text(x3 + 54, y + 68, sl[1], 18, 700)
-        for j, l in enumerate(sl[3:]):
-            text(x3 + 16, y + 106 + j * 21, l, 16, 500, SUB)
+    kind, t, ls, pill = still
+    x3, w3 = CX[3], CWS[3]
+    if kind == "teal":
+        rect(x3, cy, w3, LH, TINT, TEAL, 8, None, 2.2)
+        shield(x3 + 16, cy + 15, 26)
+        text(x3 + 52, cy + 35, t, 18, 700)
+        text(x3 + 52, cy + 57, "every alert", 18, 700)
+        for j, ln in enumerate(ls):
+            text(x3 + 16, cy + 98 + j * 21, ln, 16, 500, SUB)
     else:
-        card(x3, y + 10, CWS[3], h - 20, stroke=TBOR)
-        for j, l in enumerate(sl):
-            text(x3 + 16, y + 40 + j * 21, l, 16, 500, SUB)
-    y += h + GAPL
+        boxhead(x3, cy, w3, "warn" if kind == "amber" else "bot", t)
+        for j, ln in enumerate(ls):
+            text(x3 + 16, cy + 84 + j * 21, ln, 16, 500, SUB)
+        if pill:
+            alert(x3 + 16, cy + LH - 48, w3 - 32, pill)
+    y += h + GAPL - 20 + (20 if k < 3 else 0)
 
-# three separate controls on every model call
-y5 = y + 10
-h5 = 214
-rect(M, y5, W - 2 * M, h5, TINT, TEAL, 10, None, 1.6)
-text(M + 20, y5 + 40, "Every model call: three separate controls", 24, 700)
-text(M + 20 + 520, y5 + 40, "none of them implies another, so all three are in place", 16, 500, SUB)
+# every model call
+y5 = y + 6
+LH = 160
+h5 = LH + 20
+rect(M, y5, W - 2 * M, h5, LANE, LANE, 10)
+rect(M + 10, y5 + 10, LW - 10, h5 - 20, TINT, TBOR, 8)
+shield(M + 26, y5 + 24, 32)
+text(M + 26, y5 + 84, "Every", 24, 700)
+text(M + 26, y5 + 111, "model call", 24, 700)
+text(M + 26, y5 + 136, "three separate controls,", 14, 500, SUB)
+text(M + 26, y5 + 154, "none implies another", 14, 500, SUB)
 cards5 = [
     (
         "noweb",
         "Private network",
         [
-            "No internet route. Bedrock and AgentCore",
-            "only through VPC endpoints. Says nothing",
-            "about which model or guardrail is used.",
+            "No internet route. Bedrock and AgentCore only",
+            "through VPC endpoints. Says nothing about",
+            "which model or guardrail is used.",
         ],
         "→ see network image",
     ),
@@ -482,9 +554,9 @@ cards5 = [
         "key",
         "Model authorisation",
         [
-            "The landing zone's SCP allows approved",
-            "models; each agent role only its own",
-            "inference profile. Says nothing about guardrails.",
+            "The landing zone's SCP allows approved models;",
+            "each agent role only its own inference profile.",
+            "Says nothing about guardrails.",
         ],
         "→ see identity image",
     ),
@@ -492,26 +564,21 @@ cards5 = [
         "shield",
         "Mandatory guardrail",
         [
-            "Each agent role may call a model only with",
-            "its pinned guardrail version, so code in",
-            "the container can't skip it.",
+            "Each agent role may call a model only with its",
+            "pinned guardrail version, by IAM condition key,",
+            "so code in the container can't skip it.",
         ],
-        "IAM condition key",
+        None,
     ),
 ]
-cw5 = (W - 2 * M - 40 - 2 * 16) / 3
+cw5 = (W - M - 10 - X0 - 2 * G) / 3
 for i, (k, t, ls, ft) in enumerate(cards5):
-    x = M + 20 + i * (cw5 + 16)
-    yy = y5 + 62
-    card(x, yy, cw5, h5 - 82, stroke=TBOR)
-    if k == "shield":
-        shield(x + 16, yy + 14, 28)
-    else:
-        nic(k, x + 17, yy + 14, 26)
-    text(x + 56, yy + 35, t, 18, 700)
-    text(x + cw5 - 16, yy + 35, ft, 14, 600, TEAL, "end", mono=ft.startswith("bedrock"))
-    for j, l in enumerate(ls):
-        text(x + 16, yy + 66 + j * 21, l, 16, 500, SUB)
+    x = X0 + i * (cw5 + G)
+    boxhead(x, y5 + 10, cw5, k, t)
+    if ft:
+        text(x + cw5 - 16, y5 + 45, ft, 14, 600, TEAL, "end")
+    for j, ln in enumerate(ls):
+        text(x + 16, y5 + 92 + j * 21, ln, 16, 500, SUB)
 
 H = y5 + h5 + 46
 text(W - M, H - 18, "github.com/euginevd/aml-agents", 14, 400, TEAL, "end", mono=True)
@@ -519,7 +586,7 @@ svg = wrap(
     W,
     H,
     TITLE,
-    "Trust boundaries in the AML agents. Bank records and model output are both untrusted, and each boundary is held by a control in code or IAM, not by the model. 1 Bank records: payment references, case and KYC notes and adverse media for one alert reach the tools through a run grant for one agent, one alert and one round, the Gateway's IAM caller check and AgentCore Policy (enforced in prod), and a Cedar check in the tools; free text is quoted as data and identifiers masked. This stops reading outside the alert, leads no tool returned, tools an agent wasn't given, and any save, close or lodge. Text inside the alert's own records still reaches the agent, quoted and flagged. 2 Model call: Bedrock Guardrails with a pinned version per agent, required by IAM; no memory, internet, code interpreter or browser; a step limit and token budget per agent and per alert. A planted instruction that gets past the guardrail can still sway a recommendation. 3 Agent output is untrusted too: schemas and limits, leads kept only if a tool returned them, a source check on every cited value, and Checker code for facts, citations and sanctions or PEP list matches. A wrong conclusion drawn from true facts still gets through, so only the Checker's judgement and the analyst stand in the way. 4 Analyst decision: approval is bound to the alert, its assigned analyst and the draft hash, used once, and anything else is refused, audited and alarmed; the kill switch withholds the draft. The analyst decides every alert, the one control that applies to every planted instruction, and lodges with AUSTRAC by hand. Every model call has three separate controls: a private network, model authorisation and a mandatory guardrail; none implies another.",
+    "Trust boundaries in the AML agents. Bank records and model output are both untrusted, and each boundary is held by a control in code or IAM, not by the model. 1 Bank records: payment references, case and KYC notes and adverse media for one alert reach the tools through a run grant for one agent, one alert and one round, the Gateway's IAM caller check and AgentCore Policy (enforced in prod), and a Cedar check in the tools; free text is quoted as data and identifiers masked. This restricts reading outside the alert, leads no tool returned, tools an agent wasn't given, and any save, close or lodge. Text inside the alert's own records still reaches the agent, quoted and flagged. 2 Model call: Bedrock Guardrails with a pinned version per agent, required by IAM; no memory, internet, code interpreter or browser; a step limit and token budget per agent and per alert. A planted instruction that gets past the guardrail can still sway a recommendation. 3 Agent output is untrusted too: schemas and limits, leads kept only if a tool returned them, a source check on every cited value, and Checker code for facts, citations and sanctions or PEP list matches. A wrong conclusion drawn from true facts still gets through, so only the Checker's judgement and the analyst stand in the way. 4 Analyst decision: approval is bound to the alert, its assigned analyst and the draft hash, used once, and anything else is refused, audited and alarmed; the kill switch withholds the draft. The analyst decides every alert, the one control that applies to every planted instruction, and lodges with AUSTRAC by hand. Every model call has three separate controls: a private network, model authorisation and a mandatory guardrail; none implies another.",
 )
 svg = svg.replace(
     "format('woff2');}</style>",
