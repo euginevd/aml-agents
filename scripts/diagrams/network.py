@@ -222,34 +222,33 @@ text(
     500,
     SUB,
 )
-lx = W - M - 390
+lx = W - M - 330
 ly = 78
 line(lx, ly - 5, lx + 44, ly - 5)
 text(lx + 56, ly, "Private traffic", 15, 500, SUB)
 line(lx + 196, ly - 5, lx + 240, ly - 5, dash="7 5", both=True)
-text(lx + 252, ly, "Hybrid link", 15, 500, SUB)
+text(lx + 252, ly, "Hybrid", 15, 500, SUB)
 
 # ---- columns ----
 TOP = 140
 ax, aw = M, 530  # 1 workload VPC
 bx, bw = ax + aw + 64, 310  # 2 hub
 cx_, cw = bx + bw + 64, W - M - (bx + bw + 64)  # 3 endpoints and services, 4 the bank
-H_MAIN = 760
+H_MAIN = 780
 
 # 1 Workload VPC ---------------------------------------------------------------------------------------------
 rect(ax, TOP, aw, H_MAIN, AWS_BG, AWS_BOR, 10, None, 1.6)
-head(ax + 20, TOP + 42, "1", "Workload VPC", "Vended into amla-dev, amla-test and amla-prod")
+head(ax + 20, TOP + 42, "1", "Workload network", "The spoke: one VPC in each of amla-dev, -test, -prod")
 img("aws", ax + aw - 64, TOP + 18, 44)
 text(ax + 20, TOP + 98, "amla-<env>-syd-vpc", 14, 400, TEAL, mono=True)
 text(ax + 196, TOP + 98, "/22 from the landing zone's IP plan", 14, 500, SUB)
 
 # private subnets, two zones
 sx, sy, sw_ = ax + 20, TOP + 120, aw - 40
-sh = 384
+sh = 400
 rect(sx, sy, sw_, sh, "#fff", BOR, 8, "6 5", 1.4)
-img("aws-vpc", sx + 14, sy + 14, 30)
-text(sx + 54, sy + 35, "Private subnets, two zones", 18, 700)
-text(sx + sw_ - 16, sy + 35, "Sydney", 14, 600, TEAL, "end", mono=True)
+text(sx + 16, sy + 30, "PRIVATE SUBNETS, TWO ZONES", 14, 600, SUB, mono=True, ls="0.5")
+img("aws-vpc", sx + sw_ - 46, sy + 12, 30)
 text(sx + 16, sy + 64, "No internet gateway, no NAT. The app adds only", 16, 500, SUB)
 text(sx + 16, sy + 84, "its own security group.", 16, 500, SUB)
 
@@ -271,8 +270,8 @@ gate(sx + 16, gy, sw_ - 32, ["App security group: HTTPS out only, nothing in"])
 # gateway endpoints inside the VPC
 ey = sy + sh + 24
 rect(sx, ey, sw_, 140, "#fff", BOR, 8, None, 1.3)
-img("aws-vpc-endpoints", sx + 14, ey + 14, 30)
-text(sx + 54, ey + 35, "Gateway endpoints, in the VPC", 18, 700)
+text(sx + 16, ey + 30, "GATEWAY ENDPOINTS, IN THE VPC", 14, 600, SUB, mono=True, ls="0.5")
+img("aws-vpc-endpoints", sx + sw_ - 46, ey + 12, 30)
 half = (sw_ - 32) / 2
 row(sx + 24, ey + 62, half - 16, "aws-s3", "S3", "audit record, artefacts")
 row(sx + 24 + half, ey + 62, half - 16, "aws-dynamodb", "DynamoDB", "run grants")
@@ -289,46 +288,48 @@ head(bx + 20, TOP + 42, "2", "Landing zone hub", "infra-network account")
 hy = TOP + 120
 
 
-def hubcard(y, h, ic, title, lines, hl=False):
-    card(bx + 20, y, bw - 40, h, hl=hl)
-    img(ic, bx + 36, y + 16, 36)
-    text(bx + 84, y + 40, title, 18, 700)
+def box(x, y, w, h, label, ic, name, lines, hl=False):
+    """The landing-zones network box: a mono label, a centred icon, the service name and plain sub-lines."""
+    card(x, y, w, h, hl=hl)
+    text(x + 16, y + 26, label, 14, 600, TEAL if hl else SUB, mono=True, ls="0.5")
+    img(ic, x + w / 2 - 22, y + 40, 44)
+    text(x + w / 2, y + 108, name, 16, 600, INK, "middle")
     for j, l in enumerate(lines):
-        text(bx + 36, y + 80 + j * 20, l, 16, 500, SUB)
+        text(x + w / 2, y + 132 + j * 20, l, 16, 500, SUB, "middle")
 
 
-hubcard(
-    hy,
-    150,
-    "aws-cloud-wan",
-    "Cloud WAN",
-    ["Prod or nonprod segment.", "Routes to named private ranges", "only, never 0.0.0.0/0."],
-)
-gate(bx + 20, hy + 166, bw - 40, ["Prod attachment accepted", "by the network team"])
-iy = hy + 166 + 52 + 36
-hubcard(
+bxx, bww = bx + 20, bw - 40
+box(bxx, hy, bww, 230, "HUB", "aws-cloud-wan", "Cloud WAN", ["Prod or nonprod segment,", "named private ranges only"])
+gate(bxx + 12, hy + 166, bww - 24, ["Prod attachment accepted", "by the network team"])
+iy = hy + 230 + 24
+box(
+    bxx,
     iy,
-    160,
+    bww,
+    184,
+    "INSPECTION",
     "aws-network-firewall",
-    "Inspection",
-    ["Network Firewall, one hop on", "the way to shared endpoints", "and on-premises. Flow and", "alert logs."],
+    "Network Firewall",
+    ["One hop to shared endpoints", "and on-premises, with flow", "and alert logs"],
     hl=True,
 )
-dy = iy + 160 + 24
-hubcard(
+dy = iy + 184 + 24
+box(
+    bxx,
     dy,
-    170,
+    bww,
+    184,
+    "DNS",
     "aws-route53",
     "Route 53 Profile",
-    ["Private zones for the shared", "endpoints, forwarding for", "bank.internal. DNS Firewall", "on every VPC."],
+    ["Private zones for endpoints,", "forwarding for bank.internal,", "DNS Firewall on the VPC"],
 )
 
 # VPC -> Cloud WAN -> inspection
 vy = hy + 60
 pth([(sx + sw_, vy), (bx + 20 - 4, vy)])
 tag(sx + sw_ + 6, vy - 40, "attachment", anchor="start", fill=PAPER)
-line(bx + bw / 2, hy + 150, bx + bw / 2, hy + 166 - 4, head=False)
-line(bx + bw / 2, hy + 166 + 52, bx + bw / 2, iy - 4)
+line(bx + bw / 2, hy + 230, bx + bw / 2, iy - 4)
 
 # 3 Shared endpoints and AWS services ---------------------------------------------------------------------------
 H3 = 466
@@ -375,14 +376,19 @@ head(
     cx_ + 20, by + 42, "4", "The bank, on premises", "Reached only from Lambdas in the VPC, over HTTPS to bank.internal"
 )
 # hybrid link card
-lkx, lky, lkw = cx_ + 20, by + 84, 250
-card(lkx, lky, lkw, bh - 104)
-img("aws-direct-connect", lkx + 16, lky + 16, 36)
-text(lkx + 64, lky + 40, "Hybrid link", 18, 700)
-for j, l in enumerate(["Direct Connect with MACsec,", "VPN backup. Hybrid segment,", "inspected in the hub."]):
-    text(lkx + 16, lky + 80 + j * 20, l, 16, 500, SUB)
+lkx, lky, lkw = cx_ + 20, by + 84, 270
+box(
+    lkx,
+    lky,
+    lkw,
+    bh - 104,
+    "HYBRID LINK",
+    "aws-direct-connect",
+    "Direct Connect",
+    ["MACsec on supported", "dedicated links,", "VPN backup"],
+)
 # bank systems
-bsx = lkx + lkw + 56
+bsx = lkx + lkw + 50
 bsw = cx_ + cw - 20 - bsx
 card(bsx, lky, bsw, bh - 104)
 text(bsx + 16, lky + 26, "BANK SYSTEMS", 14, 600, SUB, mono=True, ls="0.4")
@@ -455,9 +461,9 @@ DESC = (
     "landing zone's log archive. 2 Landing zone hub: a Cloud WAN attachment in the prod or nonprod segment routes only to named "
     "private ranges; the prod attachment is accepted by the network team. Network Firewall inspects traffic to the shared endpoints "
     "and to on-premises. A Route 53 Profile gives private zones for the shared endpoints, forwarding for bank.internal and DNS "
-    "Firewall. 3 AWS services through shared interface endpoints in Sydney: Bedrock, AgentCore, Step Functions, EventBridge, "
+    "Firewall on the VPC. 3 AWS services through shared interface endpoints in Sydney: Bedrock, AgentCore, Step Functions, EventBridge, "
     "AppConfig, KMS, CloudWatch, ECR, Secrets Manager and STS. A service control policy allows Bedrock only through VPC endpoints "
-    "and only approved models; inference stays in Australia. 4 The bank, on premises: Direct Connect with MACsec and VPN backup "
+    "and only approved models; inference stays in Australia. 4 The bank, on premises: Direct Connect, with MACsec on supported dedicated links and VPN backup, "
     "reaches the case system, core banking, customer and KYC and screening over HTTPS. The case system starts runs through AWS APIs "
     "with its own role, never into the VPC. Dev and test use stub bank systems behind a private API that admits only the VPC."
 )
