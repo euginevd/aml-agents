@@ -27,7 +27,7 @@ This repo shows how I'd build agents to take on that legwork: gather the evidenc
 ## Architecture
 
 <p align="center">
-  <img src="docs/images/overview.svg" alt="AML agents: platform overview. 1 Governed delivery: the first workload vended through ServiceNow; all subsequent infrastructure and agent changes follow request, vend accounts, pull request, checks and evals, review and merge, and a keyless deploy through OIDC. 2 AWS workload accounts amla-dev, amla-test and amla-prod, built in Sydney with copies in Melbourne: the account, private VPC, agent roles, AgentCore Gateway, inference profile and KMS key vended by the landing zone; six agents on AgentCore Runtime, nine read-only tools with Cedar policy and run grants, a knowledge base, the workflow, guardrails, prompts, flags, the audit record, images, alarms and Melbourne copies built here. 3 Secure by design, with security controls enforced outside the model; an analyst makes every case disposition decision. 4 The bank's systems and people, reached only through the Gateway" width="100%">
+  <img src="docs/images/overview.svg" alt="AML agents: platform overview. 1 Governed delivery: the first workload vended through ServiceNow; all subsequent infrastructure and agent changes follow request, vend accounts, pull request, checks and evals, review and merge, and a keyless deploy through OIDC. 2 AWS workload accounts amla-dev, amla-test and amla-prod, built in Sydney with copies in Melbourne: the account, private VPC, agent roles, AgentCore Gateway, inference profile and KMS key vended by the landing zone; six agents on AgentCore Runtime, nine read-only tools with Cedar policy and run grants, a knowledge base, the workflow, guardrails, prompts, flags, the audit record, images, alarms and Melbourne copies built here, under the landing zone's guardrails. 3 Secure by design, with security controls enforced outside the model; an analyst makes every case disposition decision. 4 The bank's systems and people, reached only through the Gateway" width="100%">
 </p>
 
 The accounts, network, permissions boundary, gateway, KMS key and state bucket come from the landing zone, looked up by name. The landing zone also vends AgentCore Memory; the agents don't use it, so nothing carries from one case to the next (decision 0081). This repo builds the app on top, in Sydney, with copies in Melbourne, including every IAM role and each agent's workload identity, all inside the vended boundary (decision 0080).
@@ -59,7 +59,7 @@ The six agents and their tools:
 ## How an alert flows
 
 <p align="center">
-  <img src="docs/images/workflow.svg" alt="How an alert flows: assigned, triage, investigate in up to three rounds, draft, check with up to two retries, then the analyst decides; guarded by scoped tools, Bedrock Guardrails, the kill switch, a manual path and the audit record" width="100%">
+  <img src="docs/images/workflow.svg" alt="AML agents: alert workflow. The case system assigns an alert; a deterministic Step Functions workflow runs intake, triage, three investigators in parallel for up to three rounds with read-only tools through AgentCore Gateway, the Drafter and the Checker, then hands the case package to the analyst, who approves and lodges, closes or escalates. Whatever fails, the alert still reaches the analyst on the manual path, and every run document goes to the audit bucket under a seven-year lock." width="100%">
 </p>
 
 Every alert takes the same path, set by the workflow rather than by a model, so model risk and auditors can see what happened and why. Each agent uses its judgement inside its own step, with only the tools and data that step needs.
@@ -162,6 +162,10 @@ just stubs   # the stub bank and case system web app on http://127.0.0.1:8100
 | `just plan` | Pipeline only: plans an environment with the vended plan role |
 
 ## Assurance
+
+<p align="center">
+  <img src="docs/images/assurance.svg" alt="AML agents assurance. 1 Proven before release: tested by just check and just test, evaluated by just eval on 500 golden alerts against seven bars (grounding 100%, outcome agreement at least 90%, completeness at least 95%, zero tipping-off, injection and missed-suspicion failures, cost and time within budget), and red-teamed with 35 cases. A deploy gate passes only when every bar is met; then dev and test, prod approval, shadow, assisted and scale, each stage signed off. 2 Watched after release: online evaluation, alarms, analyst oversight and the kill switch. 3 Recorded: one audit record per alert under seven-year object lock, copied to Melbourne. 4 Control mapping to the AML/CTF Act, AUSTRAC rules, CPS 234, CPS 230, the Privacy Act and the OWASP Top 10 for LLMs. No compliance certification implied" width="100%">
+</p>
 
 Every change runs the same three gates, locally and in CI: `just check`, `just test` and `just eval`. Some of what they prove: a payment reference that tells the agents to close the alert changes nothing, an agent can't read a customer outside its alert or name one as a lead, no agent can save, close or lodge, a made-up amount or finding is caught, a dropped sanctions match fails the draft, an approval for the wrong draft or analyst is refused, and every failure still reaches the analyst.
 
