@@ -19,9 +19,12 @@ GitHub serves SVGs opened on their own with a policy that blocks embedded images
 | [trust.svg](../../docs/images/trust.svg) | Trust boundaries and customer data | [trust.py](trust.py) |
 | [network.svg](../../docs/images/network.svg) | Network: the workload VPC, private endpoints and the path to the bank | [network.py](network.py) |
 | [assurance.svg](../../docs/images/assurance.svg) | Assurance: tests, evals, red teaming, release stages, monitoring, the audit trail and control mapping | [assurance.py](assurance.py) |
+| [social.png](../../docs/images/social.png) | GitHub social preview | [social.py](social.py) |
 | [case-system.png](../../docs/images/case-system.png) | The stub case system web app showing the `just demo` proof case (ALT-000080) | A screenshot, not drawn: the proof case run through `LocalSystem` in the `assisted` rollout stage, served by `aml_stubs.server`, 1440 × 700 at 2x, browser clock set to 11 Nov 2026 so the deadline reads in the future |
 
 Every image is drawn by a script; no draw.io files remain (decision 0083).
+
+GitHub doesn't read the social preview from the repo: after you redraw it, upload it by hand under Settings, Social preview. `social.py` needs the Playwright CLI.
 
 ## Style
 
@@ -89,5 +92,7 @@ Service labels under icons use weight 600.
 **Icons.** Official vendor icons, teal outline icons where none exist. 26 to 28px in cards, 36 to 48px in headers.
 
 **Footer.** No footer label. Only the repo link, `github.com/euginevd/aml-agents`, in Geist Mono 14px teal, bottom right.
+
+**Social preview.** `docs/images/social.png`, 1280 × 640, drawn by [social.py](social.py) from one template shared with [landing-zones](https://github.com/euginevd/landing-zones/tree/main/scripts/diagrams); only its `CONTENT` block differs. Same paper, Geist and teal, no logo and no footer label. A short eyebrow, a two-line title, one plain line under it, a white card with three logos on the right, and the strip "Multi-cloud landing zones, provides foundations for, AML agents" with this repo's chip filled teal. The repo link sits bottom right. Keep everything inside GitHub's 80px safe border, and check the title still reads at phone thumbnail size (about 400px wide). Change the template in both repos together.
 
 Icons in [icons/](icons/) come from the official AWS Architecture Icons (January 2026 set), plus each tool's own logo; fonts in [fonts/](fonts/) are Geist under the SIL Open Font Licence. AWS names and logos are trademarks of Amazon.com, Inc., used only to identify the platform and its services.
