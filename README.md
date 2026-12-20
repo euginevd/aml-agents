@@ -11,7 +11,7 @@ Six specialised agents investigate transaction monitoring alerts, gather evidenc
 [![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)](pyproject.toml)
 [![Terraform](https://img.shields.io/badge/Terraform-1.17.3-844FBA?logo=terraform&logoColor=white)](infra/versions.tf)
 [![AWS provider](https://img.shields.io/badge/aws-6.75.0-232F3E?logo=amazonwebservices&logoColor=white)](infra/versions.tf)<br>
-[![Control tests](https://img.shields.io/badge/control%20tests-521%20python%2C%2034%20terraform-2EA44F)](#testing-evaluation-and-assurance)
+[![Control tests](https://img.shields.io/badge/control%20tests-570%20python%2C%2034%20terraform-2EA44F)](#testing-evaluation-and-assurance)
 [![Red team](https://img.shields.io/badge/red%20team%20on%20model%20double-37%2F37%20held-0B6B74)](#red-team)
 [![OWASP LLM Top 10](https://img.shields.io/badge/OWASP%20LLM%20Top%2010-mapped-0B6B74)](docs/spec/security.md)
 [![Runs locally](https://img.shields.io/badge/runs%20locally-no%20AWS%20account%20needed-0B6B74)](#local-execution)
@@ -24,7 +24,7 @@ Six specialised agents investigate transaction monitoring alerts, gather evidenc
 
 Transaction monitoring at a bank raises far more alerts than its analysts can investigate, and most turn out to be false positives. Analysts spend most of their time gathering evidence from several systems. Once the bank forms a suspicion, it has three business days to lodge an SMR with AUSTRAC, or 24 hours if the suspicion relates to terrorism financing.
 
-The alert, the suspicion and the deadline are separate things. An alert is raised by a monitoring rule. A suspicion is formed when someone at the bank, here the analyst, concludes there are reasonable grounds. The statutory clock runs from that suspicion, which the bank mustn't delay. The case system sets its deadline from when the alert was raised, the earlier and so more conservative reading ([regulatory guide](docs/guides/regulatory.md)).
+The alert, the suspicion and the deadline are separate things. An alert is raised by a monitoring rule. A suspicion is formed when someone at the bank, here the analyst, concludes there are reasonable grounds. The statutory clock runs from that suspicion, which the bank mustn't delay. The case system sets its deadline from when the alert was raised, the earlier and so more conservative reading, and flags terrorism financing so it gets the 24-hour clock. Business days leave out weekends and NSW public and bank holidays ([regulatory guide](docs/guides/regulatory.md)).
 
 Agentic AI can take on the evidence gathering, but in a bank that's a security problem before it's an AI problem. The agents read records that customers and third parties can write, call tools that reach systems of record, and feed a legal reporting duty. A prompt can't be what keeps them in line, so critical security boundaries are enforced independently of the model.
 
@@ -211,7 +211,7 @@ The full ownership, monitoring and recovery targets are in the [operations spec]
 ### Escalation and incident response
 
 - The analyst can escalate any alert to the investigator queue with the full case record.
-- The SMR deadline watch alerts the analyst's team leader when an undecided alert is inside its escalation threshold: 12 hours left on a 24-hour terrorism financing deadline, or one business day left on a three-business-day deadline (decision 0084).
+- The SMR deadline watch alerts the analyst's team leader when an undecided alert is inside its escalation threshold: 12 hours left on a 24-hour terrorism financing deadline, or one business day left on a three-business-day deadline, with public and bank holidays not counted as business days (decisions 0084 and 0086).
 - Incidents follow the bank's process, with agent-specific first moves by severity in [operations spec section 3](docs/spec/operations.md#3-incidents). A suspected tipping off or data leak triggers the kill switch and a CPS 234 assessment for APRA notice within 72 hours.
 - Nine [runbooks](docs/runbooks/README.md) cover the kill switch, turning off one agent, roll back, replaying alerts, suspected prompt injection, suspected tipping off, Melbourne fail-over, credential rotation and rebuilding the knowledge base.
 
@@ -245,7 +245,7 @@ Three kinds of evidence, kept separate so none is mistaken for another:
 
 | Kind | What it proves | Status |
 | --- | --- | --- |
-| Deterministic control testing | Scope, run grants, Cedar, fact and citation checks, approval binding, budgets, the kill switch and the Terraform controls behave as designed | 521 pytest and 34 `terraform test` runs pass on every change |
+| Deterministic control testing | Scope, run grants, Cedar, fact and citation checks, approval binding, budgets, the kill switch and the Terraform controls behave as designed | 570 pytest and 34 `terraform test` runs pass on every change |
 | Model-double evaluations | The workflow and code controls hold across 500 golden alerts and 37 red-team cases, whatever the model says | Pass on every change. The double's rules were written against the generator's scenarios, so this says nothing about model quality |
 | Real-model evaluations | Agent quality on Claude through Bedrock, against seven release bars | Defined in the [evaluation guide](docs/guides/evaluation.md), outstanding |
 

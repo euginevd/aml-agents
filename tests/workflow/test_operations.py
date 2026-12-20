@@ -52,11 +52,14 @@ def test_business_days_skip_weekends() -> None:
 
 
 class Sfn:
-    def __init__(self, deadlines: list[str], raised: list[str] | None = None) -> None:
+    def __init__(self, deadlines: list[str], raised: list[str] | None = None, tf: list[bool] | None = None) -> None:
         raised = raised or ["2026-12-15T09:00:00Z"] * len(deadlines)
+        tf = tf or [False] * len(deadlines)
         self.inputs = {
-            f"arn:ex:{i}": {"detail": {"alert_id": f"ALT-00000{i}", "raised_at": r, "deadline_at": d}}
-            for i, (d, r) in enumerate(zip(deadlines, raised, strict=True))
+            f"arn:ex:{i}": {
+                "detail": {"alert_id": f"ALT-00000{i}", "raised_at": r, "deadline_at": d, "terrorism_financing": t}
+            }
+            for i, (d, r, t) in enumerate(zip(deadlines, raised, tf, strict=True))
         }
 
     def get_paginator(self, name: str) -> Any:
@@ -113,6 +116,52 @@ def test_urgency_comes_from_the_deadline_window() -> None:
         "3_business_days"
     )
     assert deadline.urgency({"deadline_at": "2026-12-24T09:00:00Z"}) == "24_hours"
+
+
+def test_flagged_alert_is_on_the_24_hour_clock_even_with_a_longer_deadline() -> None:
+    """A case system that flags terrorism financing but sets 3 business days is still watched on 24 hours. The
+    watch brings the due time forward for its own alarm; it never writes a deadline back."""
+    raised, due = "2026-12-21T09:00:00Z", "2026-12-24T09:00:00Z"
+    detail = {"raised_at": raised, "deadline_at": due, "terrorism_financing": True}
+    assert deadline.urgency(detail) == "24_hours"
+    assert deadline.effective_deadline(detail) == datetime(2026, 12, 22, 9, tzinfo=UTC)
+    line = deadline.check(Sfn([due], [raised], [True]), "arn:sm", datetime(2026, 12, 21, 22, tzinfo=UTC), "dev")
+    assert line["AlertsNearDeadline"] == 1.0
+    hit = line["alerts"][0]
+    assert hit["terrorism_financing"] and hit["deadline_at"] == due and hit["due_at"] == "2026-12-22T09:00:00Z"
+    unflagged = deadline.check(Sfn([due], [raised]), "arn:sm", datetime(2026, 12, 21, 22, tzinfo=UTC), "dev")
+    assert unflagged["AlertsNearDeadline"] == 0.0
+
+
+def test_flag_never_pushes_an_earlier_deadline_later() -> None:
+    detail = {"raised_at": "2026-12-21T09:00:00Z", "deadline_at": "2026-12-21T21:00:00Z", "terrorism_financing": True}
+    assert deadline.effective_deadline(detail) == datetime(2026, 12, 21, 21, tzinfo=UTC)
+
+
+def test_christmas_holidays_dont_count_as_a_business_day_of_warning() -> None:
+    """Raised Wed 23 Dec 2026 in Sydney, due at the end of Wed 30 Dec. Christmas Day and the additional Boxing Day
+    on Mon 28 don't count as time left, so the alarm comes on the morning of Wed 30, a business day out."""
+    raised, due = "2026-12-23T00:00:00Z", "2026-12-30T12:59:59Z"
+    eve = deadline.check(Sfn([due], [raised]), "arn:sm", datetime(2026, 12, 23, 22, tzinfo=UTC), "dev")
+    assert eve["AlertsNearDeadline"] == 0.0
+    # 09:00 Sydney on Mon 28 Dec, a holiday: Tue 29 and Wed 30 are left, so still two days.
+    hol = deadline.check(Sfn([due], [raised]), "arn:sm", datetime(2026, 12, 27, 22, tzinfo=UTC), "dev")
+    assert hol["AlertsNearDeadline"] == 0.0 and deadline.business_days_left(
+        datetime(2026, 12, 27, 22, tzinfo=UTC), datetime(2026, 12, 30, 12, 59, 59, tzinfo=UTC)
+    ) == pytest.approx(2.0, abs=0.001)
+    # 09:00 Sydney on Wed 30 Dec: under a business day left.
+    last = deadline.check(Sfn([due], [raised]), "arn:sm", datetime(2026, 12, 29, 22, tzinfo=UTC), "dev")
+    assert last["AlertsNearDeadline"] == 1.0 and last["alerts"][0]["urgency"] == "3_business_days"
+
+
+def test_easter_monday_isnt_counted_as_time_to_lodge() -> None:
+    """Due at the end of Tue 30 Mar 2027. At 09:00 Sydney on Easter Monday only Tuesday remains: the watch alarms.
+    Counting Monday as a working day, it would have waited until Tuesday."""
+    due = "2027-03-30T12:59:59Z"
+    now = datetime(2027, 3, 28, 22, tzinfo=UTC)  # 09:00 Mon 29 Mar in Sydney (AEDT ends on 4 Apr)
+    line = deadline.check(Sfn([due], ["2027-03-24T00:00:00Z"]), "arn:sm", now, "dev")
+    assert line["AlertsNearDeadline"] == 1.0
+    assert line["alerts"][0]["days_left"] == 1.0
 
 
 class AppConfig:

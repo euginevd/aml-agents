@@ -11,6 +11,7 @@ export interface AlertListItem {
   package_status: string | null;
   raised_at: string;
   deadline_at: string;
+  terrorism_financing?: boolean;
 }
 
 export interface Note {

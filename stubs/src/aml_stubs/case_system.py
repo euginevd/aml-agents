@@ -106,6 +106,7 @@ class CaseSystem:
                     for k in ["alert_id", "alert_type", "status", "assigned_analyst_id", "raised_at", "deadline_at"]
                 }
                 | {"package_status": pkg["status"] if pkg else None}
+                | {"terrorism_financing": bool(a.get("terrorism_financing"))}
             )
         return Response(200, {"alerts": out})
 
@@ -129,6 +130,7 @@ class CaseSystem:
                 "assigned_analyst_id": analyst,
                 "raised_at": a["raised_at"],
                 "deadline_at": a["deadline_at"],
+                "terrorism_financing": bool(a.get("terrorism_financing")),
             },
         }
         schemas.validate("intake-event", event)

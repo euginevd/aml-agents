@@ -61,6 +61,7 @@ INVALID = [
     ("smr", "no approving analyst", _drop("prepared_by")),
     ("intake-event", "wrong detail type", lambda d: d.__setitem__("detail-type", "alert.created")),
     ("intake-event", "missing deadline", lambda d: d["detail"].pop("deadline_at")),
+    ("intake-event", "flag that isn't a boolean", lambda d: d["detail"].__setitem__("terrorism_financing", "yes")),
     ("label", "missing outcome", _drop("outcome")),
 ]
 

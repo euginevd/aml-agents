@@ -46,6 +46,7 @@ Where each control stands. Nothing has been deployed, so no control is validated
 | Control | Status |
 | --- | --- |
 | Every failure path ends with the analyst | Implemented, tested locally (9 failure cases) |
+| SMR deadlines: 24 hours for flagged terrorism financing, otherwise the end of the third business day, with NSW public and bank holidays excluded | Implemented, tested locally (`tests/shared/test_business_days.py`, `tests/workflow/test_operations.py`, 4 flagged golden alerts); deployment-dependent on the bank's case system setting the flag |
 | Alarms for every operations signal, the refused decision and the deadline | Implemented in Terraform, tested on mocked providers; unvalidated until each fires once in dev |
 | Seven-year audit lock, replicated to Melbourne | Implemented in Terraform, tested on mocked providers; deployment-dependent |
 | Fail-over to Melbourne | Runbook only; unvalidated ([recovery criteria](recovery.md)) |

@@ -1,9 +1,9 @@
 [project]
 name = "aml-shared"
 version = "0.1.0"
-description = "Schema loading, hashing, masking and tracing shared by the agents, tools and workflow"
+description = "Schema loading, hashing, masking, tracing and the SMR business-day calendar shared by the agents, tools and workflow"
 requires-python = "==3.12.*"
-dependencies = ["jsonschema==4.26.0", "pyyaml==6.0.3"]
+dependencies = ["holidays==0.110", "jsonschema==4.26.0", "pyyaml==6.0.3", "tzdata==2026.6"]
 
 [build-system]
 requires = ["hatchling==1.27.0"]
