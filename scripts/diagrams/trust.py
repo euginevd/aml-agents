@@ -607,7 +607,7 @@ dy = y6 + 10
 boxhead(dx[0], dy, cw6, "case", "What the agents read")
 for j, (ik, a, b) in enumerate(
     [
-        ("idcard", "Customer, KYC, transactions", "Restricted, read only, one alert"),
+        ("idcard", "Customer, KYC, transactions", "Restricted, read-only, one alert"),
         ("case", "Alerts, findings, drafts", "Highest sensitivity: tipping-off"),
         ("search", "Sanctions, PEP and media", "From the screening systems"),
         ("book", "Policy and typology guides", "Knowledge base, no customer data"),
