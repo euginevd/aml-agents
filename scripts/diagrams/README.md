@@ -17,6 +17,7 @@ GitHub serves SVGs opened on their own with a policy that blocks embedded images
 | [identity.svg](../../docs/images/identity.svg) | Identity and access: people, pipelines, agents and tool calls | [identity.py](identity.py) |
 | [workflow.svg](../../docs/images/workflow.svg) | How an alert flows | [workflow.drawio](../../docs/images/workflow.drawio), until it's redrawn |
 | [trust.svg](../../docs/images/trust.svg) | Trust boundaries | [trust.py](trust.py) |
+| [network.svg](../../docs/images/network.svg) | Network: the workload VPC, private endpoints and the path to the bank | [network.py](network.py) |
 
 Each `.drawio` file is deleted in the change that redraws its image (decision 0083).
 
