@@ -357,7 +357,7 @@ text(ax + 90 + 520, iy + 38, "the app looks up what was vended by name and never
 line(wx + ww / 2, wy + OH + 4, wx + ww / 2, iy - 6)
 VEND = [
     ("aws-account", "Account and|budget"),
-    ("aws-vpc", "Private VPC,|no internet"),
+    ("aws-vpc", "Private VPC,|no internet route"),
     ("aws-iam-role", "Plan and|deploy roles"),
     ("aws-iam", "Permissions|boundary"),
     ("aws-s3", "State|bucket"),
