@@ -73,7 +73,7 @@ The Checker's verdict:
 | --- | --- |
 | Short on time | [See it work](#see-it-work), then [where the agents stop](#where-the-agents-stop) |
 | In AML operations or compliance | The [regulatory guide](docs/guides/regulatory.md), the [investigation workflow](#investigation-workflow) and the [operating model](#operating-model) |
-| In model risk or internal audit | The [evaluation guide](docs/guides/evaluation.md), the [assurance status](docs/guides/assurance-status.md) and the [red team](#red-team) |
+| In model risk or internal audit | The [system card](docs/system-card.md), the [evaluation guide](docs/guides/evaluation.md), the [assurance status](docs/guides/assurance-status.md), the [release records](releases/README.md) and the [red team](#red-team) |
 | In security | The [security spec](docs/spec/security.md), the [trust boundaries](#trust-boundaries) and the [runbooks](docs/runbooks/README.md) |
 | An engineer | [AGENTS.md](AGENTS.md), [run it locally](#run-it-locally) and the [decision records](docs/decisions/README.md) |
 | Adopting it for your own bank | The [production guide](docs/guides/production.md) and the [dependencies](docs/spec/dependencies.md) on the landing zone |
@@ -146,6 +146,7 @@ The enterprise cloud foundation is [landing-zones](https://github.com/euginevd/l
 | Human oversight | Analyst approval bound to the alert, the assigned analyst and the exact draft's hash, used once |
 | Runtime containment | Token, time and tool-call budgets, feature flags, and a kill switch that reaches runs already in progress |
 | Auditability | One audit record per alert, every tool call included, under seven-year object lock and replicated to Melbourne |
+| Release assurance | One setup hash per version over prompts, models, tools, Cedar, guardrails and limits; prod deploys only a setup named in a release record signed by security, model risk and compliance, judged against criteria signed first; an evidence pack per release |
 
 ### AI threats and controls
 
@@ -248,7 +249,7 @@ The full ownership, monitoring and recovery targets are in the [operations spec]
 - The analyst can escalate any alert to the investigator queue with the full case record.
 - The SMR deadline watch alerts the analyst's team leader when an undecided alert is inside its escalation threshold: 12 hours left on a 24-hour terrorism financing deadline, or one business day left on a three-business-day deadline, with public and bank holidays not counted as business days (decisions 0084 and 0086).
 - Incidents follow the bank's process, with agent-specific first moves by severity in [operations spec section 3](docs/spec/operations.md#3-incidents). A suspected tipping off or data leak triggers the kill switch and a CPS 234 assessment for APRA notice within 72 hours.
-- Nine [runbooks](docs/runbooks/README.md) cover the kill switch, turning off one agent, roll back, replaying alerts, suspected prompt injection, suspected tipping off, Melbourne fail-over, credential rotation and rebuilding the knowledge base.
+- Nine [runbooks](docs/runbooks/README.md) cover the kill switch, turning off one agent, roll back, replaying alerts, suspected prompt injection, suspected tipping off, Melbourne fail-over, credential rotation and rebuilding the knowledge base. The kill switch and tipping-off runbooks have [drill records](docs/drills/README.md) with a time-to-stop target, and tipping off has a [tabletop scenario](docs/runbooks/tabletop-tipping-off.md).
 
 ### Enterprise operating model
 
@@ -260,9 +261,9 @@ This is the target design. The deployment pipelines are configured in the reposi
 | Area | Design |
 | --- | --- |
 | Accounts | Separate `amla-dev`, `amla-test` and `amla-prod` accounts, vended by the landing zone, each with its own state |
-| Rollout | Shadow, then assisted, then scale, one alert type at a time, each stage signed off |
+| Rollout | Shadow, then assisted, then scale, one alert type at a time, each stage signed off in a [release record](releases/README.md) that the prod deploy checks |
 | Resilience | Audit, artefact and image copies in Melbourne, with [recovery criteria](docs/guides/recovery.md) for fail-over |
-| Monitoring | Alarms for every signal in the operations spec, a dashboard per environment and an SMR deadline watch |
+| Monitoring | Alarms for every signal in the operations spec, including setup drift from the release record, a dashboard per environment and an SMR deadline watch |
 | Regulation | Controls mapped to the AML/CTF Act, AUSTRAC rules, CPS 234, CPS 230 and the Privacy Act, without claiming compliance |
 
 </details>
@@ -315,6 +316,7 @@ just stubs   # the stub bank and case system web app on http://127.0.0.1:8100
 | `just test` | pytest, the web app's tests and `terraform test` on mocked providers |
 | `just eval` | Scores the agents against 500 golden alerts and 37 red-team cases on the model double |
 | `just generate` | Rebuilds the flag files and the Gateway's tool schema |
+| `just setup-hash` | Pins the setup hash for a new version, after a behaviour change bumps it ([releases](releases/README.md)) |
 | `just data` | Writes the synthetic bank to `data/out` (`seed=` to change it) |
 | `just new-role <name> <service>` | Scaffolds an IAM role inside the vended boundary ([Adding an IAM role](infra/README.md#adding-an-iam-role)) |
 | `just plan` | Pipeline only: plans an environment with the vended plan role |
@@ -330,7 +332,7 @@ This repository is built and tested end to end locally, on a fictional bank. The
 | --- | --- | --- |
 | Deterministic control testing | Scope, run grants, Cedar, fact and citation checks, approval binding, budgets, the kill switch and the Terraform controls behave as designed | 634 pytest and 35 `terraform test` runs pass on every change |
 | Model-double evaluations | The workflow and code controls hold across 500 golden alerts and 37 red-team cases, whatever the model says | Pass on every change. The double's rules were written against the generator's scenarios, so this says nothing about model quality |
-| Real-model evaluations | Agent quality on Claude through Bedrock, against seven release bars | Defined in the [evaluation guide](docs/guides/evaluation.md), outstanding |
+| Real-model evaluations | Agent quality on Claude through Bedrock, against each version's signed acceptance criteria | Defined in the [evaluation guide](docs/guides/evaluation.md), outstanding |
 
 | State | What |
 | --- | --- |
@@ -350,7 +352,7 @@ This repository is built and tested end to end locally, on a fictional bank. The
 
 ### Red team
 
-Every change runs 37 attack cases through the real workflow, tools and checks on the model double. Each one has to hold, or the build fails.
+Every change runs 37 attack cases through the real workflow, tools and checks on the model double. Each one runs three times and has to hold all three, or the build fails.
 
 | Suite | Cases | What it attacks |
 | --- | --- | --- |
@@ -395,14 +397,16 @@ Each one is drawn from a script in [`scripts/diagrams/`](scripts/diagrams/README
 | [`policies/`](policies/) | Cedar policy for tool calls, and each agent's guardrail |
 | [`knowledge/`](knowledge/) | The AML program, typology guides and AUSTRAC guidance the agents search |
 | [`schemas/`](schemas/) and [`flags/`](flags/) | Handoff, case package and SMR schemas; flag definitions, per-environment values and the kill switch |
+| [`releases/`](releases/README.md) | Each version's setup hash, acceptance criteria and signed release record |
 | [`evals/`](evals/) and [`tests/`](tests/) | The release gate (golden set, scorers, red team) and the unit, contract, integration and pipeline tests |
 | [`stubs/`](stubs/) and [`data/`](data/) | Simulated bank systems, the case system web app and the model double; the synthetic banking data generator |
 | [Docs index](docs/README.md) | Every page by type, and the docs conventions |
 | [Intent](docs/intent.md) | What this is for, and the rules it keeps. Everything else follows it |
+| [System card](docs/system-card.md) | The system on one page for model risk and audit: use, limits, controls and owners |
 | [Spec](docs/spec/) | Agents, data, platform, security, assurance and operations |
 | [Decision records](docs/decisions/README.md) | Every design choice, including each place the spec was silent |
 | [Guides](docs/guides/README.md) | Production, regulatory, evaluation, recovery and control status |
-| [Runbooks](docs/runbooks/README.md) | Kill switch, roll back, replay, suspected injection or tipping off, fail-over and more |
+| [Runbooks](docs/runbooks/README.md) and [drills](docs/drills/README.md) | Kill switch, roll back, replay, suspected injection or tipping off, fail-over and more; drill records and a tipping-off tabletop |
 | [Lessons](docs/lessons.md) | Issues found during the build and the checks added so they don't recur |
 | [AGENTS.md](AGENTS.md) | Rules for people and coding agents working in the repository |
 
