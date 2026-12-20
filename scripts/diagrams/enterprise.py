@@ -321,21 +321,24 @@ wy = oy
 rect(wx, wy, ww, OH, "#fff", TEAL, 10, None, 2.2)
 img("aws-organizational-unit", wx + 14, wy + 14, 28)
 text(wx + 50, wy + 36, name, 20, 700)
-text(wx + 196, wy + 36, "one account per environment, Sydney with copies in Melbourne", 14, 500, SUB)
+text(wx + 196, wy + 36, "one account per environment", 14, 500, SUB)
 sy = wy + 60
 nw = 450
-rect(wx + 16, sy, nw, 160, "#fff", BOR, 8, "5 4", 1.2)
+rect(wx + 16, sy, nw, OH - 76, "#fff", BOR, 8, "5 4", 1.2)
 text(wx + 30, sy + 26, "NonProd", 16, 700, TEAL)
 cw2 = (nw - 28 - 12) / 2
 acct(wx + 30, sy + 44, cw2, "amla-dev", True, "on merge")
 acct(wx + 30 + cw2 + 12, sy + 44, cw2, "amla-test", True, "after dev")
-text(wx + 30, sy + 140, "other teams' nonprod accounts", 14, 500, MUTE)
+text(wx + 30, sy + 204, "other teams' nonprod accounts", 14, 500, MUTE)
 px = wx + 16 + nw + 16
 pw = wx + ww - 16 - px
-rect(px, sy, pw, 160, "#fff", BOR, 8, "5 4", 1.2)
+rect(px, sy, pw, OH - 76, "#fff", BOR, 8, "5 4", 1.2)
 text(px + 14, sy + 26, "Prod", 16, 700, TEAL)
 acct(px + 14, sy + 44, pw - 28, "amla-prod", True, "after approval")
-text(px + 14, sy + 140, "other teams' prod accounts", 14, 500, MUTE)
+text(px + 14, sy + 204, "other teams' prod accounts", 14, 500, MUTE)
+for rx0 in (wx + 30, wx + 30 + cw2 + 12, px + 14):
+    tag(rx0, sy + 120, "Sydney")
+    tag(rx0, sy + 152, "Melbourne copies")
 
 # inside each amla account: who manages what
 iy = oy + OH + 56
@@ -389,7 +392,9 @@ for hx, items, title, path, style in (
             text(tx + tw / 2, ty + 80 + j * 19, tt, 15, 600, INK, "middle")
 
 gy = iy + ih + 24
-gh = 64
+gh = 82
+BXX = (M + 1060 + 30 + W - M) / 2
+built_bottom = hy + ih - 80
 h2 = gy + gh + 26 - y2
 rect(ax, y2, aw, h2, AWSF, AWSB, 12, None, 1.6)
 o.insert(AWS_AT, o.pop())
@@ -402,17 +407,18 @@ head(
 )
 img("aws", ax + aw - 80, y2 + 18, 52)
 text((xb[3] + xb[4] + CW) / 2 - 18, y2 + 44, "Azure and Google Cloud: equivalent foundations", 14, 500, MUTE, "end")
-rect(ax + 30, gy, aw - 60, gh, *LZS, 10, None, 1.6)
+rect(ax + 30, gy, BXX - 40 - (ax + 30), gh, *LZS, 10, None, 1.6)
 shield(ax + 48, gy + 18, 28)
 text(ax + 90, gy + 28, "Landing zone guardrails across governed accounts", 17, 700)
 text(
     ax + 90,
     gy + 50,
-    "SCPs and RCPs: approved Bedrock models through VPC endpoints only (GR-13), logging protected against unauthorised changes (GR-06), no long-lived deployment credentials (GR-09).",
+    "SCPs and RCPs: approved Bedrock models through VPC endpoints only (GR-13), logging protected against unauthorised changes (GR-06),",
     14,
     500,
     SUB,
 )
+text(ax + 90, gy + 70, "and no long-lived deployment credentials (GR-09).", 14, 500, SUB)
 
 # app deploys: both deploy steps join, then one arrow into the Workloads OU
 d4 = xb[3] + CW / 2
@@ -472,7 +478,7 @@ ex = M + 20 + 5 * ecw + 3 * 10 + 2 * 26 + ecw / 2
 line(ex, y3 - 6, ex, y2 + h2 + 6, dash="7 5", head=False)
 label(ex - 12, y3 - 30, "reads logs and findings", "end")
 bxx = bx + bw / 2
-line(bxx, y3 - 6, bxx, y2 + h2 + 6, dash="7 5", head=False)
+line(bxx, y3 - 6, bxx, built_bottom + 6, dash="7 5", head=False)
 label(bxx + 12, y3 - 40, "authenticated event intake;")
 label(bxx + 12, y3 - 20, "tool calls through the inspected hub")
 
