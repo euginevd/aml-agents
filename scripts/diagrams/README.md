@@ -19,6 +19,7 @@ GitHub serves SVGs opened on their own with a policy that blocks embedded images
 | [trust.svg](../../docs/images/trust.svg) | Trust boundaries and customer data | [trust.py](trust.py) |
 | [network.svg](../../docs/images/network.svg) | Network: the workload VPC, private endpoints and the path to the bank | [network.py](network.py) |
 | [assurance.svg](../../docs/images/assurance.svg) | Assurance: tests, evals, red teaming, release stages, monitoring, the audit trail and control mapping | [assurance.py](assurance.py) |
+| [case-system.png](../../docs/images/case-system.png) | The stub case system web app showing the `just demo` proof case (ALT-000080) | A screenshot, not drawn: the proof case run through `LocalSystem` in the `assisted` rollout stage, served by `aml_stubs.server`, 1440 × 700 at 2x, browser clock set to 11 Nov 2026 so the deadline reads in the future |
 
 Every image is drawn by a script; no draw.io files remain (decision 0083).
 
