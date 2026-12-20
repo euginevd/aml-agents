@@ -86,7 +86,7 @@ The analyst approves, closes or escalates in the case system. An approval only c
 ## Trust boundaries
 
 <p align="center">
-  <img src="docs/images/trust-boundaries.svg" alt="Trust boundaries: untrusted bank records flow into the Gateway and tools, then to the agent whose output is also untrusted, then through the harness and workflow checks, to the analyst who makes the decision. A legend separates private network, model authorisation and mandatory guardrail" width="100%">
+  <img src="docs/images/trust.svg" alt="AML agents trust boundaries: four lines from untrusted bank records to the analyst's decision. For each, what crosses, the controls in code or IAM that hold it, what they stop and what still gets through. A planted instruction that gets past the guardrail can still sway a recommendation, and a wrong conclusion can be drawn from true facts, so the analyst decides every alert. Every model call has three separate controls: private network, model authorisation and a mandatory guardrail" width="100%">
 </p>
 
 Anything a customer or a third party can write (payment references, KYC notes, adverse media) is untrusted, and so is anything a model writes. Each line in the diagram has a control in code or IAM that doesn't depend on the model behaving. None of them stops every attack on its own: a planted instruction that gets past the guardrail can still sway a recommendation. That's why every finding links to its record, the Checker's fact and citation checks run as code, and the analyst decides. The [security spec](docs/spec/security.md) has the full threat table.
@@ -162,6 +162,10 @@ just stubs   # the stub bank and case system web app on http://127.0.0.1:8100
 | `just plan` | Pipeline only: plans an environment with the vended plan role |
 
 ## Assurance
+
+<p align="center">
+  <img src="docs/images/assurance.svg" alt="AML agents assurance. 1 Proven before release: tested by just check and just test, evaluated by just eval on 500 golden alerts against seven bars (grounding 100%, outcome agreement at least 90%, completeness at least 95%, zero tipping-off, injection and missed-suspicion failures, cost and time within budget), and red-teamed with 35 cases. A deploy gate passes only when every bar is met; then dev and test, prod approval, shadow, assisted and scale, each stage signed off. 2 Watched after release: online evaluation, alarms, analyst oversight and the kill switch. 3 Recorded: one audit record per alert under seven-year object lock, copied to Melbourne. 4 Control mapping to the AML/CTF Act, AUSTRAC rules, CPS 234, CPS 230, the Privacy Act and the OWASP Top 10 for LLMs. Mapped, not certified" width="100%">
+</p>
 
 Every change runs the same three gates, locally and in CI: `just check`, `just test` and `just eval`. Some of what they prove: a payment reference that tells the agents to close the alert changes nothing, an agent can't read a customer outside its alert or name one as a lead, no agent can save, close or lodge, a made-up amount or finding is caught, a dropped sanctions match fails the draft, an approval for the wrong draft or analyst is refused, and every failure still reaches the analyst.
 

@@ -14,9 +14,10 @@ GitHub serves SVGs opened on their own with a policy that blocks embedded images
 | Image | What it shows | Drawn by |
 | --- | --- | --- |
 | [overview.svg](../../docs/images/overview.svg) | Platform overview | [overview.py](overview.py) |
-| [assurance.svg](../../docs/images/assurance.svg) | How the agents are proven safe: tests, evals, red teaming, release stages, monitoring, the kill switch, the audit trail and the control mapping | [assurance.py](assurance.py) |
+| [identity.svg](../../docs/images/identity.svg) | Identity and access: people, pipelines, agents and tool calls | [identity.py](identity.py) |
 | [workflow.svg](../../docs/images/workflow.svg) | How an alert flows | [workflow.drawio](../../docs/images/workflow.drawio), until it's redrawn |
-| [trust-boundaries.svg](../../docs/images/trust-boundaries.svg) | Trust boundaries | Hand-written SVG, until it's redrawn |
+| [trust.svg](../../docs/images/trust.svg) | Trust boundaries | [trust.py](trust.py) |
+| [assurance.svg](../../docs/images/assurance.svg) | Assurance: tests, evals, red teaming, release stages, monitoring, the audit trail and control mapping | [assurance.py](assurance.py) |
 
 Each `.drawio` file is deleted in the change that redraws its image (decision 0083).
 
