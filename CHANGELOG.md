@@ -5,6 +5,7 @@ One line per user-facing change, in [Keep a Changelog](https://keepachangelog.co
 ## Unreleased
 
 ### Added
+- A setup hash per release version over every input that shapes behaviour: agent.yaml (models, prompt hashes, limits), tool schemas, Cedar policies, guardrail profiles and the limits in flags/. `just check` fails when one changes without a version bump, `just setup-hash` pins a new version, and a `setup-drift` alarm fires when the deployed setup stops matching the release (decision 0087).
 - An enterprise view (`docs/images/enterprise.svg`, drawn by `scripts/diagrams/enterprise.py`): both repos and pipelines, what the landing zone vends and what this repo builds, the AWS organisation and the enterprise services, in a collapsed block under Architecture.
 - README reshaped to the outline shared with landing-zones: the problem, then the demo case record, a Start here table by role, one status table, and long tables folded away. `scripts/readme_counts.py` keeps the test and evaluation counts current, and `just check` fails when they drift.
 - `docs/README.md` (the docs by Diátaxis type and the conventions), `docs/roadmap.md`, `docs/glossary.md`, `docs/spec/dependencies.md` and a decision record template, as in landing-zones.

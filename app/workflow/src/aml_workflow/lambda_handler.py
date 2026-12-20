@@ -71,6 +71,7 @@ def deps() -> Deps:  # pragma: no cover - needs AWS
         emit=emit,
         environment=os.environ.get("AML_ENVIRONMENT", "local"),
         claims=Claims(),
+        setup=json.loads(os.environ["AML_SETUP"]) if os.environ.get("AML_SETUP") else None,
     )
 
 

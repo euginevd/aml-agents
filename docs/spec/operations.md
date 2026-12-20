@@ -24,6 +24,7 @@ One dashboard per environment, built on CloudWatch and AgentCore Observability, 
 | Tool denials (Cedar) | Any, since they mean an agent tried to reach too far |
 | Acceptance rate | Drops more than 10 points week on week |
 | Cost per alert | Above budget, or any alert hits its cap |
+| Setup drift | Any run whose setup hash, with the limits served now, doesn't match the release record's (decision 0087) |
 | SMR deadline | An alert without a decision inside its escalation threshold, set by reporting urgency: 12 hours left on a 24-hour terrorism financing deadline (the case system's `terrorism_financing` flag), one business day left on a 3-business-day deadline, holidays excluded ([AUSTRAC](https://www.austrac.gov.au/amlctf-reform/reforms-guidance/amlctf-program-reform/reporting-austrac-reform); decisions 0084 and 0086) |
 
 ## 3. Incidents

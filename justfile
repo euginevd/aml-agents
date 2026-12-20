@@ -20,6 +20,7 @@ check: web-install tf-init
     uv run python -m aml_tools.gateway_schema --check
     uv run python -m aml_tools.gateway_policy --check
     uv run python scripts/readme_counts.py
+    uv run python scripts/setup_hash.py
     npm --prefix {{web}} run typecheck
     terraform fmt -check -recursive infra
     terraform -chdir=infra validate -no-color
@@ -34,6 +35,7 @@ check-python:
     uv run python -m aml_tools.gateway_schema --check
     uv run python -m aml_tools.gateway_policy --check
     uv run python scripts/readme_counts.py
+    uv run python scripts/setup_hash.py
     uv run python infra/scripts/check_roles.py
     uv run pytest
 
@@ -52,6 +54,10 @@ generate:
     uv run python flags/render.py
     uv run python -m aml_tools.gateway_schema
     uv run python -m aml_tools.gateway_policy
+
+# Pin the setup hash for a new version (decision 0087); a pinned version's hash never changes
+setup-hash:
+    uv run python scripts/setup_hash.py --write
 
 # Write the synthetic bank to data/out (same seed, same bank)
 data seed="2026":

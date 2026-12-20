@@ -50,6 +50,7 @@ class LocalSystem:
     issued: dict[str, dict[str, Any]] = field(default_factory=dict)  # every grant the run wrote, kept for evals
     metrics: list[dict[str, Any]] = field(default_factory=list)
     claims: MemoryClaims = field(default_factory=MemoryClaims)
+    setup: dict[str, Any] | None = None  # the release stamp the pipeline sets as AML_SETUP (decision 0087)
 
     def __post_init__(self) -> None:
         self.docs = MemoryStore()
@@ -92,6 +93,7 @@ class LocalSystem:
             emit=self.metrics.append,
             environment="local",
             claims=self.claims,
+            setup=self.setup,
         )
 
     def clock(self) -> datetime:

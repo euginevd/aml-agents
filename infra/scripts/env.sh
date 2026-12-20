@@ -27,6 +27,14 @@ export TF_VAR_vpc_id="$VPC_ID"
 export TF_VAR_subnet_ids="$SUBNET_IDS_JSON"
 export TF_VAR_permissions_boundary_arn="$PERMISSIONS_BOUNDARY_ARN"
 
+# The setup stamp (decision 0087): refuses a checkout whose setup changed without a version bump, and gives the
+# workflow what it needs to raise the setup drift alarm.
+if ! TF_VAR_setup="$(cd "$INFRA/.." && uv run --frozen python scripts/setup_hash.py --stamp)"; then
+  echo "::error::The setup hash doesn't match its pin for this version: see scripts/setup_hash.py." >&2
+  exit 1
+fi
+export TF_VAR_setup
+
 # The landing zone names the gateway and memory but doesn't publish their IDs yet (asked for in decision 0060).
 gateway_name="amla-${TARGET_ENVIRONMENT}-syd-tools"
 memory_prefix="amla_${TARGET_ENVIRONMENT}_syd_memory-"
