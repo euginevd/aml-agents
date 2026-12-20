@@ -120,6 +120,22 @@ def guard(deps: Deps, state: dict[str, Any], agent: str | None = None) -> Flags:
     return flags
 
 
+# What a run uses when the flags can't be read at intake: the agents off, and the defaults in flags/definitions.yaml
+# for the limits a manual package still needs.
+NO_FLAGS = Flags(
+    {
+        "agents_enabled": {"enabled": False},
+        "rollout_stage": {"enabled": True, "value": "shadow"},
+        "minutes_per_alert": {"enabled": True, "value": 15},
+        "investigation_rounds": {"enabled": True, "value": 3},
+        "tool_calls_per_round": {"enabled": True, "value": 15},
+        "tokens_per_agent": {"enabled": True, "value": 60000},
+        "tokens_per_alert": {"enabled": True, "value": 250000},
+        "checker_retries": {"enabled": True, "value": 2},
+    }
+)
+
+
 # Intake ------------------------------------------------------------------------------------------------------
 def intake(deps: Deps, params: dict[str, Any]) -> dict[str, Any]:
     """`params` is {"event", "execution"}: the alert.assigned event and the Step Functions execution name."""
@@ -134,7 +150,11 @@ def intake(deps: Deps, params: dict[str, Any]) -> dict[str, Any]:
     if not deps.claims.claim(claim, params["execution"], (deadline + timedelta(days=2)).timestamp()):
         deps.emit(metrics.duplicate_run(deps.environment, d["alert_id"]))
         return {"mode": "duplicate", "alert_id": d["alert_id"]}
-    flags = deps.flags()
+    try:
+        flags = deps.flags()
+    except Exception:
+        # The claim is already held, so failing here would leave the alert with no run and no package.
+        flags = NO_FLAGS
     minutes = int(flags.value("minutes_per_alert"))
     run = {
         "alert_id": d["alert_id"],
@@ -154,7 +174,9 @@ def intake(deps: Deps, params: dict[str, Any]) -> dict[str, Any]:
         "checker_retries": int(flags.value("checker_retries")),
     }
     reasons = []
-    if not flags.on("agents_enabled"):
+    if flags is NO_FLAGS:
+        reasons.append("The agents' switches couldn't be read: work this alert by hand.")
+    elif not flags.on("agents_enabled"):
         reasons.append("The agents are switched off: work this alert by hand.")
     elif not flags.on(f"alert_type_{d['alert_type']}_enabled"):
         reasons.append("The agents don't work this alert type yet: work this alert by hand.")
@@ -283,7 +305,7 @@ def investigate(deps: Deps, params: dict[str, Any]) -> dict[str, Any]:
         )
         doc, usage = res["output"], res["usage"]
     except AgentOutputFailed as e:
-        doc, usage = _not_done(run, agent, rnd, plan, f"output failed its checks twice: {e}"[:300], "failed"), {}
+        doc, usage = _not_done(run, agent, rnd, plan, f"output failed its checks twice: {e}"[:300], "failed"), e.usage
     finally:
         # The grant ends with the step (Agents 6); the table's TTL is only the backstop.
         deps.grants.delete(grant_id)
@@ -370,7 +392,8 @@ def draft(deps: Deps, state: dict[str, Any]) -> dict[str, Any]:
     try:
         res = deps.invoker(payload, None)
     except AgentOutputFailed as e:
-        return state | {"draft_failed": True, "draft_reason": f"The Drafter's output failed its checks: {e}"[:300]}
+        failed = {"draft_failed": True, "draft_reason": f"The Drafter's output failed its checks: {e}"[:300]}
+        return _add_usage(state | failed, "drafter", e.usage)
     deps.store.put(_key(state, f"draft-{attempt}.json"), res["output"])
     return _add_usage(state | {"draft_failed": False}, "drafter", res["usage"])
 
@@ -400,8 +423,8 @@ def check(deps: Deps, state: dict[str, Any]) -> dict[str, Any]:
     }
     try:
         res = deps.invoker(payload, None)
-    except AgentOutputFailed:
-        return state | {"verdict": "error", "redraft": False}
+    except AgentOutputFailed as e:
+        return _add_usage(state | {"verdict": "error", "redraft": False}, "checker", e.usage)
     deps.store.put(_key(state, f"verdict-{attempt}.json"), res["output"])
     result = res["output"]["result"]
     redraft = result == "fail" and attempt <= state["run"]["checker_retries"]
@@ -521,6 +544,7 @@ def manual(deps: Deps, state: dict[str, Any]) -> dict[str, Any]:
             "KillSwitchOn": "The agents were switched off during the run",
             "AlertTypeOff": "The agents were switched off for this alert type during the run",
             "TimeBudgetExceeded": "The agents ran out of time",
+            "ReadTimeoutError": "The agents ran out of time",
             "ModelUnavailable": "The model or AgentCore was unavailable",
             "TriageFailed": "Triage couldn't produce a plan",
         }.get(failure.get("Error", ""), "The agents failed")

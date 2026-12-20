@@ -8,7 +8,11 @@ FENCE = re.compile(r"```(?:json)?\s*(\{.*?\})\s*```", re.DOTALL)
 
 
 class OutputFailed(Exception):
-    """The output failed its schema twice. The workflow marks the step failed."""
+    """The output failed its schema twice. The workflow marks the step failed, and still counts its tokens."""
+
+    def __init__(self, message: str, usage: dict[str, int] | None = None) -> None:
+        super().__init__(message)
+        self.usage = usage or {}
 
 
 def extract_json(text: str) -> dict[str, Any]:

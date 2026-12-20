@@ -25,6 +25,8 @@ Where each control stands. Nothing has been deployed, so no control is validated
 | Kill switch and per-type switches reach runs already going, including just before the package | `steps.guard`, `steps.package` | `test_kill_switch_*` | AppConfig deployment of the flag |
 | Stale flags: at most 15 s normally, 60 s in an AppConfig outage, then fail closed | `aml_workflow.flags` | `test_appconfig_*` | AppConfig availability |
 | Token budget per agent and per alert, on every model call | `steps.token_budget`, `aml_runtime.runner` | `test_every_agent_call_carries_its_budget`, `test_spent_alert_budget_*` | None |
+| Failed answers count against the budget | `AgentOutputFailed.usage` | `test_a_failed_answer_counts_its_tokens` | None |
+| Flags unreadable at intake: the alert still reaches its analyst | `steps.intake` | `test_flags_down_at_intake_still_reaches_the_analyst` | None |
 | Time budget, rounds and tool calls per round | `steps.guard`, `runner.ToolLog` | `test_time_budget`, `test_round_limit_from_flags` | None |
 | No customer text or task tokens in tool audit lines | `aml_tools.gateway._loggable` | `test_audit_lines_hold_ids_not_customer_text_or_tokens` | None |
 

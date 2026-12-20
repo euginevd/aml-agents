@@ -11,7 +11,7 @@ The kill switch stays on until every criterion below is met and recorded in the 
 | Every alert assigned during the outage has exactly one outcome: a package, a manual banner, or a decision | Compare the case system's assigned alerts for the window with `package_saved` and `duplicate_run` metric lines and Step Functions executions |
 | No run resumed with a decision for the wrong draft or analyst | The `decision-refused` alarm stayed clear, or each refusal is explained |
 | Runs that were waiting for an analyst still wait, or ended with `timed_out` and the alert left open | `list-executions` for `RUNNING`, and audit records with `timed_out` |
-| Replayed alerts didn't start a second run for the same alert and analyst | Run claims hold: a repeat ends in the `Duplicate` state |
+| Replayed alerts didn't start a second run for the same alert and analyst | Failed runs were redriven, not started again (decision 0082), and a repeat ends in the `Duplicate` state |
 | No run grant outlived its step | The grant table holds no `grant_id` older than 20 minutes, other than `run#` claims |
 
 ## Evidence integrity

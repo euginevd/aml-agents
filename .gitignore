@@ -54,6 +54,7 @@ backend.hcl
 data/out/
 node_modules/
 stubs/case-system/web/dist/
+*.tsbuildinfo
 
 # Eval reports
 evals/out/
