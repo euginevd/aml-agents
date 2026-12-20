@@ -241,6 +241,9 @@ AMB_T = "#7A5410"
 P["warn"] = (
     '<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/>'
 )
+P["db"] = (
+    '<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>'
+)
 P["flag"] = '<path d="M4 22V4M4 4h13l-2 4 2 4H4"/>'
 
 
@@ -285,7 +288,7 @@ def boxhead(x, y, w, k, t, hl=False):
 
 
 # header and legend
-TITLE = "AML agents: trust boundaries"
+TITLE = "AML agents: trust boundaries and data"
 text(M, 70, TITLE, 38, 700)
 text(
     M,
@@ -580,13 +583,69 @@ for i, (k, t, ls, ft) in enumerate(cards5):
     for j, ln in enumerate(ls):
         text(x + 16, y5 + 92 + j * 21, ln, 16, 500, SUB)
 
+# customer data
+y6 = y5 + h5 + 24
+LH = 286
+h6 = LH + 20
+rect(M, y6, W - 2 * M, h6, LANE, LANE, 10)
+rect(M + 10, y6 + 10, LW - 10, h6 - 20, TINT, TBOR, 8)
+nic("db", M + 26, y6 + 24, 32)
+text(M + 26, y6 + 92, "Customer", 24, 700)
+text(M + 26, y6 + 119, "data", 24, 700)
+for j, ln in enumerate(["What the agents", "read, where it", "stays and how long", "it's kept"]):
+    text(M + 26, y6 + 147 + j * 21, ln, 15, 500, SUB)
+cw6 = (W - M - 10 - X0 - 3 * G) / 4
+dx = [X0 + i * (cw6 + G) for i in range(4)]
+dy = y6 + 10
+boxhead(dx[0], dy, cw6, "case", "What the agents read")
+for j, (ik, a, b) in enumerate(
+    [
+        ("idcard", "Customer, KYC, transactions", "Restricted, read only, one alert"),
+        ("case", "Alerts, findings, drafts", "Highest sensitivity: tipping-off"),
+        ("search", "Sanctions, PEP and media", "From the screening systems"),
+        ("book", "Policy and typology guides", "Knowledge base, no customer data"),
+    ]
+):
+    row(dx[0] + 16, dy + 72 + j * 50, ik, a, b)
+boxhead(dx[1], dy, cw6, "shield", "Where it stays")
+py = dy + 72
+for c in [
+    ["Australian inference profile:", "Sydney and Melbourne"],
+    ["Encrypted with bank-held keys"],
+    ["Each step sees only what it needs"],
+    ["Outputs go only to the case system"],
+]:
+    py += control(dx[1] + 16, py, cw6 - 32, c) + 10
+boxhead(dx[2], dy, cw6, "clock", "How long it's kept")
+for j, (ik, a, b) in enumerate(
+    [
+        ("archive", "Audit record", "Seven years, immutable, masked"),
+        ("spec", "Traces and logs", "90 days in prod, 30 in dev and test"),
+        ("key", "Run grants", "End with each step"),
+        ("bot", "Agent memory", "None. Nothing carries across cases"),
+    ]
+):
+    row(dx[2] + 16, dy + 72 + j * 50, ik, a, b)
+boxhead(dx[3], dy, cw6, "lock", "Never reaches the model", hl=True)
+for j, (a, b) in enumerate(
+    [
+        ("Full card and account numbers", "Last four digits only"),
+        ("Tax file, passport, licence numbers", "Removed; agent sees held and verified"),
+        ("Full dates of birth", "Matched inside the screening tool"),
+        ("Health or sensitive notes", "Removed from case records"),
+    ]
+):
+    row(dx[3] + 16, dy + 72 + j * 50, "lock", a, b)
+y5 = y6
+h5 = h6
+
 H = y5 + h5 + 46
 text(W - M, H - 18, "github.com/euginevd/aml-agents", 14, 400, TEAL, "end", mono=True)
 svg = wrap(
     W,
     H,
     TITLE,
-    "Trust boundaries in the AML agents. Bank records and model output are both untrusted, and each boundary is held by a control in code or IAM, not by the model. 1 Bank records: payment references, case and KYC notes and adverse media for one alert reach the tools through a run grant for one agent, one alert and one round, the Gateway's IAM caller check and AgentCore Policy (enforced in prod), and a Cedar check in the tools; free text is quoted as data and identifiers masked. This restricts reading outside the alert, leads no tool returned, tools an agent wasn't given, and any save, close or lodge. Text inside the alert's own records still reaches the agent, quoted and flagged. 2 Model call: Bedrock Guardrails with a pinned version per agent, required by IAM; no memory, internet, code interpreter or browser; a step limit and token budget per agent and per alert. A planted instruction that gets past the guardrail can still sway a recommendation. 3 Agent output is untrusted too: schemas and limits, leads kept only if a tool returned them, a source check on every cited value, and Checker code for facts, citations and sanctions or PEP list matches. A wrong conclusion drawn from true facts still gets through, so only the Checker's judgement and the analyst stand in the way. 4 Analyst decision: approval is bound to the alert, its assigned analyst and the draft hash, used once, and anything else is refused, audited and alarmed; the kill switch withholds the draft. The analyst decides every alert, the one control that applies to every planted instruction, and lodges with AUSTRAC by hand. Every model call has three separate controls: a private network, model authorisation and a mandatory guardrail; none implies another.",
+    "Trust boundaries in the AML agents. Bank records and model output are both untrusted, and each boundary is held by a control in code or IAM, not by the model. 1 Bank records: payment references, case and KYC notes and adverse media for one alert reach the tools through a run grant for one agent, one alert and one round, the Gateway's IAM caller check and AgentCore Policy (enforced in prod), and a Cedar check in the tools; free text is quoted as data and identifiers masked. This restricts reading outside the alert, leads no tool returned, tools an agent wasn't given, and any save, close or lodge. Text inside the alert's own records still reaches the agent, quoted and flagged. 2 Model call: Bedrock Guardrails with a pinned version per agent, required by IAM; no memory, internet, code interpreter or browser; a step limit and token budget per agent and per alert. A planted instruction that gets past the guardrail can still sway a recommendation. 3 Agent output is untrusted too: schemas and limits, leads kept only if a tool returned them, a source check on every cited value, and Checker code for facts, citations and sanctions or PEP list matches. A wrong conclusion drawn from true facts still gets through, so only the Checker's judgement and the analyst stand in the way. 4 Analyst decision: approval is bound to the alert, its assigned analyst and the draft hash, used once, and anything else is refused, audited and alarmed; the kill switch withholds the draft. The analyst decides every alert, the one control that applies to every planted instruction, and lodges with AUSTRAC by hand. Every model call has three separate controls: a private network, model authorisation and a mandatory guardrail; none implies another. Customer data: the agents read customer, KYC and transaction records, alerts, findings and drafts, screening results and policy guides for one alert; model calls use the Australian inference profile (Sydney and Melbourne), data is encrypted with bank-held keys, each step sees only what it needs and outputs go only to the case system. The audit record is kept seven years, traces and logs 90 days in prod, run grants end with each step and agents keep no memory. Full card and account numbers, tax file, passport and licence numbers, full dates of birth and health notes never reach the model.",
 )
 svg = svg.replace(
     "format('woff2');}</style>",
