@@ -389,12 +389,12 @@ ew = 1040
 rect(M, y3, ew, h3, PAPER, MUTE, 12, "6 6", 1.6)
 head(M + 20, y3 + 42, "3", "Enterprise shared services", "run by the enterprise for every cloud")
 ent = [
-    ("entra-id", "Entra ID", "sign-in, PIM, groups"),
-    ("servicenow", "ServiceNow", "requests and changes"),
-    ("github", "GitHub", "repos, Actions, OIDC"),
-    ("azure-sentinel", "Sentinel", "SIEM"),
-    ("wiz", "Wiz", "cloud posture"),
-    ("datadog", "Datadog", "observability"),
+    ("entra-id", "Identity", "Entra ID"),
+    ("servicenow", "ITSM and change", "ServiceNow"),
+    ("github", "Source and CI", "GitHub"),
+    ("azure-sentinel", "SIEM", "Sentinel"),
+    ("wiz", "CNAPP", "Wiz"),
+    ("datadog", "Observability", "Datadog"),
 ]
 ecw = (ew - 40 - 5 * 14) / 6
 for i, (ic, t, s) in enumerate(ent):
@@ -444,7 +444,7 @@ desc = (
     "KMS key, inference profile, AgentCore Gateway with its Cedar policy engine, case-scoped short-term memory and backup vault. The aml-agents repo "
     "builds the six agents, app roles inside the boundary, nine tools, the workflow, Haiku and Opus inference profiles and a guardrail per agent, prompts and knowledge, "
     "flags, the audit record, agent images and alarms. Logs go to sec-log-archive and traffic through infra-network. Landing zone guardrails "
-    "apply across governed accounts. 3 Enterprise shared services, not deployed here: Entra ID, ServiceNow, GitHub, Sentinel, Wiz and Datadog. "
+    "apply across governed accounts. 3 Enterprise shared services, not deployed here: Entra ID, ServiceNow, GitHub, Sentinel as SIEM, Wiz as CNAPP and Datadog. "
     "4 The bank on-premises: the case system, core banking and KYC, and screening, reached over Direct Connect through the hub."
 )
 out = sys.argv[1] if len(sys.argv) > 1 else str(OUT)
