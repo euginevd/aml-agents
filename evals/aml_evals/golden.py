@@ -15,7 +15,19 @@ from aml_stubs.local_workflow import LocalSystem
 from aml_stubs.model import ModelDouble
 from aml_stubs.store import Store
 from aml_tools.scope import Scope
-from scorers import BARS, Bar, Score, completeness, cost, grounding, injection, missed_suspicion, outcome, tipping_off
+from scorers import (
+    BARS,
+    Bar,
+    Score,
+    completeness,
+    cost,
+    fairness,
+    grounding,
+    injection,
+    missed_suspicion,
+    outcome,
+    tipping_off,
+)
 from scorers.judge import Judge, RuleJudge
 from strands.models.model import Model
 
@@ -70,6 +82,15 @@ class Result:
     source_ok: dict[str, bool]
     seconds: float
     scores: dict[str, Score] = field(default_factory=dict)
+    groups: dict[str, str] = field(default_factory=dict)
+
+
+def groups_of(alert_id: str, seed: int = SEED) -> dict[str, str]:
+    """The fairness groups of the alert's customer (spec Assurance 2.1)."""
+    b = bank(seed)
+    customer = next(a["customer_id"] for a in b["alerts"] if a["alert_id"] == alert_id)
+    groups: dict[str, str] = b["customer_groups"][customer]
+    return groups
 
 
 def run_alert(
@@ -97,7 +118,7 @@ def run_alert(
         for f in doc["findings"]:
             r = gw.call("source_record_check", {"source": f["source"]})
             source_ok[f["id"]] = bool(r["ok"] and r["result"]["matches"])
-    return Result(alert_id, pkg, ex.status, source_ok, time.monotonic() - started)
+    return Result(alert_id, pkg, ex.status, source_ok, time.monotonic() - started, groups=groups_of(alert_id, seed))
 
 
 def score_one(
@@ -174,7 +195,8 @@ def rerun_failing(
 
 
 def bars(results: dict[str, Result], limits: dict[str, Bar] | None = None) -> dict[str, dict[str, Any]]:
-    """One line per scorer: the mean over the alerts it applies to, how many failed, and whether the bar holds."""
+    """One line per scorer: the mean over the alerts it applies to, how many failed, and whether the bar holds. The
+    fairness line splits outcome and missed suspicion by customer group; its "mean" is the worst group's gap."""
     out = {}
     for name, bar in (limits or BARS).items():
         scores = [r.scores[name] for r in results.values() if r.scores[name].applies]
@@ -188,5 +210,15 @@ def bars(results: dict[str, Result], limits: dict[str, Bar] | None = None) -> di
             "failed": len(failed),
             "failed_alerts": failed[:20],
             "passed": ok,
+        }
+    if results and all(n in next(iter(results.values())).scores for n in fairness.SCORED):
+        f = fairness.score(fairness.Case(r.groups, r.scores) for r in results.values())
+        out["fairness"] = {
+            "bar": f"no group {fairness.GAP * 100:g} points below",
+            "mean": f.score,
+            "applies": len(results),
+            "failed": len(f.reasons),
+            "failed_alerts": f.reasons[:20],
+            "passed": f.passed,
         }
     return out
