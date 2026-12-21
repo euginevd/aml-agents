@@ -78,4 +78,15 @@ flags:
   tokens_per_alert: {type: number, default: 250000, minimum: 50000, maximum: 400000, owner: product, description: "Tokens per alert, all agents."}
   minutes_per_alert: {type: number, default: 15, minimum: 5, maximum: 30, owner: product, description: "Time budget per alert before it goes to the analyst for manual work."}
 
+  # Tripwire limits (spec Operations 7.4, decision 0098). The tripwire job reads them; setup drift and tipping off
+  # trip on any occurrence, so they have no limit here.
+  tripwire_cedar_denials_per_hour: {type: number, default: 3, minimum: 1, maximum: 20, owner: model, description: "Cedar denials in an hour that open an injection-signs incident."}
+  tripwire_guardrail_share_multiple: {type: number, default: 2, minimum: 1, maximum: 10, owner: model, description: "Guardrail blocks in an hour, as a multiple of the 7-day share, that open an injection-signs incident."}
+  tripwire_agreement_floor_percent: {type: number, default: 90, minimum: 50, maximum: 100, owner: model, description: "Analyst agreement over 7 days below which a quality-drift incident opens."}
+  tripwire_cost_per_alert_aud: {type: number, default: 1.5, minimum: 0.1, maximum: 20, owner: product, description: "Cost per alert in A$, averaged over a day, above which a cost incident opens."}
+  tripwire_aud_per_usd: {type: number, default: 1.55, minimum: 1, maximum: 2.5, owner: product, description: "Exchange rate for the A$ cost limit (AWS bills in US$). Finance sets it."}
+  tripwire_monthly_budget_usd: {type: number, default: 10000, minimum: 1000, maximum: 100000, owner: product, description: "Monthly AWS budget in US$."}
+  tripwire_budget_percent: {type: number, default: 80, minimum: 50, maximum: 100, owner: product, description: "Share of the monthly budget that opens a cost incident if spent early."}
+  tripwire_budget_by_day: {type: number, default: 20, minimum: 1, maximum: 28, owner: product, description: "Day of the month before which spending past the budget share opens a cost incident."}
+
 environments: [dev, test, prod]

@@ -7,6 +7,7 @@ locals {
     {
       tools       = { name = "tools", trust = data.aws_iam_policy_document.lambda_trust.json }
       deadline    = { name = "deadline-watch", trust = data.aws_iam_policy_document.lambda_trust.json }
+      tripwire    = { name = "tripwire-monitor", trust = data.aws_iam_policy_document.lambda_trust.json }
       steps       = { name = "workflow-steps", trust = data.aws_iam_policy_document.lambda_trust.json }
       workflow    = { name = "workflow", trust = data.aws_iam_policy_document.states_trust.json }
       evaluations = { name = "evaluations", trust = data.aws_iam_policy_document.evaluations_trust.json }

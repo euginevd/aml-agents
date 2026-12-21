@@ -15,6 +15,21 @@ One page each, all on [the template](template.md) (spec Operations 6). Commands 
 | [Rebuild the knowledge base](rebuild-knowledge-base.md) | Retrieval returns stale or wrong guidance |
 | [AWS exit plan](aws-exit.md) | AWS is down past the recovery time, its terms change, or the bank leaves it (CPS 230, spec Operations 5.1) |
 
+## Tripwires
+
+Six limits from spec Operations 7.4 ([decision 0098](../decisions/0098-tripwires.md)). A monitor with no model checks them every hour (quality and cost once a day) and, for each one crossed, publishes an incident record to the alarms topic, which pages on-call in prod. The record holds the tripwire, severity, first move and runbook. The monitor can't change anything, so a person takes the first move. The limits are `tripwire_*` number flags in `flags/definitions.yaml`, so changing one is a release.
+
+| Tripwire | Trips when | Severity and first move | Runbook |
+| --- | --- | --- | --- |
+| Setup drift | The deployed setup hash differs from the release record | 2: turn off the affected agent until reviewed | [Turn off one agent](turn-off-one-agent.md), then [Roll back](roll-back.md) |
+| Tipping off | Any draft flagged for tipping off, by the Checker or the online tipping-off judge | 1: kill switch on; tell compliance and security | [Suspected tipping off](suspected-tipping-off.md), [Kill switch](kill-switch.md) |
+| Injection signs | 3 or more Cedar denials in an hour, or an agent's guardrail blocks above twice their 7-day share | 2: turn off the affected agent; review its drafts | [Suspected prompt injection](suspected-prompt-injection.md) |
+| Missed suspicion | An analyst lodges an SMR on an alert the agents recommended closing | 2: `rollout_stage` back to `shadow` | Below |
+| Quality drift | Analyst agreement with the recommendations below 90% over 7 days | 4: `rollout_stage` back one stage | Below |
+| Cost | Cost per alert above A$1.50 over a day, or spend past 80% of US$10,000 before the 20th | 4: tell the product owner; review `haiku_closures` and the alert-type flags | Below |
+
+For the three flag moves: raise a pull request that changes the flag for that environment in `flags/definitions.yaml`, run `just generate`, and have the flag's owner approve it (compliance for `rollout_stage`, the product owner for the rest). The pipeline deploys it through AppConfig. Confirm in the next run's case packages, and record the incident in the monthly model risk report.
+
 ## Drills and exercises
 
 | Page | What it is |

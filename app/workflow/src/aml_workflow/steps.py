@@ -456,6 +456,7 @@ def check(deps: Deps, state: dict[str, Any]) -> dict[str, Any]:
     except AgentOutputFailed as e:
         return _add_usage(state | {"verdict": "error", "redraft": False}, "checker", e.usage)
     deps.store.put(_key(state, f"verdict-{attempt}.json"), res["output"])
+    deps.emit(metrics.checked(deps.environment, state["run"]["alert_id"], res["output"]))
     result = res["output"]["result"]
     redraft = result == "fail" and attempt <= state["run"]["checker_retries"]
     state = _add_usage(state, "checker", res["usage"]) | {"verdict": result, "redraft": redraft}

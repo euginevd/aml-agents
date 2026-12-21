@@ -110,6 +110,7 @@ All records are dated 19 December 2026; a later record gives its date under its 
 | 0095 | [Retail pilot with Haiku closures](0095-retail-pilot-with-haiku-closures.md) | accepted | Agents | aml-agents team |
 | 0096 | [Fairness bar](0096-fairness-bar.md) | accepted | Assurance | aml-agents team |
 | 0097 | [Docs layout follows the spec's tabs](0097-docs-follow-the-tabs.md) | accepted | Delivery | aml-agents team |
+| 0098 | [Tripwires](0098-tripwires.md) | accepted | Operations | aml-agents team |
 
 ## AgentCore building blocks
 

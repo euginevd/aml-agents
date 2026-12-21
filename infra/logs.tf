@@ -5,7 +5,7 @@ locals {
   log_groups = merge(
     { for s in local.steps : "step-${s}" => "/aws/lambda/${local.name}-step-${s}" },
     { tools = "/aws/lambda/${local.name}-tools", workflow = "/aws/vendedlogs/states/${local.name}-workflow" },
-    { deadline-watch = "/aws/lambda/${local.name}-deadline-watch" },
+    { deadline-watch = "/aws/lambda/${local.name}-deadline-watch", tripwire-monitor = "/aws/lambda/${local.name}-tripwire-monitor" },
     { for a in local.agents : "agent-${a}" => "/aws/bedrock-agentcore/runtimes/${local.name}-${a}" },
     local.stubs ? { for s in local.stub_systems : "stub-${s}" => "/aws/lambda/${local.name}-stub-${s}" } : {},
   )
