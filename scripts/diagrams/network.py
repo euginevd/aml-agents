@@ -3,7 +3,7 @@
 
 usage: python3 scripts/diagrams/network.py [out.svg], then scripts/diagrams/svg-for-github.py docs/images/network.svg
 Style and sources: scripts/diagrams/README.md. Fonts are Geist (SIL OFL 1.1).
-Sources: infra/network.tf, docs/spec/platform.md section 7, decisions 0041 and 0063, and the landing zone's
+Sources: infra/network.tf, docs/spec/technology.md section 7, decisions 0041 and 0063, and the landing zone's
 modules/aws/team-vpc, network-hub and network-core (euginevd/landing-zones).
 """
 

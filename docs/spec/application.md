@@ -1,4 +1,4 @@
-# Agents
+# Application
 
 Which agents there are, how they're orchestrated, the tools each can use, and where a human signs off.
 

@@ -31,9 +31,39 @@ def test_index_lists_every_record() -> None:
         assert f"]({path.name})" in index, f"{path.name} isn't in the index"
 
 
-def test_spec_has_one_file_per_tab() -> None:
-    tabs = {"agents", "data", "platform", "security", "assurance", "operations"}
-    assert {p.stem for p in (ROOT / "docs" / "spec").glob("*.md")} >= tabs
+# The design doc's repo map (docs/context.md): where each tab lands.
+TABS = {
+    "Context": "context.md",
+    "Vision": "intent.md",
+    "Business": "spec/business.md",
+    "Data": "spec/data.md",
+    "Application": "spec/application.md",
+    "Technology": "spec/technology.md",
+    "Security": "spec/security.md",
+    "Assurance": "spec/assurance.md",
+    "Delivery": "delivery.md",
+    "Operations": "spec/operations.md",
+    "Glossary": "glossary.md",
+}
+
+
+def test_every_tab_has_its_file_and_is_in_the_docs_index() -> None:
+    index = (ROOT / "docs" / "README.md").read_text()
+    for tab, path in TABS.items():
+        assert (ROOT / "docs" / path).exists(), f"{tab} tab has no docs/{path}"
+        assert f"| {tab} | [{path}]({path}) |" in index, f"docs/README.md doesn't map {tab} to {path}"
+
+
+def test_repo_map_in_context_matches_the_files() -> None:
+    context = (ROOT / "docs" / "context.md").read_text()
+    for tab, path in TABS.items():
+        assert f"| {tab} | docs/{path} |" in context, f"context.md's repo map doesn't put {tab} at docs/{path}"
+
+
+def test_spec_holds_only_mapped_tabs() -> None:
+    spec = {p.name for p in (ROOT / "docs" / "spec").glob("*.md")}
+    mapped = {p.removeprefix("spec/") for p in TABS.values() if p.startswith("spec/")}
+    assert spec - mapped == {"dependencies.md"}, "a spec file isn't in the repo map"
 
 
 def test_relative_links_resolve() -> None:
@@ -136,3 +166,4 @@ def test_tabletop_scenario_is_listed_and_records_its_result() -> None:
     assert "(../drills/suspected-tipping-off.md)" in text
     assert "(tabletop-tipping-off.md)" in (RUNBOOKS / "README.md").read_text()
     assert "(../drills/README.md)" in (RUNBOOKS / "README.md").read_text()
+

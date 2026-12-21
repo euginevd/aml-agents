@@ -1,4 +1,4 @@
-# Platform
+# Technology
 
 The AWS build on the vended account: Bedrock AgentCore, models, network, the pipeline and the repo layout.
 

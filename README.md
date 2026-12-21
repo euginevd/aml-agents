@@ -402,7 +402,7 @@ These are design targets, not measured results.
 | [Docs index](docs/README.md) | Every page by type, and the docs conventions |
 | [Intent](docs/intent.md) | What this is for, and the rules it keeps. Everything else follows it |
 | [System card](docs/system-card.md) | The system on one page for model risk and audit: use, limits, controls and owners |
-| [Spec](docs/spec/) | Agents, data, platform, security, assurance and operations |
+| [Spec](docs/spec/) | Business, data, application, technology, security, assurance and operations |
 | [Decision records](docs/decisions/README.md) | Every design choice, including each place the spec was silent |
 | [Guides](docs/guides/README.md) | Production, regulatory, evaluation, recovery and control status |
 | [Runbooks](docs/runbooks/README.md) and [drills](docs/drills/README.md) | Kill switch, roll back, replay, suspected injection or tipping off, fail-over and more; drill records and a tipping-off tabletop |

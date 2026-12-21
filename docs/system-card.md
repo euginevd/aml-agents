@@ -19,7 +19,7 @@ All through the app's own inference profile per model, copied from the Australia
 
 ## Intended use
 
-- Assigned AML alerts of the four types in [Agents](spec/agents.md): structuring, money mule, rapid pass-through and high-risk overseas transfer, each switchable per environment.
+- Assigned AML alerts of the four types in [Application](spec/application.md): structuring, money mule, rapid pass-through and high-risk overseas transfer, each switchable per environment.
 - An analyst reads every draft and its evidence in the case system and decides: lodge, close or escalate.
 
 ## Not for
