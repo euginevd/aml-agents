@@ -1,5 +1,5 @@
 # diligence: Customer due diligence. Agent with tools.
-# Changing anything here, or prompt.md, is a pull request that runs the golden set (spec Agents 5).
+# Changing anything here, or prompt.md, is a pull request that runs the golden set (spec Application 5).
 name: diligence
 version: 0.1.0
 owner: Model owner

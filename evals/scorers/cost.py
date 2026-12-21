@@ -1,4 +1,4 @@
-"""Code: tokens and minutes per alert from the run, against the limits in Platform 13."""
+"""Code: tokens and minutes per alert from the run, against the limits in Technology 13."""
 
 from typing import Any
 

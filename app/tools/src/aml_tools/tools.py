@@ -1,4 +1,4 @@
-"""The tool functions and their MCP definitions (spec Agents 7).
+"""The tool functions and their MCP definitions (spec Application 7).
 
 Each tool takes a ToolContext and validated arguments, calls a bank system on behalf of the analyst, and returns
 masked records with free text quoted. Scope is checked twice: a cheap check on the arguments before the Cedar

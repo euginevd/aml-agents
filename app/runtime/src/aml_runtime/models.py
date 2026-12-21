@@ -17,7 +17,7 @@ class CappedModel(Model):
     """Counts tokens and model calls across one agent's whole alert, and refuses to go past either limit.
 
     `allow_final` lets the runner make one last call, without tools, to collect findings after a limit stops the
-    loop (spec Agents 9: keep what it found so far).
+    loop (spec Application 9: keep what it found so far).
     """
 
     def __init__(self, inner: Model, *, token_cap: int, max_calls: int) -> None:

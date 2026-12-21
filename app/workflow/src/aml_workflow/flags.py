@@ -1,4 +1,4 @@
-"""Runtime flags from AppConfig (spec Platform 6). Read fresh at every step, so the kill switch stops a run that's
+"""Runtime flags from AppConfig (spec Technology 6). Read fresh at every step, so the kill switch stops a run that's
 already going, not just the next one."""
 
 import json

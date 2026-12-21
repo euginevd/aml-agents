@@ -35,7 +35,7 @@ A seeded, repeatable generator in the repo builds the synthetic bank:
 
 - Customers: individuals and small businesses with realistic jobs, incomes and expected activity; no real names, addresses or numbers.
 - Accounts and transactions: months of normal history per customer, so unusual activity stands out against it.
-- Typologies: structuring, money mule rings (including the proof case in the Agents tab), rapid pass-through and high-risk overseas transfers, planted in a small share of customers.
+- Typologies: structuring, money mule rings (including the proof case in the Application tab), rapid pass-through and high-risk overseas transfers, planted in a small share of customers.
 - False positives: most alerts have an innocent explanation in the data, such as a car sale, a small business banking takings, or a family transfer overseas.
 - Attacks: some payment references carry planted instructions, so injection defences are tested on every run.
 - Labels: every alert carries its true outcome and the facts a good SMR must contain, which become the golden set in Assurance.

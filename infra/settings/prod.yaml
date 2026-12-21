@@ -1,5 +1,5 @@
 # prod: real bank systems, never applied from this repo (the deploy job is disabled). Seven-year audit lock in
-# compliance mode and alarms that page on-call (spec Platform 8, decision 0027).
+# compliance mode and alarms that page on-call (spec Technology 8, decision 0027).
 stubs: false
 sandbox: false
 standalone: false

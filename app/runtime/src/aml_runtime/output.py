@@ -1,4 +1,4 @@
-"""Turning a model's answer into a schema-valid document (spec Agents 8 and 9)."""
+"""Turning a model's answer into a schema-valid document (spec Application 8 and 9)."""
 
 import json
 import re

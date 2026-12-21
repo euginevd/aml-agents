@@ -88,7 +88,7 @@ run "prod_alarms_reach_on_call" {
 
   assert {
     condition     = contains(keys(aws_sns_topic_subscription.alarms), "aml-agents-oncall@bank.example.com")
-    error_message = "Prod alarms page on-call (spec Platform 8)."
+    error_message = "Prod alarms page on-call (spec Technology 8)."
   }
   assert {
     condition     = alltrue([for a in [aws_cloudwatch_metric_alarm.waiting, aws_cloudwatch_metric_alarm.tool_denials, aws_cloudwatch_metric_alarm.deadline] : contains(a.alarm_actions, aws_sns_topic.alarms.arn)])

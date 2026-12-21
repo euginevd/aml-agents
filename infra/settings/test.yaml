@@ -1,4 +1,4 @@
-# test: synthetic data behind the stubs. Lower limits and short log retention (spec Platform 8).
+# test: synthetic data behind the stubs. Lower limits and short log retention (spec Technology 8).
 stubs: true
 sandbox: false
 standalone: false

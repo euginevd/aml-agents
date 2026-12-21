@@ -1,4 +1,4 @@
-# What the landing zone vends into each account (spec Overview 4.1, Platform 11; decision 0040), found by name.
+# What the landing zone vends into each account (spec Overview 4.1, Technology 11; decision 0040), found by name.
 # With standalone on (sandbox only) it builds stand-ins with the same names instead. Never both.
 
 terraform {

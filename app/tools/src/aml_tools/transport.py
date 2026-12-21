@@ -70,7 +70,7 @@ def call_with_retry(
     backoff: float = 0.2,
     sleep: Callable[[float], None] = time.sleep,
 ) -> Any:
-    """Agents 9: retry once with backoff; a second failure is raised for the caller to record as not done."""
+    """Application 9: retry once with backoff; a second failure is raised for the caller to record as not done."""
     for attempt in (1, 2):
         try:
             status, body = transport(call, headers)
