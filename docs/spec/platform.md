@@ -88,14 +88,16 @@ Two kinds. Deploy flags decide what Terraform builds; when a deploy flag is off,
 | standalone | Deploy | Off | Stands in for landing zone pieces (VPC and endpoints, permissions boundary, tool gateway, memory) when none is present |
 | agents\_enabled | Runtime | On | Master kill switch; off sends every alert straight to analysts |
 | agent.\<name>.enabled | Runtime | On | Turns off one agent; its step is marked for manual work |
-| rollout\_stage | Runtime | Shadow | Shadow, assisted or scale, matching the rollout in the Overview |
+| rollout\_stage | Runtime | Shadow | Shadow, assisted or scale, matching the rollout in the Overview. Shadow is the prod default; dev and test default to assisted so drafts show in the stub |
 | checker\_retries | Runtime | 2 | How many times a failed draft goes back to Drafter |
 | knowledge\_base | Runtime | On | Lets Triage and Drafter search policy and typology guides |
 | online\_evals | Runtime | On | Scores a sample of live drafts |
+| business\_lines | Runtime | Retail in prod; all three in dev and test | Which business lines (retail, business, wealth) the agents work in; alerts from any other line go straight to analysts. The prod pilot is retail only (Operations 4) |
+| haiku\_closures | Runtime | On in prod, off elsewhere | Haiku writes closures for alerts Triage marks likely\_false\_positive; the Checker still checks them |
 
 A third deploy flag, stubs, builds the stub case system, bank systems and synthetic data generator. It's on in dev, test and sandbox, and a precondition blocks it in prod.
 
-Runtime flags live in flags/ as one AppConfig feature-flag file per environment. Each flag has a name, a type (boolean, number or one of a set of values), a default, allowed values or a range, and an owner. AppConfig validators reject anything outside the range, so a typo can't switch off the Checker or set the token cap to zero.
+Runtime flags live in flags/ as one AppConfig feature-flag file per environment. Each flag has a name, a type (boolean, number, one of a set of values, or a list from a set), a default, allowed values or a range, and an owner. AppConfig validators reject anything outside the range, so a typo can't switch off the Checker or set the token cap to zero.
 
 ## 7. Network
 

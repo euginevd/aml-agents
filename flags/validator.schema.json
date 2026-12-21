@@ -25,7 +25,9 @@
         "alert_type_money_mule_enabled",
         "alert_type_rapid_pass_through_enabled",
         "alert_type_structuring_enabled",
+        "business_lines",
         "checker_retries",
+        "haiku_closures",
         "investigation_rounds",
         "knowledge_base",
         "minutes_per_alert",
@@ -132,6 +134,41 @@
                 "assisted",
                 "scale"
               ]
+            }
+          }
+        },
+        "business_lines": {
+          "type": "object",
+          "required": [
+            "enabled",
+            "value"
+          ],
+          "properties": {
+            "enabled": {
+              "const": true
+            },
+            "value": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "retail",
+                  "business",
+                  "wealth"
+                ]
+              },
+              "uniqueItems": true
+            }
+          }
+        },
+        "haiku_closures": {
+          "type": "object",
+          "required": [
+            "enabled"
+          ],
+          "properties": {
+            "enabled": {
+              "type": "boolean"
             }
           }
         },

@@ -46,6 +46,30 @@
         }
       }
     },
+    "business_lines": {
+      "name": "business_lines",
+      "description": "Which business lines the agents work in; alerts from any other line go straight to analysts. The prod pilot is retail only. Owner: AML/CTF compliance officer.",
+      "attributes": {
+        "value": {
+          "constraints": {
+            "type": "array",
+            "elements": {
+              "type": "string",
+              "enum": [
+                "retail",
+                "business",
+                "wealth"
+              ]
+            },
+            "required": true
+          }
+        }
+      }
+    },
+    "haiku_closures": {
+      "name": "haiku_closures",
+      "description": "Haiku writes the closure rationale for alerts Triage marks likely_false_positive; the Checker still checks it. Owner: Model owner."
+    },
     "alert_type_structuring_enabled": {
       "name": "alert_type_structuring_enabled",
       "description": "Agents work structuring alerts. Owner: AML/CTF compliance officer."
@@ -194,6 +218,15 @@
     "rollout_stage": {
       "enabled": true,
       "value": "shadow"
+    },
+    "business_lines": {
+      "enabled": true,
+      "value": [
+        "retail"
+      ]
+    },
+    "haiku_closures": {
+      "enabled": true
     },
     "alert_type_structuring_enabled": {
       "enabled": true

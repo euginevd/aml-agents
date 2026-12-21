@@ -85,7 +85,8 @@ def test_proof_case_approve(tmp_path: Path) -> None:
 def test_shadow_hides_the_package_until_the_analyst_decides() -> None:
     from aml_stubs.http import Request
 
-    s, a, ex = run("structuring_fp_carsale")
+    # prod's default; dev and test default to assisted so drafts show in the stub (decision 0094)
+    s, a, ex = run("structuring_fp_carsale", flag_overrides={"rollout_stage": "shadow"})
     get = Request("GET", f"/case-system/alerts/{a['alert_id']}/package", headers={"X-On-Behalf-Of": "ANL-0001"})
     assert s.bank(get).status == 403
     assert s.decide(a["alert_id"], "close", "Car sale receipt seen.").status == 200
