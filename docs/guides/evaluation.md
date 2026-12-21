@@ -6,7 +6,7 @@ There are two kinds of evidence here, and they mustn't be confused.
 | --- | --- | --- |
 | Command | `just eval` (default) | `uv run aml-evals --model bedrock`, from the pipeline |
 | Model | `aml_stubs.model.ModelDouble`, fixed rules per agent | The agents' Bedrock inference profiles, with their guardrails |
-| Judge | `RuleJudge`, phrase lists and rules | The Opus judge on the landing zone's approved list |
+| Judge | `RuleJudge`, phrase lists and rules | Opus for every agent but the Checker, which Sonnet judges (decision 0093), on the app's own profiles |
 | What a pass shows | The workflow, tools, limits, schemas and code controls work, and every failure reaches the analyst | How well the agents investigate and draft, against the bars below |
 | What it can't show | Anything about model quality. The double's rules were written against the generator's scenarios, so its 100% outcome agreement is expected, not earned | Behaviour on real alerts and real bank data |
 | Has it run | Yes, on every change | No. Needs Bedrock |

@@ -176,20 +176,32 @@ run "online_evals_score_every_runtime" {
   command = apply
 
   assert {
-    condition     = aws_bedrockagentcore_online_evaluation_config.agents.enable_on_create && one(one(aws_bedrockagentcore_online_evaluation_config.agents.rule).sampling_config).sampling_percentage == 100
+    condition     = alltrue([for c in aws_bedrockagentcore_online_evaluation_config.agents : c.enable_on_create && one(one(c.rule).sampling_config).sampling_percentage == 100])
     error_message = "Dev scores every trace (decision 0074)."
   }
   assert {
-    condition     = length(one(one(aws_bedrockagentcore_online_evaluation_config.agents.data_source_config).cloudwatch_logs).service_names) == 6 && contains(one(one(aws_bedrockagentcore_online_evaluation_config.agents.data_source_config).cloudwatch_logs).service_names, "amla_dev_drafter.DEFAULT")
-    error_message = "All six runtimes are sources."
+    condition     = length(flatten([for c in aws_bedrockagentcore_online_evaluation_config.agents : one(one(c.data_source_config).cloudwatch_logs).service_names])) == 6
+    error_message = "All six runtimes are sources, each in exactly one configuration."
   }
   assert {
-    condition     = length(aws_bedrockagentcore_online_evaluation_config.agents.evaluator) == 5 && aws_bedrockagentcore_evaluator.custom["tipping_off"].evaluator_name == "amla_dev_tipping_off"
-    error_message = "Four built-in judges and the tipping-off judge."
+    condition     = one(one(aws_bedrockagentcore_online_evaluation_config.agents["sonnet"].data_source_config).cloudwatch_logs).service_names == tolist(["amla_dev_checker.DEFAULT"])
+    error_message = "Sonnet judges the Checker's traces, and only those (decision 0093)."
   }
   assert {
-    condition     = one(one(one(one(aws_bedrockagentcore_evaluator.custom["tipping_off"].evaluator_config).llm_as_a_judge).model_config).bedrock_evaluator_model_config).model_id == "arn:aws:bedrock:ap-southeast-2:222222222222:application-inference-profile/opus"
-    error_message = "The judge runs on the app's own Opus profile in Australia, never the model it scores."
+    condition     = length(one(one(aws_bedrockagentcore_online_evaluation_config.agents["opus"].data_source_config).cloudwatch_logs).service_names) == 5 && !contains(one(one(aws_bedrockagentcore_online_evaluation_config.agents["opus"].data_source_config).cloudwatch_logs).service_names, "amla_dev_checker.DEFAULT")
+    error_message = "Opus judges the other five agents, never the Checker."
+  }
+  assert {
+    condition     = alltrue([for c in aws_bedrockagentcore_online_evaluation_config.agents : length(c.evaluator) == 5]) && aws_bedrockagentcore_evaluator.custom["tipping_off_opus"].evaluator_name == "amla_dev_tipping_off_opus"
+    error_message = "Four built-in judges and the tipping-off judge in each configuration."
+  }
+  assert {
+    condition     = one(one(one(one(aws_bedrockagentcore_evaluator.custom["tipping_off_opus"].evaluator_config).llm_as_a_judge).model_config).bedrock_evaluator_model_config).model_id == "arn:aws:bedrock:ap-southeast-2:222222222222:application-inference-profile/opus"
+    error_message = "The Opus judge runs on the app's own Opus profile."
+  }
+  assert {
+    condition     = one(one(one(one(aws_bedrockagentcore_evaluator.custom["tipping_off_sonnet"].evaluator_config).llm_as_a_judge).model_config).bedrock_evaluator_model_config).model_id == "arn:aws:bedrock:ap-southeast-2:222222222222:application-inference-profile/sonnet"
+    error_message = "The Sonnet judge runs on the app's own Sonnet profile."
   }
 }
 
@@ -274,7 +286,7 @@ run "prod_reaches_the_bank_not_the_stubs" {
     error_message = "No stubs in prod."
   }
   assert {
-    condition     = !aws_bedrockagentcore_online_evaluation_config.agents.enable_on_create && one(one(aws_bedrockagentcore_online_evaluation_config.agents.rule).sampling_config).sampling_percentage == 10
+    condition     = alltrue([for c in aws_bedrockagentcore_online_evaluation_config.agents : !c.enable_on_create && one(one(c.rule).sampling_config).sampling_percentage == 10])
     error_message = "Prod samples 10% and starts off until the model owner signs off the judges."
   }
   assert {

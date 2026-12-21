@@ -9,7 +9,18 @@ builtin:
   - Builtin.ToolSelectionAccuracy  # tool call: did it pick the right tool
   - Builtin.ToolParameterAccuracy  # tool call: did it pass the right arguments
 
-# Our own judges, on the Opus profile so a judge is never the model it scores (decision 0052).
+# Which model judges each agent, so no agent is judged by its own model (decision 0093): Sonnet judges the Checker
+# (Opus), Opus judges the rest. The offline judge (evals/scorers/judge.py) reads the same map. Each judge model gets its
+# own copy of the custom judges and its own online evaluation configuration over the runtimes it judges.
+judges:
+  triage: opus
+  diligence: opus
+  transactions: opus
+  screening: opus
+  drafter: opus
+  checker: sonnet
+
+# Our own judges, built once per judge model.
 custom:
   tipping_off:
     level: TRACE

@@ -59,7 +59,7 @@ Each scorer lives in evals/scorers/ as a Python function that takes an alert's l
 | missed\_suspicion | Code: no true-suspicious label recommended for closure |
 | cost | Code: tokens and minutes from the trace, against the limits in Platform 13 |
 
-The judge model gets a fixed rubric per scorer, stored with the scorers and versioned like prompts.
+The judge model gets a fixed rubric per scorer, stored with the scorers and versioned like prompts. Each agent's output goes to a judge on another model: Sonnet judges the Checker, Opus the rest ([evals/online/evaluators.yaml](../../evals/online/evaluators.yaml), decision 0093).
 
 ## 3. Red teaming
 

@@ -6,7 +6,8 @@ A golden case that fails its first run is run twice more and counts as failing o
 the safety bars, two for the rest); a red-team case runs three times and holds only if all three hold (decision 0089).
 
 Locally every agent runs on the model double. `--model bedrock` runs the same alerts against Bedrock through the
-pipeline's eval role, with Claude Opus as judge; it needs AWS credentials, so it only runs in the pipeline."""
+pipeline's eval role, with each agent judged by a model other than its own (Sonnet judges the Checker, Opus the rest);
+it needs AWS credentials, so it only runs in the pipeline."""
 
 import argparse
 import hashlib
@@ -58,11 +59,17 @@ def bedrock_setup() -> tuple[Any, Judge]:  # pragma: no cover - needs Bedrock
 
     from aml_runtime.config import load
     from aml_runtime.models import make_model
-    from scorers.judge import ModelJudge
+    from scorers.judge import ModelJudge, PerAgentJudge, judge_models
     from strands.models.bedrock import BedrockModel
 
     os.environ["AML_MODEL"] = "bedrock"
-    judge = ModelJudge(BedrockModel(model_id=os.environ["AML_JUDGE_PROFILE_ARN"]))
+    # One judge per model family on the app's own profiles (decision 0093): AML_JUDGE_PROFILE_ARN_OPUS and _SONNET.
+    judge = PerAgentJudge(
+        {
+            m: ModelJudge(BedrockModel(model_id=os.environ[f"AML_JUDGE_PROFILE_ARN_{m.upper()}"]))
+            for m in set(judge_models().values())
+        }
+    )
     return (lambda name: make_model(load(name))), judge
 
 

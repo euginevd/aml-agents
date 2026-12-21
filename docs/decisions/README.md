@@ -105,6 +105,7 @@ All records are dated 19 December 2026; a later record gives its date under its 
 | 0090 | [Drill records](0090-drill-records.md) | accepted | Operations | aml-agents team |
 | 0091 | [Evidence pack per release](0091-evidence-pack.md) | accepted | Assurance | aml-agents team |
 | 0092 | [Tenants own their model profiles](0092-tenant-model-profiles.md) | accepted | Platform | aml-agents team |
+| 0093 | [Judge model per agent](0093-judge-model-per-agent.md) | accepted | Assurance | aml-agents team |
 
 ## AgentCore building blocks
 

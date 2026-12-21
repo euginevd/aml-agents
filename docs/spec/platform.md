@@ -223,7 +223,7 @@ GitHub Actions, using the landing zone's deploy role for each account, with the 
 | Infrastructure | Terraform, one S3 backend per account with native state locking |
 | Containers | ARM64, built in GitHub Actions, pushed to ECR |
 | Pull request evals | Run in amla-dev through the GitHub OIDC role, with their own token budget |
-| Eval judge | Claude Opus, never the same model as the agent it scores, where the profile allows |
+| Eval judge | Claude Opus for every agent except the Checker, which Sonnet judges, so no model scores its own work (decision 0093) |
 
 ## 13. Limits
 
