@@ -103,6 +103,7 @@ def test_every_runbook_in_spec_operations_6_exists_and_is_listed() -> None:
     present = {p.name for p in RUNBOOKS.glob("*.md") if not p.name.startswith("tabletop-")} - {
         "README.md",
         "template.md",
+        "aws-exit.md",
     }
     assert present == REQUIRED_RUNBOOKS
     index = (RUNBOOKS / "README.md").read_text()
@@ -167,3 +168,8 @@ def test_tabletop_scenario_is_listed_and_records_its_result() -> None:
     assert "(tabletop-tipping-off.md)" in (RUNBOOKS / "README.md").read_text()
     assert "(../drills/README.md)" in (RUNBOOKS / "README.md").read_text()
 
+
+def test_aws_exit_plan_exists_on_the_template_and_is_listed() -> None:
+    page = (RUNBOOKS / "aws-exit.md").read_text()
+    assert all(h in page for h in RUNBOOK_HEADINGS)
+    assert "(aws-exit.md)" in (RUNBOOKS / "README.md").read_text()

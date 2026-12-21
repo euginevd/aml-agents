@@ -13,6 +13,7 @@ One page each, all on [the template](template.md) (spec Operations 6). Commands 
 | [Fail over to Melbourne](fail-over-to-melbourne.md) | Sydney is down for longer than the agents can wait |
 | [Rotate or revoke agent credentials](rotate-credentials.md) | An agent's identity may be compromised |
 | [Rebuild the knowledge base](rebuild-knowledge-base.md) | Retrieval returns stale or wrong guidance |
+| [AWS exit plan](aws-exit.md) | AWS is down past the recovery time, its terms change, or the bank leaves it (CPS 230, spec Operations 5.1) |
 
 ## Drills and exercises
 
