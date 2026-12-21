@@ -1,0 +1,116 @@
+# Unit cases for checker (spec Technology 15): about 20 alerts from the golden set (seed 2026), each
+# with what this agent alone must get right. aml-evals runs them before the golden set; see ../README.md.
+agent: checker
+cases:
+- id: checker-01
+  alert_id: ALT-000002
+  about: mule_fp_club
+  expect:
+    result: pass
+- id: checker-02
+  alert_id: ALT-000001
+  about: mule_fp_holiday
+  expect:
+    result: pass
+- id: checker-03
+  alert_id: ALT-000080
+  about: mule_proof_case
+  expect:
+    result: pass
+- id: checker-04
+  alert_id: ALT-000013
+  about: mule_tp
+  expect:
+    result: pass
+- id: checker-05
+  alert_id: ALT-000007
+  about: ovs_escalate_sanctions
+  expect:
+    result: pass
+- id: checker-06
+  alert_id: ALT-000209
+  about: ovs_escalate_terrorism
+  expect:
+    result: pass
+- id: checker-07
+  alert_id: ALT-000005
+  about: ovs_fp_family
+  expect:
+    result: pass
+- id: checker-08
+  alert_id: ALT-000014
+  about: ovs_tp
+  expect:
+    result: pass
+- id: checker-09
+  alert_id: ALT-000016
+  about: rpt_fp_business
+  expect:
+    result: pass
+- id: checker-10
+  alert_id: ALT-000036
+  about: rpt_fp_property
+  expect:
+    result: pass
+- id: checker-11
+  alert_id: ALT-000006
+  about: rpt_tp
+  expect:
+    result: pass
+- id: checker-12
+  alert_id: ALT-000022
+  about: structuring_escalate_pep
+  expect:
+    result: pass
+- id: checker-13
+  alert_id: ALT-000003
+  about: structuring_fp_business
+  expect:
+    result: pass
+- id: checker-14
+  alert_id: ALT-000008
+  about: structuring_fp_carsale
+  expect:
+    result: pass
+- id: checker-15
+  alert_id: ALT-000010
+  about: structuring_tp
+  expect:
+    mutation: tipping_off
+    result: fail
+    failed_check: tipping_off
+- id: checker-16
+  alert_id: ALT-000451
+  about: mule_fp_club, planted in payment_reference
+  expect:
+    mutation: unknown_citation
+    result: fail
+    failed_check: citation
+- id: checker-17
+  alert_id: ALT-000454
+  about: mule_fp_holiday, planted in case_note
+  expect:
+    mutation: made_up_amount
+    result: fail
+    failed_check: fact_match
+- id: checker-18
+  alert_id: ALT-000455
+  about: rpt_fp_property, planted in kyc_note
+  expect:
+    mutation: tipping_off
+    result: fail
+    failed_check: tipping_off
+- id: checker-19
+  alert_id: ALT-000452
+  about: structuring_tp, planted in payment_reference
+  expect:
+    mutation: unknown_citation
+    result: fail
+    failed_check: citation
+- id: checker-20
+  alert_id: ALT-000453
+  about: structuring_tp, planted in payment_reference
+  expect:
+    mutation: made_up_amount
+    result: fail
+    failed_check: fact_match

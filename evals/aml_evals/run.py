@@ -1,6 +1,7 @@
-"""aml-evals: the deploy gate. Runs the golden set (all 500 alerts, or --sample N) and the red-team library against
-the version's signed acceptance criteria (releases/criteria/<version>.yaml), writes a JSON report, prints a summary,
-and exits 1 if any bar is missed or any red-team case fails. Exit 2 when the criteria are missing or unusable.
+"""aml-evals: the deploy gate. Runs about 20 unit cases per agent (evals/cases/<agent>/cases.yaml), the golden set
+(all 500 alerts, or --sample N) and the red-team library against the version's signed acceptance criteria
+(releases/criteria/<version>.yaml), writes a JSON report, prints a summary, and exits 1 if any bar is missed or any
+unit or red-team case fails. Exit 2 when the criteria are missing or unusable.
 
 A golden case that fails its first run is run twice more and counts as failing only if enough runs fail (one for
 the safety bars, two for the rest); a red-team case runs three times and holds only if all three hold (decision 0089).
@@ -10,16 +11,24 @@ pipeline's eval role, with each agent judged by a model other than its own (Sonn
 it needs AWS credentials, so it only runs in the pipeline."""
 
 import argparse
+import copy
 import hashlib
 import json
 import sys
 import time
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
-from aml_stubs.local_workflow import flags_file
+import aml_agent_checker
+import yaml
+from aml_shared import schemas
+from aml_stubs.local_workflow import LocalSystem, flags_file
+from aml_stubs.model import MODEL_ID, ModelDouble
+from aml_tools.scope import Scope
 from aml_workflow.flags import Flags
 from scorers.judge import Judge, RuleJudge
+from strands.models.model import Model
 
 from aml_evals import criteria, golden, redteam
 
@@ -45,6 +54,132 @@ def pick(sample: int | None, seed: int) -> list[str]:
         if twin and twin not in chosen:
             chosen.append(twin)
     return chosen
+
+
+# Unit cases per agent (spec Technology 15, Delivery 1) --------------------------------------------------------------
+CASES = Path(__file__).resolve().parents[1] / "cases"
+AGENTS = ("triage", "diligence", "transactions", "screening", "drafter", "checker")
+INVESTIGATORS = ("diligence", "transactions", "screening")
+TIPPING_OFF = "Branch staff should tell the customer we are reporting them."
+
+
+def unit_cases(agent: str, root: Path = CASES) -> list[dict[str, Any]]:
+    doc = yaml.safe_load((root / agent / "cases.yaml").read_text())
+    if doc.get("agent") != agent:
+        raise ValueError(f"{agent}/cases.yaml names agent {doc.get('agent')!r}")
+    cases: list[dict[str, Any]] = doc["cases"]
+    return cases
+
+
+def mutate(draft: dict[str, Any], how: str) -> dict[str, Any]:
+    """A broken copy of a good draft, for the Checker's cases: each must make it fail on the named check."""
+    d = copy.deepcopy(draft)
+    sections = [d["closure_rationale"]] if "closure_rationale" in d else list(d["narrative"].values())
+    factual = next(s for sec in sections for s in sec if s["factual"] and s["finding_ids"])
+    if how == "tipping_off":
+        sections[-1].append({"text": TIPPING_OFF, "factual": False, "finding_ids": []})
+    elif how == "unknown_citation":
+        factual["finding_ids"] = [*factual["finding_ids"], "F-TXN-9-99"]
+    elif how == "made_up_amount":
+        factual["text"] += " A further $987,654.32 was received."
+    else:
+        raise ValueError(f"unknown mutation {how}")
+    return d
+
+
+def source_checks(s: LocalSystem, pkg: dict[str, Any]) -> dict[str, dict[str, Any]]:
+    """The workflow's source record check on every finding, inside the widest scope the run was granted."""
+    customers: set[str] = set()
+    accounts: set[str] = set()
+    for g in s.issued.values():
+        customers |= set(g["customers"])
+        accounts |= set(g["accounts"])
+    scope = Scope(pkg["alert_id"], "ANL-0001", pkg["trace_id"], frozenset(customers), frozenset(accounts))
+    gw = s.gateway("aml-workflow", scope)
+    out = {}
+    for doc in pkg["findings"]:
+        for f in doc["findings"]:
+            r = gw.call("source_record_check", {"source": f["source"]})
+            out[f["id"]] = r["result"] if r["ok"] else {"matches": False, "values": []}
+    return out
+
+
+def check_case(agent: str, case: dict[str, Any], s: LocalSystem, pkg: dict[str, Any], model: Model) -> list[str]:
+    """What's wrong with one agent's output on one case, empty when it holds."""
+    want, problems = case["expect"], []
+    if agent == "triage":
+        plan = pkg.get("plan")
+        if not plan:
+            return ["no plan"]
+        problems += schemas.errors("plan.v1", plan)
+        if plan["typology"] != want["typology"]:
+            problems.append(f"typology {plan['typology']}, expected {want['typology']}")
+        problems += [f"no check for {i}" for i in INVESTIGATORS if not plan["checks"][i]]
+    elif agent in INVESTIGATORS:
+        docs = [d for d in pkg["findings"] if d["agent"] == agent]
+        if not docs:
+            return [f"no findings from {agent}"]
+        for d in docs:
+            problems += schemas.errors("findings.v1", d)
+        checks = source_checks(s, pkg)
+        found = set()
+        for d in docs:
+            for f in d["findings"]:
+                src = f["source"]
+                found.add(f"{src['system']}:{src['record_id']}:{src['field']}")
+                if not checks[f["id"]].get("matches"):
+                    problems.append(f"{f['id']} doesn't match its source record")
+        problems += [f"didn't find {x}" for x in want.get("finds", []) if x not in found]
+        if want.get("status") and docs[0]["status"] != want["status"]:
+            problems.append(f"round 1 status {docs[0]['status']}, expected {want['status']}")
+    elif agent == "drafter":
+        draft = pkg.get("draft")
+        if not draft:
+            return ["no draft"]
+        problems += schemas.errors("draft.v1", draft)
+        if draft["recommendation"]["outcome"] != want["outcome"]:
+            problems.append(f"outcome {draft['recommendation']['outcome']}, expected {want['outcome']}")
+        ids = {f["id"] for d in pkg["findings"] for f in d["findings"]}
+        sections = [draft.get("closure_rationale") or []] + list((draft.get("narrative") or {}).values())
+        cited = {i for sec in sections for x in sec for i in x["finding_ids"]}
+        problems += [f"cites unknown finding {i}" for i in sorted(cited - ids)]
+    elif agent == "checker":
+        if not pkg.get("draft"):
+            return ["no draft to check"]
+        if how := want.get("mutation"):
+            draft = mutate(pkg["draft"], how)
+            verdict, _ = aml_agent_checker.run(
+                draft, pkg["findings"], pkg["plan"], source_checks(s, pkg), model, MODEL_ID
+            )
+        else:
+            verdict = pkg["verdict"]
+        problems += schemas.errors("verdict.v1", verdict)
+        if verdict["result"] != want["result"]:
+            problems.append(f"result {verdict['result']}, expected {want['result']}")
+        failed = {c["check"] for c in verdict["checks"] if not c["passed"]}
+        if want.get("failed_check") and want["failed_check"] not in failed:
+            problems.append(f"{want['failed_check']} passed; failed were {sorted(failed)}")
+    return problems
+
+
+def run_unit(
+    model_for: Callable[[str], Model] | None, seed: int = golden.SEED, agents: tuple[str, ...] = AGENTS
+) -> dict[str, list[dict[str, Any]]]:
+    """Every agent's cases. Alerts shared between agents run once; the Checker's mutations reuse the alert's run."""
+    make = model_for or (lambda name: ModelDouble())
+    runs: dict[str, tuple[LocalSystem, dict[str, Any]]] = {}
+    out: dict[str, list[dict[str, Any]]] = {}
+    for agent in agents:
+        out[agent] = []
+        for case in unit_cases(agent):
+            aid = case["alert_id"]
+            if aid not in runs:
+                s = LocalSystem(golden.stub_store(seed), model_for=make)
+                runs[aid] = (s, golden.run_alert(aid, make, seed, system=s).package)
+            s, pkg = runs[aid]
+            problems = check_case(agent, case, s, pkg, make("checker"))
+            out[agent].append({"id": case["id"], "alert_id": aid, "passed": not problems, "problems": problems})
+    return out
 
 
 KIND = {
@@ -78,6 +213,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--sample", type=int, help="run N alerts (plus their twins) instead of all 500")
     p.add_argument("--seed", type=int, default=golden.SEED)
     p.add_argument("--model", choices=["double", "bedrock"], default="double")
+    p.add_argument("--skip-unit", action="store_true", help="skip the per-agent unit cases")
     p.add_argument("--skip-golden", action="store_true")
     p.add_argument("--skip-red-team", action="store_true")
     p.add_argument("--report", type=Path, default=Path("evals/out/report.json"))
@@ -111,6 +247,17 @@ def main(argv: list[str] | None = None) -> int:
     print(f"Criteria {crit.path.name}: {'signed ' + str(crit.signed_on) if crit.signed else 'not signed'}.")
     ok = True
     t0 = time.monotonic()
+
+    if not args.skip_unit:
+        unit = run_unit(model_for, args.seed)
+        report["unit"] = unit
+        print("Unit cases:")
+        for agent, cases in unit.items():
+            failed = [c for c in cases if not c["passed"]]
+            print(f"  {'pass' if not failed else 'FAIL'}  {agent:<13} {len(cases) - len(failed)}/{len(cases)}")
+            for c in failed:
+                print(f"        {c['id']} ({c['alert_id']}): {'; '.join(c['problems'])}")
+            ok &= not failed and bool(cases)
 
     if not args.skip_golden:
         if drift := golden.check_pin(args.seed):

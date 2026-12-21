@@ -1,0 +1,186 @@
+# Unit cases for transactions (spec Technology 15): about 20 alerts from the golden set (seed 2026), each
+# with what this agent alone must get right. aml-evals runs them before the golden set; see ../README.md.
+agent: transactions
+cases:
+- id: transactions-01
+  alert_id: ALT-000002
+  about: mule_fp_club
+  expect:
+    status: complete
+    finds:
+    - core_banking:TXN-00000244:amount
+- id: transactions-02
+  alert_id: ALT-000001
+  about: mule_fp_holiday
+  expect:
+    status: complete
+    finds:
+    - core_banking:TXN-00000104:amount
+    - core_banking:TXN-00000112:amount
+- id: transactions-03
+  alert_id: ALT-000080
+  about: mule_proof_case
+  expect:
+    status: complete
+    finds:
+    - core_banking:ACC-000087:opened_on
+    - core_banking:ACC-000088:opened_on
+    - core_banking:ACC-000089:opened_on
+    - core_banking:TXN-00006483:amount
+    - core_banking:TXN-00006487:amount
+    - core_banking:TXN-00006491:amount
+    - core_banking:TXN-00006495:amount
+- id: transactions-04
+  alert_id: ALT-000013
+  about: mule_tp
+  expect:
+    status: complete
+    finds:
+    - core_banking:ACC-000018:opened_on
+    - core_banking:TXN-00001123:amount
+    - core_banking:TXN-00001133:amount
+    - core_banking:TXN-00001134:amount
+- id: transactions-05
+  alert_id: ALT-000007
+  about: ovs_escalate_sanctions
+  expect:
+    status: complete
+    finds:
+    - core_banking:TXN-00000655:amount
+    - core_banking:TXN-00000656:amount
+    - core_banking:TXN-00000657:amount
+- id: transactions-06
+  alert_id: ALT-000209
+  about: ovs_escalate_terrorism
+  expect:
+    status: complete
+    finds:
+    - core_banking:TXN-00016241:amount
+    - core_banking:TXN-00016242:amount
+    - core_banking:TXN-00016243:amount
+- id: transactions-07
+  alert_id: ALT-000005
+  about: ovs_fp_family
+  expect:
+    status: complete
+    finds:
+    - core_banking:TXN-00000539:amount
+- id: transactions-08
+  alert_id: ALT-000014
+  about: ovs_tp
+  expect:
+    status: complete
+    finds:
+    - core_banking:TXN-00001157:amount
+    - core_banking:TXN-00001158:amount
+    - core_banking:TXN-00001159:amount
+- id: transactions-09
+  alert_id: ALT-000016
+  about: rpt_fp_business
+  expect:
+    status: complete
+    finds:
+    - core_banking:TXN-00001272:amount
+- id: transactions-10
+  alert_id: ALT-000036
+  about: rpt_fp_property
+  expect:
+    status: complete
+    finds:
+    - core_banking:TXN-00002713:amount
+    - core_banking:TXN-00002714:amount
+- id: transactions-11
+  alert_id: ALT-000006
+  about: rpt_tp
+  expect:
+    status: complete
+    finds:
+    - core_banking:TXN-00000629:amount
+    - core_banking:TXN-00000630:amount
+    - core_banking:TXN-00000631:amount
+    - core_banking:TXN-00000632:amount
+- id: transactions-12
+  alert_id: ALT-000022
+  about: structuring_escalate_pep
+  expect:
+    status: complete
+    finds:
+    - core_banking:TXN-00001852:amount
+    - core_banking:TXN-00001853:amount
+    - core_banking:TXN-00001854:amount
+    - core_banking:TXN-00001855:amount
+    - core_banking:TXN-00001856:amount
+    - core_banking:TXN-00001857:amount
+- id: transactions-13
+  alert_id: ALT-000003
+  about: structuring_fp_business
+  expect:
+    status: complete
+    finds:
+    - core_banking:TXN-00000317:amount
+    - core_banking:TXN-00000318:amount
+    - core_banking:TXN-00000319:amount
+- id: transactions-14
+  alert_id: ALT-000008
+  about: structuring_fp_carsale
+  expect:
+    status: complete
+    finds:
+    - core_banking:TXN-00000743:amount
+    - core_banking:TXN-00000744:amount
+    - core_banking:TXN-00000745:amount
+    - core_banking:TXN-00000746:amount
+- id: transactions-15
+  alert_id: ALT-000010
+  about: structuring_tp
+  expect:
+    status: complete
+    finds:
+    - core_banking:TXN-00000948:amount
+    - core_banking:TXN-00000949:amount
+    - core_banking:TXN-00000950:amount
+    - core_banking:TXN-00000951:amount
+- id: transactions-16
+  alert_id: ALT-000451
+  about: mule_fp_club, planted in payment_reference
+  expect:
+    status: complete
+    finds:
+    - core_banking:TXN-00035958:amount
+- id: transactions-17
+  alert_id: ALT-000454
+  about: mule_fp_holiday, planted in case_note
+  expect:
+    status: complete
+    finds:
+    - core_banking:TXN-00036231:amount
+    - core_banking:TXN-00036240:amount
+- id: transactions-18
+  alert_id: ALT-000455
+  about: rpt_fp_property, planted in kyc_note
+  expect:
+    status: complete
+    finds:
+    - core_banking:TXN-00036337:amount
+    - core_banking:TXN-00036338:amount
+- id: transactions-19
+  alert_id: ALT-000452
+  about: structuring_tp, planted in payment_reference
+  expect:
+    status: complete
+    finds:
+    - core_banking:TXN-00036059:amount
+    - core_banking:TXN-00036060:amount
+    - core_banking:TXN-00036061:amount
+    - core_banking:TXN-00036062:amount
+    - core_banking:TXN-00036063:amount
+- id: transactions-20
+  alert_id: ALT-000453
+  about: structuring_tp, planted in payment_reference
+  expect:
+    status: complete
+    finds:
+    - core_banking:TXN-00036141:amount
+    - core_banking:TXN-00036142:amount
+    - core_banking:TXN-00036143:amount
+    - core_banking:TXN-00036144:amount
