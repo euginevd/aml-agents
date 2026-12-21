@@ -15,7 +15,7 @@ Six AI agents that gather evidence on an anti-money laundering alert and draft a
 | Drafter | Recommends an outcome and writes the narrative | Claude Sonnet 5.5 | None; policy retrieval |
 | Checker | Checks the draft against the records; judges completeness and tipping off | Claude Opus 5.5 | None |
 
-All on Australian inference profiles, so inference stays in Sydney and Melbourne ([decision 0052](decisions/0052-model-profiles.md)). The exact versions, prompt hashes and limits for a release are in its agent register.
+All through the app's own inference profile per model, copied from the Australian (au.) profiles so inference stays in Sydney and Melbourne ([decision 0092](decisions/0092-tenant-model-profiles.md)). The exact versions, prompt hashes and limits for a release are in its agent register.
 
 ## Intended use
 

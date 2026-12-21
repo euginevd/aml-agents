@@ -55,15 +55,15 @@ class CappedModel(Model):
 
 
 def bedrock_model(cfg: AgentConfig, env: Mapping[str, str] = os.environ) -> Model:
-    """Bedrock Converse on the app's application inference profile, with the agent's guardrail (Platform 11).
+    """Bedrock Converse on the app's own inference profile for the agent's model, with its guardrail (Technology 11).
 
-    Profile and guardrail IDs come from the environment, set by Terraform per agent: AML_MODEL_PROFILE_ARN_<AGENT>
-    if the agent has its own profile, otherwise the vended AML_MODEL_PROFILE_ARN.
+    Profile and guardrail IDs come from the environment, set by Terraform per agent: AML_MODEL_PROFILE_ARN_<AGENT> is
+    the profile this repo built for the agent's model (decision 0092). There's no shared fallback.
     """
     from strands.models.bedrock import BedrockModel
 
     key = cfg.name.upper()
-    profile = env.get(f"AML_MODEL_PROFILE_ARN_{key}") or env["AML_MODEL_PROFILE_ARN"]
+    profile = env[f"AML_MODEL_PROFILE_ARN_{key}"]
     return BedrockModel(
         model_id=profile,
         temperature=cfg.temperature,

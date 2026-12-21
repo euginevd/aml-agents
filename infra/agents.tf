@@ -66,7 +66,6 @@ locals {
         AML_AGENT                           = a
         AML_ENVIRONMENT                     = var.environment
         AML_MODEL                           = "bedrock"
-        AML_MODEL_PROFILE_ARN               = module.vended.inference_profile_arn
         "AML_MODEL_PROFILE_ARN_${upper(a)}" = local.profile_for[a]
         "AML_GUARDRAIL_ID_${upper(a)}"      = aws_bedrock_guardrail.agent[a].guardrail_id
         "AML_GUARDRAIL_VERSION_${upper(a)}" = aws_bedrock_guardrail_version.agent[a].version
@@ -79,7 +78,7 @@ locals {
 }
 
 # What a runtime needs beyond its role's model and tool policy: its image, its logs and traces, its
-# guardrail, the app's own Haiku and Opus profiles, and the key.
+# guardrail and the key. Its model policy above names the app's own profile for its model (decision 0092).
 resource "aws_iam_role_policy" "agent_runtime" {
   for_each = toset(local.agents)
   name     = "${local.name}-runtime"

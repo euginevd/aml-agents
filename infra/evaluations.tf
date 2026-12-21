@@ -4,7 +4,7 @@
 
 locals {
   online         = yamldecode(file("${path.module}/../evals/online/evaluators.yaml"))
-  eval_judge     = local.own_profiles["opus"]
+  eval_judge     = aws_bedrock_inference_profile.own["opus"].arn
   eval_services  = [for a in local.agents : "${aws_bedrockagentcore_agent_runtime.agent[a].agent_runtime_name}.DEFAULT"]
   eval_log_names = [for a in local.agents : aws_cloudwatch_log_group.this["agent-${a}"].name]
 }
@@ -57,7 +57,7 @@ resource "aws_iam_role_policy" "evaluations" {
         Effect = "Allow"
         Action = ["bedrock:InvokeModel", "bedrock:InvokeModelWithResponseStream"]
         Resource = [
-          "arn:aws:bedrock:${var.region}:${local.account_id}:inference-profile/${local.eval_judge}",
+          local.eval_judge,
           "arn:aws:bedrock:ap-southeast-2::foundation-model/*",
           "arn:aws:bedrock:ap-southeast-4::foundation-model/*",
         ]

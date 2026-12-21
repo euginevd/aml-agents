@@ -10,21 +10,14 @@ mock_provider "aws" {
   source = "./tests/mocks"
 }
 
-override_data {
-  target = module.vended.data.aws_bedrock_inference_profiles.app[0]
-  values = {
-    inference_profile_summaries = [{
-      inference_profile_name = "amla-dev-syd"
-      inference_profile_arn  = "arn:aws:bedrock:ap-southeast-2:222222222222:application-inference-profile/mockdev"
-      inference_profile_id   = "mockdev"
-      created_at             = "", description = "", status = "ACTIVE", type = "APPLICATION", updated_at = "", models = []
-    }]
-  }
-}
-
 override_resource {
   target = aws_bedrock_inference_profile.own["haiku"]
   values = { arn = "arn:aws:bedrock:ap-southeast-2:222222222222:application-inference-profile/haiku" }
+}
+
+override_resource {
+  target = aws_bedrock_inference_profile.own["sonnet"]
+  values = { arn = "arn:aws:bedrock:ap-southeast-2:222222222222:application-inference-profile/sonnet" }
 }
 
 override_resource {
@@ -82,12 +75,17 @@ run "models_and_tools_per_agent" {
     error_message = "The Checker runs on the Opus profile."
   }
   assert {
-    condition     = aws_bedrockagentcore_agent_runtime.agent["drafter"].environment_variables["AML_MODEL_PROFILE_ARN_DRAFTER"] == "arn:aws:bedrock:ap-southeast-2:222222222222:application-inference-profile/mockdev"
-    error_message = "Sonnet agents use the vended profile."
+    condition = alltrue([for a in ["diligence", "transactions", "screening", "drafter"] :
+    aws_bedrockagentcore_agent_runtime.agent[a].environment_variables["AML_MODEL_PROFILE_ARN_${upper(a)}"] == "arn:aws:bedrock:ap-southeast-2:222222222222:application-inference-profile/sonnet"])
+    error_message = "Sonnet agents use the app's own Sonnet profile."
   }
   assert {
-    condition     = aws_bedrock_inference_profile.own["haiku"].name == "amla-dev-syd-haiku" && length(aws_bedrock_inference_profile.own) == 2
-    error_message = "Only the Haiku and Opus profiles are built here (decision 0052)."
+    condition     = toset([for p in aws_bedrock_inference_profile.own : p.name]) == toset(["amla-dev-syd-haiku", "amla-dev-syd-opus", "amla-dev-syd-sonnet"])
+    error_message = "The app builds one profile per model, under its amla-<env> prefix (decision 0092)."
+  }
+  assert {
+    condition     = alltrue([for a, env in local.runtime_env : !contains(keys(env), "AML_MODEL_PROFILE_ARN")])
+    error_message = "No agent gets a shared or vended profile, only its own model's (decision 0092)."
   }
   assert {
     condition = alltrue([for a in ["diligence", "transactions", "screening"] :
@@ -190,8 +188,8 @@ run "online_evals_score_every_runtime" {
     error_message = "Four built-in judges and the tipping-off judge."
   }
   assert {
-    condition     = one(one(one(one(aws_bedrockagentcore_evaluator.custom["tipping_off"].evaluator_config).llm_as_a_judge).model_config).bedrock_evaluator_model_config).model_id == "au.anthropic.claude-opus-5-5"
-    error_message = "The judge runs on Opus in Australia, never the model it scores."
+    condition     = one(one(one(one(aws_bedrockagentcore_evaluator.custom["tipping_off"].evaluator_config).llm_as_a_judge).model_config).bedrock_evaluator_model_config).model_id == "arn:aws:bedrock:ap-southeast-2:222222222222:application-inference-profile/opus"
+    error_message = "The judge runs on the app's own Opus profile in Australia, never the model it scores."
   }
 }
 
@@ -271,18 +269,6 @@ run "prod_reaches_the_bank_not_the_stubs" {
       data-classification = "restricted", criticality = "important", repo = "amla"
     }
   }
-  override_data {
-    target = module.vended.data.aws_bedrock_inference_profiles.app[0]
-    values = {
-      inference_profile_summaries = [{
-        inference_profile_name = "amla-prod-syd"
-        inference_profile_arn  = "arn:aws:bedrock:ap-southeast-2:222222222222:application-inference-profile/mockprod"
-        inference_profile_id   = "mockprod"
-        created_at             = "", description = "", status = "ACTIVE", type = "APPLICATION", updated_at = "", models = []
-      }]
-    }
-  }
-
   assert {
     condition     = length(aws_lambda_function.stub) == 0 && length(aws_api_gateway_rest_api.stubs) == 0
     error_message = "No stubs in prod."
@@ -329,17 +315,6 @@ run "prod_needs_the_gateway_policy_engine" {
     tags = {
       app-code            = "amla", owner = "amla-owners", cost-centre = "cc-4521", environment = "prod"
       data-classification = "restricted", criticality = "important", repo = "amla"
-    }
-  }
-  override_data {
-    target = module.vended.data.aws_bedrock_inference_profiles.app[0]
-    values = {
-      inference_profile_summaries = [{
-        inference_profile_name = "amla-prod-syd"
-        inference_profile_arn  = "arn:aws:bedrock:ap-southeast-2:222222222222:application-inference-profile/mockprod"
-        inference_profile_id   = "mockprod"
-        created_at             = "", description = "", status = "ACTIVE", type = "APPLICATION", updated_at = "", models = []
-      }]
     }
   }
   expect_failures = [terraform_data.vended_ids]

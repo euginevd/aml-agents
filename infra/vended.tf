@@ -17,7 +17,7 @@ locals {
 }
 
 # The provider has no data source for AgentCore gateways or memories, so the pipeline looks their IDs up by name
-# with the AWS CLI before plan (decision 0060). These checks make sure it did, and that the profile exists.
+# with the AWS CLI before plan (decision 0060). These checks make sure it did.
 resource "terraform_data" "vended_ids" {
   count = local.standalone ? 0 : 1
   input = { gateway = var.gateway_id, memory = var.memory_id, boundary = var.permissions_boundary_arn }
@@ -41,10 +41,6 @@ resource "terraform_data" "vended_ids" {
     precondition {
       condition     = can(regex("^arn:aws:iam::[0-9]{12}:policy/${local.name}-boundary$", var.permissions_boundary_arn))
       error_message = "permissions_boundary_arn is empty or not ${local.name}-boundary: the pipeline passes PERMISSIONS_BOUNDARY_ARN."
-    }
-    precondition {
-      condition     = module.vended.profile_found
-      error_message = "The vended inference profile ${module.vended.names.profile} wasn't found."
     }
   }
 }

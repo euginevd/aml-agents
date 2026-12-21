@@ -29,7 +29,7 @@ flowchart LR
   SF -. logs .-> LOG
 ```
 
-Alerts come in from the case system, the workflow runs the agents, tools reach bank systems only through the gateway, and model calls go only to the app's own Bedrock inference profile, over a private endpoint.
+Alerts come in from the case system, the workflow runs the agents, tools reach bank systems only through the gateway, and model calls go only to the app's own Bedrock inference profiles, one per model, over a private endpoint.
 
 ## 1. Services
 
@@ -40,7 +40,7 @@ Alerts come in from the case system, the workflow runs the agents, tools reach b
 | Tools | AgentCore Gateway | Bank systems exposed as MCP tools, read only, behind one front door |
 | Credentials | AgentCore Identity | Short-lived, per-alert tokens; no stored keys |
 | Tool rules | AgentCore Policy | Cedar rules on which agent may call which tool, checked outside the model |
-| Models | Bedrock, bedrock-runtime endpoint | Converse API on the app's application inference profile (vended by the landing zone) through the Bedrock VPC endpoint; inference kept in Australia |
+| Models | Bedrock, bedrock-runtime endpoint | Converse API on the app's application inference profiles, one per model (built by this app), through the Bedrock VPC endpoint; inference kept in Australia |
 | Guardrails | Bedrock Guardrails | Prompt attack, PII masking and grounding checks on every model call, with a profile per agent |
 | Policy knowledge | Bedrock Knowledge Bases | AML program, typology guides and AUSTRAC guidance only; no customer data |
 | Memory | AgentCore Memory, short-term only | Context lasts one case; nothing carries across customers |
@@ -61,7 +61,7 @@ Agents call bedrock-runtime, which AWS recommends for new applications. The newe
 | Drafter | Claude Sonnet | Long, cited narrative |
 | Checker | Claude Opus | Opus if the Australian inference profile offers it, otherwise Sonnet with its own prompt and settings; different from the Drafter, so it isn't marking its own work |
 
-Each agent pins an exact model version, using the au. inference profile ID so inference stays in Sydney and Melbourne. A model change is a material change: evals, model risk sign-off, then shadow running.
+Each agent pins an exact model version in its agent.yaml and calls it through that model's application inference profile (amla-\<env>-syd-haiku, -sonnet or -opus), copied from the au. profile so inference stays in Sydney and Melbourne (decision 0092). A model change is a material change: evals, model risk sign-off, then shadow running.
 
 ## 4. Other notes
 
@@ -85,7 +85,7 @@ Two kinds. Deploy flags decide what Terraform builds; when a deploy flag is off,
 | Flag | Kind | Default | What it does |
 | --- | --- | --- | --- |
 | sandbox | Deploy | Off | Adds Cognito sign-in so the stubs run in one standalone account; blocked in landing zone accounts |
-| standalone | Deploy | Off | Stands in for landing zone pieces (VPC and endpoints, agent identities, tool gateway, inference profile, memory) when none is present |
+| standalone | Deploy | Off | Stands in for landing zone pieces (VPC and endpoints, permissions boundary, tool gateway, memory) when none is present |
 | agents\_enabled | Runtime | On | Master kill switch; off sends every alert straight to analysts |
 | agent.\<name>.enabled | Runtime | On | Turns off one agent; its step is marked for manual work |
 | rollout\_stage | Runtime | Shadow | Shadow, assisted or scale, matching the rollout in the Overview |
@@ -100,7 +100,7 @@ Runtime flags live in flags/ as one AppConfig feature-flag file per environment.
 ## 7. Network
 
 - Agents run in AgentCore Runtime attached to the account's private subnets; no internet route.
-- Model calls go to Bedrock through its VPC endpoint, on the app's application inference profile; the landing zone's service control policy requires the endpoint and allows only approved models.
+- Model calls go to Bedrock through its VPC endpoint, on the app's application inference profiles; the landing zone's service control policy requires the endpoint and allows only approved models.
 - Bank systems are reached through AgentCore Gateway over the landing zone's private network to on-premises.
 - Gateway endpoints for S3 and DynamoDB sit in the VPC. Interface endpoints (Bedrock, AgentCore, Step Functions, EventBridge, AppConfig, Secrets Manager, KMS, CloudWatch, ECR) come from the landing zone's shared endpoints VPC in infra-network, reached over Cloud WAN and resolved through its private hosted zones.
 - Egress is denied by default; the landing zone's inspection layer logs anything that tries.
@@ -205,8 +205,8 @@ GitHub Actions, using the landing zone's deploy role for each account, with the 
 
 | Interface | Contract |
 | --- | --- |
-| From the landing zone | GitHub environment variables set by vending, one environment per account: AWS\_DEPLOY\_ROLE\_ARN, AWS\_PLAN\_ROLE\_ARN, AWS\_REGION, STATE\_BUCKET, FIRST\_ENVIRONMENT, ENVIRONMENTS\_JSON, TAGS\_JSON. Vended resources are found by name with Terraform data sources: agent roles aml-agents-\<env>-agent-\<name>, the gateway aml-agents-\<env>-syd-tools, the inference profile aml-agents-\<env>-syd, the memory and the KMS key. Full list in Overview 4.1 |
-| Models | Bedrock Converse on the app's application inference profile, through the bedrock-runtime VPC endpoint, signed with the agent's vended IAM role; each call passes the agent's Guardrails profile ID. Token limits and spend sit on the profile. In standalone mode the stand-in builds its own profile |
+| From the landing zone | GitHub environment variables set by vending, one environment per account: AWS\_DEPLOY\_ROLE\_ARN, AWS\_PLAN\_ROLE\_ARN, AWS\_REGION, STATE\_BUCKET, FIRST\_ENVIRONMENT, ENVIRONMENTS\_JSON, TAGS\_JSON. Vended resources are found by name with Terraform data sources: agent roles aml-agents-\<env>-agent-\<name>, the gateway aml-agents-\<env>-syd-tools, the memory and the KMS key. The inference profiles (amla-\<env>-syd-haiku, -sonnet and -opus) are built here (decision 0092). Full list in Overview 4.1 |
+| Models | Bedrock Converse on the agent's model profile (section 3), through the bedrock-runtime VPC endpoint, signed with the agent's IAM role; each call passes the agent's Guardrails profile ID. Token limits and spend sit on the profiles. The app builds the profiles in every mode, standalone included |
 | Other Bedrock calls | Knowledge Bases retrieval, Prompt Management reads and AgentCore Evaluations use their own VPC endpoints. The landing zone's service control policy requires Bedrock calls through VPC endpoints and allows only approved models (GR-13) |
 | Intake event | EventBridge, detail-type alert.assigned; fields alert\_id, alert\_type, assigned\_analyst\_id, raised\_at, deadline\_at |
 | Handoffs | JSON Schema (2020-12) in schemas/: plan.v1, findings.v1, draft.v1, verdict.v1, case-package.v1. A finding has id, agent, claim, source (system, record\_id, field, value) and confidence |

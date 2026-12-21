@@ -10,26 +10,6 @@ mock_provider "aws" {
   source = "./tests/mocks"
 }
 
-override_data {
-  target = module.vended.data.aws_bedrock_inference_profiles.app[0]
-  values = {
-    inference_profile_summaries = [
-      {
-        inference_profile_name = "amla-dev-syd"
-        inference_profile_arn  = "arn:aws:bedrock:ap-southeast-2:222222222222:application-inference-profile/mockdev"
-        inference_profile_id   = "mockdev"
-        created_at             = "", description = "", status = "ACTIVE", type = "APPLICATION", updated_at = "", models = []
-      },
-      {
-        inference_profile_name = "something-else"
-        inference_profile_arn  = "arn:aws:bedrock:ap-southeast-2:222222222222:application-inference-profile/other"
-        inference_profile_id   = "other"
-        created_at             = "", description = "", status = "ACTIVE", type = "APPLICATION", updated_at = "", models = []
-      },
-    ]
-  }
-}
-
 variables {
   environment              = "dev"
   commit                   = "0123456789abcdef0123456789abcdef01234567"
@@ -48,7 +28,7 @@ run "dev_finds_vended_pieces_by_name" {
   command = plan
 
   assert {
-    condition     = module.vended.names.gateway == "amla-dev-syd-tools" && module.vended.names.profile == "amla-dev-syd"
+    condition     = module.vended.names.gateway == "amla-dev-syd-tools" && !contains(keys(module.vended.names), "profile")
     error_message = "Vended names must follow the landing zone (decision 0040)."
   }
   assert {
@@ -58,10 +38,6 @@ run "dev_finds_vended_pieces_by_name" {
   assert {
     condition     = module.vended.permissions_boundary_arn == "arn:aws:iam::222222222222:policy/amla-dev-boundary"
     error_message = "App roles take the vended boundary from PERMISSIONS_BOUNDARY_ARN."
-  }
-  assert {
-    condition     = module.vended.inference_profile_arn == "arn:aws:bedrock:ap-southeast-2:222222222222:application-inference-profile/mockdev"
-    error_message = "The profile must be the one named amla-dev-syd."
   }
   assert {
     condition     = module.vended.gateway_url == "https://amla-dev-syd-tools-abc123def4.gateway.bedrock-agentcore.ap-southeast-2.amazonaws.com/mcp"
@@ -96,7 +72,7 @@ run "dev_builds_nothing_the_landing_zone_vends" {
   command = plan
 
   assert {
-    condition     = alltrue([for k, v in module.vended.stand_ins : length(v) == 0]) && module.vended.lookups == 2
+    condition     = alltrue([for k, v in module.vended.stand_ins : length(v) == 0]) && module.vended.lookups == 1
     error_message = "With standalone off, nothing vended is recreated."
   }
 }
@@ -206,18 +182,6 @@ run "prod_has_no_stubs_and_a_compliance_lock" {
       data-classification = "restricted", criticality = "important", repo = "amla"
     }
   }
-  override_data {
-    target = module.vended.data.aws_bedrock_inference_profiles.app[0]
-    values = {
-      inference_profile_summaries = [{
-        inference_profile_name = "amla-prod-syd"
-        inference_profile_arn  = "arn:aws:bedrock:ap-southeast-2:222222222222:application-inference-profile/mockprod"
-        inference_profile_id   = "mockprod"
-        created_at             = "", description = "", status = "ACTIVE", type = "APPLICATION", updated_at = "", models = []
-      }]
-    }
-  }
-
   assert {
     condition     = !contains(keys(aws_ecr_repository.this), "stubs")
     error_message = "No stub images in prod."
@@ -244,17 +208,6 @@ run "stubs_blocked_in_prod" {
     tags = {
       app-code            = "amla", owner = "amla-owners", cost-centre = "cc-4521", environment = "prod"
       data-classification = "restricted", criticality = "important", repo = "amla"
-    }
-  }
-  override_data {
-    target = module.vended.data.aws_bedrock_inference_profiles.app[0]
-    values = {
-      inference_profile_summaries = [{
-        inference_profile_name = "amla-prod-syd"
-        inference_profile_arn  = "arn:aws:bedrock:ap-southeast-2:222222222222:application-inference-profile/mockprod"
-        inference_profile_id   = "mockprod"
-        created_at             = "", description = "", status = "ACTIVE", type = "APPLICATION", updated_at = "", models = []
-      }]
     }
   }
   expect_failures = [terraform_data.guards]
@@ -292,17 +245,6 @@ run "tags_must_match_environment" {
     permissions_boundary_arn = "arn:aws:iam::222222222222:policy/amla-test-boundary"
     memory_id                = "amla_test_syd_memory-AbC123dEf4"
   }
-  override_data {
-    target = module.vended.data.aws_bedrock_inference_profiles.app[0]
-    values = {
-      inference_profile_summaries = [{
-        inference_profile_name = "amla-test-syd"
-        inference_profile_arn  = "arn:aws:bedrock:ap-southeast-2:222222222222:application-inference-profile/mocktest"
-        inference_profile_id   = "mocktest"
-        created_at             = "", description = "", status = "ACTIVE", type = "APPLICATION", updated_at = "", models = []
-      }]
-    }
-  }
   expect_failures = [terraform_data.guards]
 }
 
@@ -310,15 +252,6 @@ run "gateway_id_must_be_looked_up" {
   command = plan
   variables {
     gateway_id = ""
-  }
-  expect_failures = [terraform_data.vended_ids]
-}
-
-run "profile_must_exist" {
-  command = plan
-  override_data {
-    target = module.vended.data.aws_bedrock_inference_profiles.app[0]
-    values = { inference_profile_summaries = [] }
   }
   expect_failures = [terraform_data.vended_ids]
 }
@@ -342,8 +275,8 @@ run "sandbox_builds_stand_ins_with_the_same_names" {
     error_message = "The stand-in gateway takes the vended name."
   }
   assert {
-    condition     = module.vended.stand_ins.profile == ["amla-sbx-syd"] && module.vended.stand_ins.boundary == ["amla-sbx-boundary"] && module.agent_role["drafter"].name == "amla-sbx-agent-drafter"
-    error_message = "Stand-ins for the profile and the boundary; the app's own agent roles as usual."
+    condition     = !contains(keys(module.vended.stand_ins), "profile") && module.vended.stand_ins.boundary == ["amla-sbx-boundary"] && module.agent_role["drafter"].name == "amla-sbx-agent-drafter"
+    error_message = "A stand-in for the boundary, no profile stand-in (the app builds its own), and the app's own agent roles as usual."
   }
   assert {
     condition     = module.vended.lookups == 0

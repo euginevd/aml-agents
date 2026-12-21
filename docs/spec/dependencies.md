@@ -8,7 +8,7 @@ The app asks for its accounts through the landing-zones repo, as a request file,
 
 - Accounts amla-dev, amla-test and amla-prod (app code `amla`), with the guardrails, tags and budgets that come with vending.
 - The deploy role trusting only the aml-agents repo, and Entra groups for the team.
-- Agent identities, a tool gateway, a model inference profile and memory, in each account (tables below).
+- A permissions boundary, a tool gateway and memory in each account, and Haiku, Sonnet and Opus on the approved-model list with the right to create inference profiles under the amla-\<env> prefix (tables below).
 - Logs flowing to the central archive and the bank's SIEM, keys held by the bank for restricted data, and the shared security tooling set in the landing zone.
 
 What we asked for: the ServiceNow request RITM0012345, kept as code in the landing-zones repo at requests/teams/aml-agents.yaml.
@@ -38,7 +38,7 @@ What the landing zone vends into each account, from its ai-agent blueprint. This
 | State and keys | State bucket, KMS key, S3 and EBS encryption defaults, backup vault for the tier |
 | Permissions boundary | amla-\<env>-boundary, the most any role this repo makes may do, as PERMISSIONS\_BOUNDARY\_ARN; this repo makes each agent's IAM role and workload identity inside it (decision 0080) |
 | Tool gateway | AgentCore Gateway aml-agents-\<env>-syd-tools (MCP, IAM auth) and its role; this repo adds the targets |
-| Models | Application inference profile aml-agents-\<env>-syd, copied from the au. profile; invocation logs to the log archive |
+| Models | Claude Haiku, Sonnet and Opus on the approved-model list (default deny), and the right to create application inference profiles under the amla-\<env> prefix with the cost tags; invocation logs to the log archive. The app builds one profile per model, amla-\<env>-syd-haiku, -sonnet and -opus (decision 0092). The landing zone's one vended Sonnet profile, amla-\<env>-syd, is no longer used |
 | Memory | AgentCore Memory with a 30-day expiry and the account's key; vended, but this app doesn't use it and its agent roles can't reach it (decision 0081) |
 | Repo starter | README, AGENTS.md, infra/, app/, evals/ and a deploy workflow: plan on pull requests, evals/run.sh must pass, then deploy environment by environment with a reviewer on prod |
 | Platform-wide | Approved-model SCP (GR-13), no direct internet (GR-02), Bedrock Guardrails as a backstop, and the AI kill switch (an SCP on suspended accounts) |

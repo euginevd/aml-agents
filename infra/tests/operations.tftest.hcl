@@ -10,18 +10,6 @@ mock_provider "aws" {
   source = "./tests/mocks"
 }
 
-override_data {
-  target = module.vended.data.aws_bedrock_inference_profiles.app[0]
-  values = {
-    inference_profile_summaries = [{
-      inference_profile_name = "amla-prod-syd"
-      inference_profile_arn  = "arn:aws:bedrock:ap-southeast-2:222222222222:application-inference-profile/mockprod"
-      inference_profile_id   = "mockprod"
-      created_at             = "", description = "", status = "ACTIVE", type = "APPLICATION", updated_at = "", models = []
-    }]
-  }
-}
-
 variables {
   environment              = "prod"
   commit                   = "0123456789abcdef0123456789abcdef01234567"

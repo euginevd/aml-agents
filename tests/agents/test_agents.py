@@ -244,17 +244,24 @@ def test_bedrock_model_uses_profile_and_guardrail(monkeypatch: pytest.MonkeyPatc
 
     monkeypatch.setenv("AWS_REGION", "ap-southeast-2")
     env = {
-        "AML_MODEL_PROFILE_ARN": "arn:aws:bedrock:ap-southeast-2:111111111111:application-inference-profile/abc",
+        "AML_MODEL_PROFILE_ARN_DRAFTER": "arn:aws:bedrock:ap-southeast-2:111111111111:application-inference-profile/s1",
         "AML_GUARDRAIL_ID_DRAFTER": "gr-123",
         "AML_GUARDRAIL_VERSION_DRAFTER": "3",
     }
     cfg = make_model(load("drafter"), env).get_config()
-    assert cfg["model_id"] == env["AML_MODEL_PROFILE_ARN"]
+    assert cfg["model_id"] == env["AML_MODEL_PROFILE_ARN_DRAFTER"]
     assert cfg["guardrail_id"] == "gr-123" and cfg["guardrail_version"] == "3"
     assert cfg["temperature"] == 0.2
     # no silent fallback to the guardrail's DRAFT version, which the agent's role would refuse anyway
     with pytest.raises(KeyError):
         make_model(load("drafter"), {k: v for k, v in env.items() if k != "AML_GUARDRAIL_VERSION_DRAFTER"})
+    # nor to a shared or vended profile: each agent calls the profile built for its own model (decision 0092)
+    with pytest.raises(KeyError):
+        make_model(
+            load("drafter"),
+            {"AML_MODEL_PROFILE_ARN": env["AML_MODEL_PROFILE_ARN_DRAFTER"]}
+            | {k: v for k, v in env.items() if k != "AML_MODEL_PROFILE_ARN_DRAFTER"},
+        )
 
 
 def test_extract_json() -> None:
