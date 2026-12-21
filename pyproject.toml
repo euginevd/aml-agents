@@ -1,7 +1,7 @@
 # Root of the uv workspace. Each agent in app/agents/ is its own package with its own pyproject.toml.
 [project]
 name = "aml-agents"
-version = "0.1.0"
+version = "0.2.0"
 description = "AI agents that triage AML alerts and draft suspicious matter reports"
 requires-python = "==3.12.*"
 dependencies = ["aml-shared", "aml-tools", "aml-runtime", "aml-workflow", "aml-agent-triage", "aml-agent-diligence", "aml-agent-transactions", "aml-agent-screening", "aml-agent-drafter", "aml-agent-checker", "aml-data", "aml-stubs", "aml-evals"]

@@ -5,6 +5,13 @@ One line per user-facing change, in [Keep a Changelog](https://keepachangelog.co
 ## Unreleased
 
 ### Added
+- Release 0.2.0 setup: version bump, pinned setup hash and acceptance criteria for 0.2.0, left unsigned for model risk and compliance to sign.
+- Tripwires for the six limits in spec Operations 7.4: an hourly monitor with no model checks setup drift, tipping off, injection signs, missed suspicion, quality drift and cost, and pages on-call with an incident record at the set severity. Its role can only read and publish to the alarms topic (decision 0098).
+- A decision record for team code owners and branch protection in a real rollout, not set up in this one-person repo (decision 0099).
+- A one-page AWS exit plan in `docs/runbooks/aws-exit.md` (CPS 230).
+- About 20 unit cases per agent in `evals/cases/`, run first in the eval gate (`--skip-unit` to leave them out).
+- A fairness bar in the golden set: no customer group by age band, customer type, region or country of birth more than 5 points below the overall rate (decision 0096).
+- A `business_lines` flag (prod pilot: retail only) and a `haiku_closures` flag that lets Drafter write likely false-positive closures on Haiku, with the Checker still checking. Alerts and the synthetic bank carry a business line, and Triage's plan an assessment (decisions 0094, 0095).
 - An evidence pack per release, built by `scripts/evidence_pack.py` and uploaded from every deploy job: system card (new, `docs/system-card.md`), agent register, threat model, Cedar policies, eval and red-team results, criteria, drill records, setup hash and release record. Guardrails and prompts by name and hash only. In prod its setup hash must match the signed record (decision 0091).
 - Drill records in `docs/drills/` (date, what was tested, time to stop, result) with a first entry for the kill switch and suspected tipping-off runbooks, and a tipping-off tabletop scenario in `docs/runbooks/`. Both runbooks link to their records (decision 0090).
 - Acceptance criteria per version in `releases/criteria/`, signed before the eval run and read by `evals/run.sh`; they can tighten the spec's bars but not loosen them. Each red-team case runs three times and holds only if all three hold. A golden case that fails once runs twice more and fails on 2 of 3, or 1 of 3 for tipping off, injection and missed suspicion (decision 0089).
@@ -30,6 +37,9 @@ One line per user-facing change, in [Keep a Changelog](https://keepachangelog.co
 - Decision records for every AgentCore building block, including the ones not used: Code Interpreter, Browser, Harness and the token vault (decisions 0076 to 0079).
 
 ### Changed
+- Docs follow the spec's tabs: `docs/context.md`, `docs/delivery.md` and `docs/spec/business.md` added, and the spec's agents and platform pages renamed `application.md` and `technology.md` (decision 0097).
+- Each agent is judged by a different model from its own: Sonnet judges the Checker, Opus the rest, online and offline, and the tipping-off judge also reads the Checker's verdict (decision 0093).
+- The app builds its own inference profiles for Haiku, Sonnet and Opus instead of looking up a vended one, and each agent gets its own profile ARN (decision 0092, supersedes 0052).
 - README repositioned around AI security, with AML as the worked example: a new opening, what it demonstrates, an ASD lifecycle table, and sections reordered. Review fixes: claims scoped to what's tested, local versus Terraform-only evidence marked per control, the intake failure path stated, and the ArcVault AI security handbook linked.
 - The README and control status name the release controls: setup hash, release records, signed criteria with three tries, drill records and the evidence pack, with the system card and `releases/` in the start-here table and repository map.
 - Docs follow the landing-zones conventions: no front matter; runbooks open with a Use when, Who and Tell table, then Steps, Verify and Rollback; decision records are Context, Decision and Consequences, with status, area and owner in the index and supersede notes under the title; `docs/intent.md` is a short vision page, with the worked example, dependencies, rollout, build order and glossary moved to their own pages; CODEOWNERS names the repo owner, with the bank's teams in comments; the README has a companion project section.
