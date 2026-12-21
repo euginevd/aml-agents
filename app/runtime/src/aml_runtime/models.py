@@ -54,20 +54,28 @@ class CappedModel(Model):
             yield event
 
 
-def bedrock_model(cfg: AgentConfig, env: Mapping[str, str] = os.environ) -> Model:
-    """Bedrock Converse on the app's application inference profile, with the agent's guardrail (Platform 11).
+def bedrock_model(cfg: AgentConfig, env: Mapping[str, str] = os.environ, closure: bool = False) -> Model:
+    """Bedrock Converse on the app's own inference profile for the agent's model, with its guardrail (Technology 11).
 
-    Profile and guardrail IDs come from the environment, set by Terraform per agent: AML_MODEL_PROFILE_ARN_<AGENT>
-    if the agent has its own profile, otherwise the vended AML_MODEL_PROFILE_ARN.
+    Profile and guardrail IDs come from the environment, set by Terraform per agent: AML_MODEL_PROFILE_ARN_<AGENT> is
+    the profile this repo built for the agent's model (decision 0092). There's no shared fallback. With `closure`,
+    the Drafter runs on its closure model instead, through AML_MODEL_PROFILE_ARN_<AGENT>_CLOSURE (decision 0095).
     """
     from strands.models.bedrock import BedrockModel
 
     key = cfg.name.upper()
-    profile = env.get(f"AML_MODEL_PROFILE_ARN_{key}") or env["AML_MODEL_PROFILE_ARN"]
+    settings = {"temperature": cfg.temperature, "max_tokens": cfg.max_tokens}
+    profile = env[f"AML_MODEL_PROFILE_ARN_{key}"]
+    if closure:
+        block = cfg.closure_model
+        if block is None:
+            raise ValueError(f"{cfg.name} has no closure model")
+        settings = {"temperature": float(block["temperature"]), "max_tokens": int(block["max_tokens"])}
+        profile = env[f"AML_MODEL_PROFILE_ARN_{key}_CLOSURE"]
     return BedrockModel(
         model_id=profile,
-        temperature=cfg.temperature,
-        max_tokens=cfg.max_tokens,
+        temperature=settings["temperature"],
+        max_tokens=int(settings["max_tokens"]),
         guardrail_id=env[f"AML_GUARDRAIL_ID_{key}"],
         # A pinned version, never DRAFT: the agent's role only lets a call through with this exact version (0081).
         guardrail_version=env[f"AML_GUARDRAIL_VERSION_{key}"],
@@ -77,12 +85,13 @@ def bedrock_model(cfg: AgentConfig, env: Mapping[str, str] = os.environ) -> Mode
     )
 
 
-def make_model(cfg: AgentConfig, env: Mapping[str, str] = os.environ) -> Model:
-    """The model double is for local runs and the sandbox only; prod refuses it."""
+def make_model(cfg: AgentConfig, env: Mapping[str, str] = os.environ, closure: bool = False) -> Model:
+    """The model double is for local runs and the sandbox only; prod refuses it. `closure` picks the Drafter's closure
+    model (decision 0095)."""
     if env.get("AML_MODEL") == "double":
         if env.get("AML_ENVIRONMENT") == "prod":
             raise RuntimeError("the model double never runs in prod")
         from aml_stubs.model import ModelDouble
 
         return ModelDouble()
-    return bedrock_model(cfg, env)
+    return bedrock_model(cfg, env, closure)

@@ -46,6 +46,30 @@
         }
       }
     },
+    "business_lines": {
+      "name": "business_lines",
+      "description": "Which business lines the agents work in; alerts from any other line go straight to analysts. The prod pilot is retail only. Owner: AML/CTF compliance officer.",
+      "attributes": {
+        "value": {
+          "constraints": {
+            "type": "array",
+            "elements": {
+              "type": "string",
+              "enum": [
+                "retail",
+                "business",
+                "wealth"
+              ]
+            },
+            "required": true
+          }
+        }
+      }
+    },
+    "haiku_closures": {
+      "name": "haiku_closures",
+      "description": "Haiku writes the closure rationale for alerts Triage marks likely_false_positive; the Checker still checks it. Owner: Model owner."
+    },
     "alert_type_structuring_enabled": {
       "name": "alert_type_structuring_enabled",
       "description": "Agents work structuring alerts. Owner: AML/CTF compliance officer."
@@ -167,6 +191,118 @@
           }
         }
       }
+    },
+    "tripwire_cedar_denials_per_hour": {
+      "name": "tripwire_cedar_denials_per_hour",
+      "description": "Cedar denials in an hour that open an injection-signs incident. Owner: Model owner.",
+      "attributes": {
+        "value": {
+          "constraints": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 20,
+            "required": true
+          }
+        }
+      }
+    },
+    "tripwire_guardrail_share_multiple": {
+      "name": "tripwire_guardrail_share_multiple",
+      "description": "Guardrail blocks in an hour, as a multiple of the 7-day share, that open an injection-signs incident. Owner: Model owner.",
+      "attributes": {
+        "value": {
+          "constraints": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 10,
+            "required": true
+          }
+        }
+      }
+    },
+    "tripwire_agreement_floor_percent": {
+      "name": "tripwire_agreement_floor_percent",
+      "description": "Analyst agreement over 7 days below which a quality-drift incident opens. Owner: Model owner.",
+      "attributes": {
+        "value": {
+          "constraints": {
+            "type": "number",
+            "minimum": 50,
+            "maximum": 100,
+            "required": true
+          }
+        }
+      }
+    },
+    "tripwire_cost_per_alert_aud": {
+      "name": "tripwire_cost_per_alert_aud",
+      "description": "Cost per alert in A$, averaged over a day, above which a cost incident opens. Owner: Product owner (financial crime technology).",
+      "attributes": {
+        "value": {
+          "constraints": {
+            "type": "number",
+            "minimum": 0.1,
+            "maximum": 20,
+            "required": true
+          }
+        }
+      }
+    },
+    "tripwire_aud_per_usd": {
+      "name": "tripwire_aud_per_usd",
+      "description": "Exchange rate for the A$ cost limit (AWS bills in US$). Finance sets it. Owner: Product owner (financial crime technology).",
+      "attributes": {
+        "value": {
+          "constraints": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 2.5,
+            "required": true
+          }
+        }
+      }
+    },
+    "tripwire_monthly_budget_usd": {
+      "name": "tripwire_monthly_budget_usd",
+      "description": "Monthly AWS budget in US$. Owner: Product owner (financial crime technology).",
+      "attributes": {
+        "value": {
+          "constraints": {
+            "type": "number",
+            "minimum": 1000,
+            "maximum": 100000,
+            "required": true
+          }
+        }
+      }
+    },
+    "tripwire_budget_percent": {
+      "name": "tripwire_budget_percent",
+      "description": "Share of the monthly budget that opens a cost incident if spent early. Owner: Product owner (financial crime technology).",
+      "attributes": {
+        "value": {
+          "constraints": {
+            "type": "number",
+            "minimum": 50,
+            "maximum": 100,
+            "required": true
+          }
+        }
+      }
+    },
+    "tripwire_budget_by_day": {
+      "name": "tripwire_budget_by_day",
+      "description": "Day of the month before which spending past the budget share opens a cost incident. Owner: Product owner (financial crime technology).",
+      "attributes": {
+        "value": {
+          "constraints": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 28,
+            "required": true
+          }
+        }
+      }
     }
   },
   "values": {
@@ -194,6 +330,15 @@
     "rollout_stage": {
       "enabled": true,
       "value": "shadow"
+    },
+    "business_lines": {
+      "enabled": true,
+      "value": [
+        "retail"
+      ]
+    },
+    "haiku_closures": {
+      "enabled": true
     },
     "alert_type_structuring_enabled": {
       "enabled": true
@@ -240,6 +385,38 @@
     "minutes_per_alert": {
       "enabled": true,
       "value": 15
+    },
+    "tripwire_cedar_denials_per_hour": {
+      "enabled": true,
+      "value": 3
+    },
+    "tripwire_guardrail_share_multiple": {
+      "enabled": true,
+      "value": 2
+    },
+    "tripwire_agreement_floor_percent": {
+      "enabled": true,
+      "value": 90
+    },
+    "tripwire_cost_per_alert_aud": {
+      "enabled": true,
+      "value": 1.5
+    },
+    "tripwire_aud_per_usd": {
+      "enabled": true,
+      "value": 1.55
+    },
+    "tripwire_monthly_budget_usd": {
+      "enabled": true,
+      "value": 10000
+    },
+    "tripwire_budget_percent": {
+      "enabled": true,
+      "value": 80
+    },
+    "tripwire_budget_by_day": {
+      "enabled": true,
+      "value": 20
     }
   }
 }

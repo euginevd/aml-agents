@@ -35,8 +35,3 @@ variable "memory_id" {
   default = ""
 }
 
-variable "model_profile" {
-  description = "The system profile the stand-in copies, as the landing zone does."
-  type        = string
-  default     = "au.anthropic.claude-sonnet-5-5"
-}

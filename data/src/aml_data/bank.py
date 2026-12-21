@@ -237,6 +237,8 @@ class Bank:
         a = {
             "alert_id": aid,
             "alert_type": alert_type,
+            # The customer's business line (decision 0095): retail for individuals, business banking for businesses.
+            "business_line": "retail" if customer["kind"] == "individual" else "business",
             "rule_id": rule_id,
             "rule_description": rule,
             "status": "new",

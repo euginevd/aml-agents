@@ -340,6 +340,97 @@ resource "aws_lambda_permission" "deadline" {
   source_arn    = aws_cloudwatch_event_rule.deadline.arn
 }
 
+# Tripwires (spec Operations 7.4, decision 0098): hourly, from the workflow image, with no model. The job reads
+# metrics, costs and the online tipping-off results, and publishes an incident record to the alarms topic for each
+# limit crossed. Its role can read and publish to that one topic, nothing else: it can't change the agents, flags or
+# data, so a person takes the first move. It runs outside the VPC because it touches no bank data, only AWS APIs
+# (Cost Explorer has no endpoint in the vended VPC), and that keeps network-interface rights off its role.
+locals {
+  tripwire_actions = {
+    Metrics = ["cloudwatch:GetMetricData"]
+    Costs   = ["ce:GetCostAndUsage"]
+    Query   = ["logs:StartQuery"]
+    Results = ["logs:GetQueryResults"]
+    Flags   = ["appconfig:StartConfigurationSession", "appconfig:GetLatestConfiguration"]
+    Page    = ["sns:Publish"]
+    Key     = ["kms:Decrypt", "kms:GenerateDataKey"]
+    Logs    = ["logs:CreateLogStream", "logs:PutLogEvents"]
+  }
+  eval_log_groups = [for c in aws_bedrockagentcore_online_evaluation_config.agents : try(one(one(c.output_config).cloudwatch_config).log_group_name, "/aws/bedrock-agentcore/evaluations/results/${c.online_evaluation_config_id}")]
+}
+
+resource "aws_iam_role_policy" "tripwire" {
+  name = "tripwire-monitor"
+  role = module.role["tripwire"].name
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      # GetMetricData, GetCostAndUsage and GetQueryResults can't be scoped to a resource.
+      { Sid = "Metrics", Effect = "Allow", Action = local.tripwire_actions.Metrics, Resource = "*" },
+      { Sid = "Costs", Effect = "Allow", Action = local.tripwire_actions.Costs, Resource = "*" },
+      { Sid = "Query", Effect = "Allow", Action = local.tripwire_actions.Query, Resource = [for g in local.eval_log_groups : "arn:aws:logs:${var.region}:${local.account_id}:log-group:${g}:*"] },
+      { Sid = "Results", Effect = "Allow", Action = local.tripwire_actions.Results, Resource = "*" },
+      { Sid = "Flags", Effect = "Allow", Action = local.tripwire_actions.Flags, Resource = "arn:aws:appconfig:${var.region}:${local.account_id}:application/${aws_appconfig_application.this.id}/*" },
+      { Sid = "Page", Effect = "Allow", Action = local.tripwire_actions.Page, Resource = aws_sns_topic.alarms.arn },
+      { Sid = "Key", Effect = "Allow", Action = local.tripwire_actions.Key, Resource = local.kms_key_arn },
+      { Sid = "Logs", Effect = "Allow", Action = local.tripwire_actions.Logs, Resource = "${aws_cloudwatch_log_group.this["tripwire-monitor"].arn}:*" },
+    ]
+  })
+}
+
+resource "aws_lambda_function" "tripwire" {
+  #checkov:skip=CKV_AWS_117:Reads AWS APIs only, no bank data; outside the VPC so its role has no network-interface rights
+  function_name = "${local.name}-tripwire-monitor"
+  description   = "Checks the tripwires and pages on-call; no model, changes nothing"
+  role          = module.role["tripwire"].arn
+  package_type  = "Image"
+  image_uri     = "${aws_ecr_repository.this["workflow"].repository_url}:${var.image_tag}"
+  architectures = ["arm64"]
+  timeout       = 180
+  kms_key_arn   = local.kms_key_arn
+  image_config {
+    command = ["aml_workflow.metrics.tripwire_handler"]
+  }
+  environment {
+    variables = {
+      AML_ENVIRONMENT       = var.environment
+      AML_ALARM_TOPIC_ARN   = aws_sns_topic.alarms.arn
+      AML_GUARDRAILS        = jsonencode({ for a, g in aws_bedrock_guardrail.agent : a => { arn = g.guardrail_arn, version = aws_bedrock_guardrail_version.agent[a].version } })
+      AML_EVAL_LOG_GROUPS   = jsonencode(local.eval_log_groups)
+      AML_APPCONFIG_APP     = aws_appconfig_application.this.name
+      AML_APPCONFIG_ENV     = aws_appconfig_environment.this.name
+      AML_APPCONFIG_PROFILE = aws_appconfig_configuration_profile.flags.name
+    }
+  }
+  # PassThrough: nothing upstream samples a trace, and Active would need X-Ray write rights on this role.
+  tracing_config {
+    mode = "PassThrough"
+  }
+  logging_config {
+    log_format = "JSON"
+    log_group  = aws_cloudwatch_log_group.this["tripwire-monitor"].name
+  }
+}
+
+resource "aws_cloudwatch_event_rule" "tripwire" {
+  name                = "${local.name}-tripwire-monitor"
+  description         = "Hourly tripwire check"
+  schedule_expression = "rate(1 hour)"
+}
+
+resource "aws_cloudwatch_event_target" "tripwire" {
+  rule = aws_cloudwatch_event_rule.tripwire.name
+  arn  = aws_lambda_function.tripwire.arn
+}
+
+resource "aws_lambda_permission" "tripwire" {
+  statement_id  = "AllowSchedule"
+  action        = "lambda:InvokeFunction"
+  function_name = aws_lambda_function.tripwire.function_name
+  principal     = "events.amazonaws.com"
+  source_arn    = aws_cloudwatch_event_rule.tripwire.arn
+}
+
 # Dashboard --------------------------------------------------------------------------------------------------------
 locals {
   widgets = [

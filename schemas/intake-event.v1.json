@@ -10,11 +10,12 @@
     "detail-type": {"const": "alert.assigned"},
     "detail": {
       "type": "object",
-      "required": ["alert_id", "alert_type", "assigned_analyst_id", "raised_at", "deadline_at"],
+      "required": ["alert_id", "alert_type", "business_line", "assigned_analyst_id", "raised_at", "deadline_at"],
       "additionalProperties": false,
       "properties": {
         "alert_id": {"$ref": "common.v1.json#/$defs/alert_id"},
         "alert_type": {"$ref": "common.v1.json#/$defs/typology"},
+        "business_line": {"$ref": "common.v1.json#/$defs/business_line"},
         "assigned_analyst_id": {"type": "string", "pattern": "^ANL-[0-9]{4}$", "description": "Entra ID of the analyst; every tool call runs on their behalf"},
         "raised_at": {"type": "string", "format": "date-time"},
         "deadline_at": {"type": "string", "format": "date-time", "description": "The SMR deadline. Never paused for the agents"},

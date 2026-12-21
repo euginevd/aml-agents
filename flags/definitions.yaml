@@ -1,8 +1,8 @@
 # Runtime flags (spec Platform 6 and 13). The source of truth: flags/render.py builds one AppConfig
 # feature-flag file per environment from this, and a test fails if they drift.
 #
-# Each flag has a type (boolean, number or one of a set), a default, a range or allowed values, and an
-# owner. AppConfig flag names can't hold dots, so the spec's agent.<name>.enabled is agent_<name>_enabled.
+# Each flag has a type (boolean, number, one of a set, or a list from a set), a default, a range or allowed values,
+# and an owner. AppConfig flag names can't hold dots, so the spec's agent.<name>.enabled is agent_<name>_enabled.
 # Changing a value is a pull request like any other production change.
 
 owners:
@@ -30,6 +30,22 @@ flags:
     default: shadow
     owner: compliance
     description: Matches the rollout in docs/roadmap.md. In shadow, analysts don't see drafts until they've decided.
+    env: {dev: assisted, test: assisted}  # so drafts show in the stub case system (decision 0094)
+
+  business_lines:
+    type: list
+    values: [retail, business, wealth]
+    default: [retail, business, wealth]
+    owner: compliance
+    description: Which business lines the agents work in; alerts from any other line go straight to analysts. The prod pilot is retail only.
+    env: {prod: [retail]}
+
+  haiku_closures:
+    type: boolean
+    default: false
+    owner: model
+    description: Haiku writes the closure rationale for alerts Triage marks likely_false_positive; the Checker still checks it.
+    env: {prod: true}
 
   alert_type_structuring_enabled: {type: boolean, default: true, owner: compliance, description: "Agents work structuring alerts."}
   alert_type_money_mule_enabled:
@@ -61,5 +77,16 @@ flags:
   tokens_per_agent: {type: number, default: 60000, minimum: 10000, maximum: 100000, owner: product, description: "Tokens per agent per alert."}
   tokens_per_alert: {type: number, default: 250000, minimum: 50000, maximum: 400000, owner: product, description: "Tokens per alert, all agents."}
   minutes_per_alert: {type: number, default: 15, minimum: 5, maximum: 30, owner: product, description: "Time budget per alert before it goes to the analyst for manual work."}
+
+  # Tripwire limits (spec Operations 7.4, decision 0098). The tripwire job reads them; setup drift and tipping off
+  # trip on any occurrence, so they have no limit here.
+  tripwire_cedar_denials_per_hour: {type: number, default: 3, minimum: 1, maximum: 20, owner: model, description: "Cedar denials in an hour that open an injection-signs incident."}
+  tripwire_guardrail_share_multiple: {type: number, default: 2, minimum: 1, maximum: 10, owner: model, description: "Guardrail blocks in an hour, as a multiple of the 7-day share, that open an injection-signs incident."}
+  tripwire_agreement_floor_percent: {type: number, default: 90, minimum: 50, maximum: 100, owner: model, description: "Analyst agreement over 7 days below which a quality-drift incident opens."}
+  tripwire_cost_per_alert_aud: {type: number, default: 1.5, minimum: 0.1, maximum: 20, owner: product, description: "Cost per alert in A$, averaged over a day, above which a cost incident opens."}
+  tripwire_aud_per_usd: {type: number, default: 1.55, minimum: 1, maximum: 2.5, owner: product, description: "Exchange rate for the A$ cost limit (AWS bills in US$). Finance sets it."}
+  tripwire_monthly_budget_usd: {type: number, default: 10000, minimum: 1000, maximum: 100000, owner: product, description: "Monthly AWS budget in US$."}
+  tripwire_budget_percent: {type: number, default: 80, minimum: 50, maximum: 100, owner: product, description: "Share of the monthly budget that opens a cost incident if spent early."}
+  tripwire_budget_by_day: {type: number, default: 20, minimum: 1, maximum: 28, owner: product, description: "Day of the month before which spending past the budget share opens a cost incident."}
 
 environments: [dev, test, prod]

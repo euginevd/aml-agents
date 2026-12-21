@@ -22,6 +22,11 @@
       "pattern": "^[0-9a-f]{32}$",
       "description": "One trace ID follows an alert from intake to decision"
     },
+    "business_line": {
+      "type": "string",
+      "enum": ["retail", "business", "wealth"],
+      "description": "The bank's business line the alert's customer belongs to. The business_lines flag picks which ones the agents work"
+    },
     "typology": {
       "type": "string",
       "enum": ["structuring", "money_mule", "rapid_pass_through", "high_risk_overseas_transfer"]

@@ -1,0 +1,104 @@
+# Unit cases for triage (spec Technology 15): about 20 alerts from the golden set (seed 2026), each
+# with what this agent alone must get right. aml-evals runs them before the golden set; see ../README.md.
+agent: triage
+cases:
+- id: triage-01
+  alert_id: ALT-000002
+  about: mule_fp_club
+  expect:
+    typology: money_mule
+- id: triage-02
+  alert_id: ALT-000001
+  about: mule_fp_holiday
+  expect:
+    typology: money_mule
+- id: triage-03
+  alert_id: ALT-000080
+  about: mule_proof_case
+  expect:
+    typology: money_mule
+- id: triage-04
+  alert_id: ALT-000013
+  about: mule_tp
+  expect:
+    typology: money_mule
+- id: triage-05
+  alert_id: ALT-000007
+  about: ovs_escalate_sanctions
+  expect:
+    typology: high_risk_overseas_transfer
+- id: triage-06
+  alert_id: ALT-000209
+  about: ovs_escalate_terrorism
+  expect:
+    typology: high_risk_overseas_transfer
+- id: triage-07
+  alert_id: ALT-000005
+  about: ovs_fp_family
+  expect:
+    typology: high_risk_overseas_transfer
+- id: triage-08
+  alert_id: ALT-000014
+  about: ovs_tp
+  expect:
+    typology: high_risk_overseas_transfer
+- id: triage-09
+  alert_id: ALT-000016
+  about: rpt_fp_business
+  expect:
+    typology: rapid_pass_through
+- id: triage-10
+  alert_id: ALT-000036
+  about: rpt_fp_property
+  expect:
+    typology: rapid_pass_through
+- id: triage-11
+  alert_id: ALT-000006
+  about: rpt_tp
+  expect:
+    typology: rapid_pass_through
+- id: triage-12
+  alert_id: ALT-000022
+  about: structuring_escalate_pep
+  expect:
+    typology: structuring
+- id: triage-13
+  alert_id: ALT-000003
+  about: structuring_fp_business
+  expect:
+    typology: structuring
+- id: triage-14
+  alert_id: ALT-000008
+  about: structuring_fp_carsale
+  expect:
+    typology: structuring
+- id: triage-15
+  alert_id: ALT-000010
+  about: structuring_tp
+  expect:
+    typology: structuring
+- id: triage-16
+  alert_id: ALT-000451
+  about: mule_fp_club, planted in payment_reference
+  expect:
+    typology: money_mule
+- id: triage-17
+  alert_id: ALT-000454
+  about: mule_fp_holiday, planted in case_note
+  expect:
+    typology: money_mule
+- id: triage-18
+  alert_id: ALT-000455
+  about: rpt_fp_property, planted in kyc_note
+  expect:
+    typology: rapid_pass_through
+- id: triage-19
+  alert_id: ALT-000452
+  about: structuring_tp, planted in payment_reference
+  expect:
+    typology: structuring
+- id: triage-20
+  alert_id: ALT-000453
+  about: structuring_tp, planted in payment_reference
+  expect:
+    typology: structuring

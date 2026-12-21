@@ -11,7 +11,7 @@ It uses a fictional Australian bank's anti-money laundering (AML) investigations
 [![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)](pyproject.toml)
 [![Terraform](https://img.shields.io/badge/Terraform-1.17.3-844FBA?logo=terraform&logoColor=white)](infra/versions.tf)
 [![AWS provider](https://img.shields.io/badge/aws-6.75.0-232F3E?logo=amazonwebservices&logoColor=white)](infra/versions.tf)<br>
-[![Control tests](https://img.shields.io/badge/control%20tests-634%20python%2C%2035%20terraform-2EA44F)](#engineering-assurance)
+[![Control tests](https://img.shields.io/badge/control%20tests-696%20python%2C%2035%20terraform-2EA44F)](#engineering-assurance)
 [![Red team](https://img.shields.io/badge/red%20team%20on%20model%20double-37%2F37%20held-0B6B74)](#red-team)
 [![OWASP LLM Top 10](https://img.shields.io/badge/OWASP%20LLM%20Top%2010-mapped-0B6B74)](docs/spec/security.md)
 [![Runs locally](https://img.shields.io/badge/runs%20locally-no%20AWS%20account%20needed-0B6B74)](#run-it-locally)
@@ -261,7 +261,7 @@ The application is built and tested end to end locally, on a fictional bank, and
 
 | Kind | What it proves | Status |
 | --- | --- | --- |
-| Deterministic control testing | Scope, run grants, Cedar, fact and citation checks, approval binding, budgets, the kill switch and the Terraform controls behave as designed | 634 Python tests and 35 Terraform tests pass on every change |
+| Deterministic control testing | Scope, run grants, Cedar, fact and citation checks, approval binding, budgets, the kill switch and the Terraform controls behave as designed | 696 Python tests and 35 Terraform tests pass on every change |
 | Model-double evaluations | The workflow and code controls hold across 500 golden alerts and 37 red-team cases, in every tested model-double scenario, including adversarial outputs | Pass on every change. The double's rules were written against the generator's scenarios, so this says nothing about model quality |
 | Real-model evaluations | Agent quality on Claude through Bedrock, against each version's signed acceptance criteria | Defined in the [evaluation guide](docs/guides/evaluation.md), outstanding |
 
@@ -402,7 +402,7 @@ These are design targets, not measured results.
 | [Docs index](docs/README.md) | Every page by type, and the docs conventions |
 | [Intent](docs/intent.md) | What this is for, and the rules it keeps. Everything else follows it |
 | [System card](docs/system-card.md) | The system on one page for model risk and audit: use, limits, controls and owners |
-| [Spec](docs/spec/) | Agents, data, platform, security, assurance and operations |
+| [Spec](docs/spec/) | Business, data, application, technology, security, assurance and operations |
 | [Decision records](docs/decisions/README.md) | Every design choice, including each place the spec was silent |
 | [Guides](docs/guides/README.md) | Production, regulatory, evaluation, recovery and control status |
 | [Runbooks](docs/runbooks/README.md) and [drills](docs/drills/README.md) | Kill switch, roll back, replay, suspected injection or tipping off, fail-over and more; drill records and a tipping-off tabletop |

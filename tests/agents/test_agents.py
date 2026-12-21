@@ -185,6 +185,7 @@ def test_code_fills_ids_not_the_model() -> None:
     fake = json.dumps(
         {
             "typology": "structuring",
+            "assessment": "needs_review",
             "confidence": 0.7,
             "rationale": "r",
             "alert_id": "ALT-999999",
@@ -196,7 +197,7 @@ def test_code_fills_ids_not_the_model() -> None:
     assert plan["produced_by"] == {
         "agent": "triage",
         "agent_version": "0.1.0",
-        "prompt_version": "1",
+        "prompt_version": "2",
         "model_id": MODEL_ID,
     }
 
@@ -244,17 +245,24 @@ def test_bedrock_model_uses_profile_and_guardrail(monkeypatch: pytest.MonkeyPatc
 
     monkeypatch.setenv("AWS_REGION", "ap-southeast-2")
     env = {
-        "AML_MODEL_PROFILE_ARN": "arn:aws:bedrock:ap-southeast-2:111111111111:application-inference-profile/abc",
+        "AML_MODEL_PROFILE_ARN_DRAFTER": "arn:aws:bedrock:ap-southeast-2:111111111111:application-inference-profile/s1",
         "AML_GUARDRAIL_ID_DRAFTER": "gr-123",
         "AML_GUARDRAIL_VERSION_DRAFTER": "3",
     }
     cfg = make_model(load("drafter"), env).get_config()
-    assert cfg["model_id"] == env["AML_MODEL_PROFILE_ARN"]
+    assert cfg["model_id"] == env["AML_MODEL_PROFILE_ARN_DRAFTER"]
     assert cfg["guardrail_id"] == "gr-123" and cfg["guardrail_version"] == "3"
     assert cfg["temperature"] == 0.2
     # no silent fallback to the guardrail's DRAFT version, which the agent's role would refuse anyway
     with pytest.raises(KeyError):
         make_model(load("drafter"), {k: v for k, v in env.items() if k != "AML_GUARDRAIL_VERSION_DRAFTER"})
+    # nor to a shared or vended profile: each agent calls the profile built for its own model (decision 0092)
+    with pytest.raises(KeyError):
+        make_model(
+            load("drafter"),
+            {"AML_MODEL_PROFILE_ARN": env["AML_MODEL_PROFILE_ARN_DRAFTER"]}
+            | {k: v for k, v in env.items() if k != "AML_MODEL_PROFILE_ARN_DRAFTER"},
+        )
 
 
 def test_extract_json() -> None:
@@ -388,3 +396,24 @@ def test_more_than_ten_checks_not_done_are_counted_not_dropped() -> None:
     capped = _cap([{"check": f"c{i}", "reason": "r"} for i in range(13)])
     assert len(capped) == 10 and capped[-1]["check"] == "more_not_done"
     assert capped[-1]["reason"].startswith("4 more checks not done: c9, c10, c11, c12")
+
+
+def test_drafter_closure_model_is_haiku_on_its_own_profile(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Decision 0095: the Drafter lists Haiku as its closure model and calls it through its own profile."""
+    from aml_runtime.config import load
+
+    monkeypatch.setenv("AWS_REGION", "ap-southeast-2")
+    cfg = load("drafter")
+    assert cfg.closure_model and cfg.closure_model["family"] == "haiku" and "haiku" in cfg.closure_model["id"]
+    arn = "arn:aws:bedrock:ap-southeast-2:111111111111:application-inference-profile/"
+    env = {
+        "AML_MODEL_PROFILE_ARN_DRAFTER": arn + "s1",
+        "AML_MODEL_PROFILE_ARN_DRAFTER_CLOSURE": arn + "h1",
+        "AML_GUARDRAIL_ID_DRAFTER": "gr-123",
+        "AML_GUARDRAIL_VERSION_DRAFTER": "3",
+    }
+    assert make_model(cfg, env, closure=True).get_config()["model_id"].endswith("/h1")
+    assert make_model(cfg, env).get_config()["model_id"].endswith("/s1")
+    assert load("checker").closure_model is None
+    with pytest.raises(ValueError):
+        make_model(load("checker"), {k.replace("DRAFTER", "CHECKER"): v for k, v in env.items()}, closure=True)

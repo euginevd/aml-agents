@@ -52,7 +52,7 @@ The users:
 | AML/CTF compliance officer | Owns the program, signs off how the agents are used, and answers to AUSTRAC |
 | Model risk and internal audit | Validate the agents and check the audit trail |
 
-A worked example is in [Agents 11](spec/agents.md#11-example-alert).
+A worked example is in [Application 11](spec/application.md#11-example-alert).
 
 ## Scope
 
@@ -139,7 +139,7 @@ This file changes rarely. Detail that changes more often lives elsewhere:
 
 | Moved to | What |
 | --- | --- |
-| [Agents 11](spec/agents.md#11-example-alert) | A worked example, from alert to decision |
+| [Application 11](spec/application.md#11-example-alert) | A worked example, from alert to decision |
 | [Dependencies](spec/dependencies.md) | What the landing zone vends and the bank systems the agents read |
 | [Roadmap](roadmap.md) | Rollout stages and gates, and the build order |
 | [Glossary](glossary.md) | AML and agent terms |

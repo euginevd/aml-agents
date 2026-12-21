@@ -85,7 +85,8 @@ def test_proof_case_approve(tmp_path: Path) -> None:
 def test_shadow_hides_the_package_until_the_analyst_decides() -> None:
     from aml_stubs.http import Request
 
-    s, a, ex = run("structuring_fp_carsale")
+    # prod's default; dev and test default to assisted so drafts show in the stub (decision 0094)
+    s, a, ex = run("structuring_fp_carsale", flag_overrides={"rollout_stage": "shadow"})
     get = Request("GET", f"/case-system/alerts/{a['alert_id']}/package", headers={"X-On-Behalf-Of": "ANL-0001"})
     assert s.bank(get).status == 403
     assert s.decide(a["alert_id"], "close", "Car sale receipt seen.").status == 200
@@ -326,3 +327,76 @@ def test_outcome_matches_label_on_a_sample() -> None:
     for scen in ("rpt_tp", "rpt_fp_business", "ovs_fp_family", "mule_fp_club", "structuring_escalate_pep"):
         s, a, ex = run(scen)
         assert s.package(a["alert_id"])["draft"]["recommendation"]["outcome"] == label(a["alert_id"])["outcome"]
+
+
+# Business lines and Haiku closures (decisions 0094, 0095) ----------------------------------------------------
+def test_a_business_line_not_switched_on_goes_to_the_analyst() -> None:
+    s, a, ex = run("structuring_fp_business", flag_overrides={"business_lines": ["retail"]})
+    assert a["business_line"] == "business"
+    assert states(ex) == ["Intake", "AgentsOrManual", "Manual", "WaitForAnalyst"]
+    pkg = s.package(a["alert_id"])
+    assert pkg["status"] == "manual" and "business line" in pkg["banners"][0]
+
+
+def test_a_retail_alert_runs_in_the_retail_pilot() -> None:
+    s, a, ex = run("structuring_tp", flag_overrides={"business_lines": ["retail"]})
+    assert a["business_line"] == "retail"
+    assert s.package(a["alert_id"])["status"] == "ready"
+
+
+def test_business_line_switched_off_mid_run() -> None:
+    overrides: dict[str, Any] = {}
+
+    def model_for(name: str) -> Any:
+        if name == "drafter":
+            overrides["business_lines"] = ["business"]
+        return ModelDouble()
+
+    s = system(model_for=model_for, flag_overrides=overrides)
+    a = scenario_alert("structuring_tp")
+    ex = s.assign(a["alert_id"])
+    pkg = s.package(a["alert_id"])
+    assert pkg["status"] == "manual" and "switched off for this business line" in pkg["banners"][-1]
+    assert "Package" not in states(ex)
+
+
+def _drafter_models(monkeypatch: pytest.MonkeyPatch, scenario: str, **flags: Any) -> tuple[list[str], dict[str, Any]]:
+    """Runs one alert and returns the model the workflow asked the Drafter to use on each attempt, and the plan."""
+    import aml_workflow.invoke as invoke
+
+    seen: list[str] = []
+    real = invoke.dispatch
+
+    def spy(payload: dict[str, Any], *args: Any, **kw: Any) -> dict[str, Any]:
+        if payload["agent"] == "drafter":
+            seen.append(payload["model"])
+        return real(payload, *args, **kw)
+
+    monkeypatch.setattr(invoke, "dispatch", spy)
+    s, a, _ex = run(scenario, flag_overrides=flags)
+    return seen, s.package(a["alert_id"])["plan"]
+
+
+def test_haiku_writes_the_closure_for_a_likely_false_positive(monkeypatch: pytest.MonkeyPatch) -> None:
+    seen, plan = _drafter_models(monkeypatch, "structuring_fp_business", haiku_closures=True)
+    assert plan["assessment"] == "likely_false_positive" and seen and set(seen) == {"closure"}
+
+
+def test_sonnet_drafts_when_haiku_closures_are_off(monkeypatch: pytest.MonkeyPatch) -> None:
+    seen, plan = _drafter_models(monkeypatch, "structuring_fp_business", haiku_closures=False)
+    assert plan["assessment"] == "likely_false_positive" and set(seen) == {"default"}
+
+
+def test_sonnet_drafts_when_triage_says_needs_review(monkeypatch: pytest.MonkeyPatch) -> None:
+    seen, plan = _drafter_models(monkeypatch, "structuring_tp", haiku_closures=True)
+    assert plan["assessment"] == "needs_review" and set(seen) == {"default"}
+
+
+def test_the_checker_still_checks_a_haiku_closure(monkeypatch: pytest.MonkeyPatch) -> None:
+    import aml_workflow.invoke as invoke
+
+    agents: list[str] = []
+    real = invoke.dispatch
+    monkeypatch.setattr(invoke, "dispatch", lambda p, *a, **k: agents.append(p["agent"]) or real(p, *a, **k))
+    s, a, _ex = run("structuring_fp_business", flag_overrides={"haiku_closures": True})
+    assert agents[-2:] == ["drafter", "checker"] and s.package(a["alert_id"])["verdict"] is not None

@@ -1,6 +1,7 @@
 """One entrypoint for every agent: the AgentCore Runtime container calls `dispatch` with the workflow's payload,
-and the local runner calls it in process. Payload: {"agent", "input", "grant_id", "tokens_used", "token_budget"};
-answer: {"output", "usage"} or {"error", "detail"}, with "usage" too when the output failed its checks."""
+and the local runner calls it in process. Payload: {"agent", "input", "grant_id", "tokens_used", "token_budget",
+"model"}, where "model" is "closure" for the Drafter's closure model (decision 0095); answer: {"output", "usage"} or
+{"error", "detail"}, with "usage" too when the output failed its checks."""
 
 import importlib
 import os
@@ -79,7 +80,9 @@ def main() -> None:  # pragma: no cover - runs inside the AgentCore Runtime cont
         if payload.get("agent") != cfg.name:
             return {"error": "wrong_agent", "detail": f"this runtime holds {cfg.name}"}
         tools = GatewayToolPort(payload["grant_id"]) if cfg.tools else None
-        return dispatch(payload, make_model(cfg), tools, os.environ.get("AML_MODEL_ID", cfg.model_id))
+        closure = payload.get("model") == "closure" and cfg.closure_model is not None
+        model_id = str(cfg.closure_model["id"]) if closure and cfg.closure_model else cfg.model_id
+        return dispatch(payload, make_model(cfg, closure=closure), tools, os.environ.get("AML_MODEL_ID", model_id))
 
     app.run()
 

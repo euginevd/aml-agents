@@ -25,7 +25,9 @@
         "alert_type_money_mule_enabled",
         "alert_type_rapid_pass_through_enabled",
         "alert_type_structuring_enabled",
+        "business_lines",
         "checker_retries",
+        "haiku_closures",
         "investigation_rounds",
         "knowledge_base",
         "minutes_per_alert",
@@ -34,7 +36,15 @@
         "rollout_stage",
         "tokens_per_agent",
         "tokens_per_alert",
-        "tool_calls_per_round"
+        "tool_calls_per_round",
+        "tripwire_agreement_floor_percent",
+        "tripwire_aud_per_usd",
+        "tripwire_budget_by_day",
+        "tripwire_budget_percent",
+        "tripwire_cedar_denials_per_hour",
+        "tripwire_cost_per_alert_aud",
+        "tripwire_guardrail_share_multiple",
+        "tripwire_monthly_budget_usd"
       ],
       "additionalProperties": false,
       "properties": {
@@ -132,6 +142,41 @@
                 "assisted",
                 "scale"
               ]
+            }
+          }
+        },
+        "business_lines": {
+          "type": "object",
+          "required": [
+            "enabled",
+            "value"
+          ],
+          "properties": {
+            "enabled": {
+              "const": true
+            },
+            "value": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "retail",
+                  "business",
+                  "wealth"
+                ]
+              },
+              "uniqueItems": true
+            }
+          }
+        },
+        "haiku_closures": {
+          "type": "object",
+          "required": [
+            "enabled"
+          ],
+          "properties": {
+            "enabled": {
+              "type": "boolean"
             }
           }
         },
@@ -317,6 +362,142 @@
               "type": "number",
               "minimum": 5,
               "maximum": 30
+            }
+          }
+        },
+        "tripwire_cedar_denials_per_hour": {
+          "type": "object",
+          "required": [
+            "enabled",
+            "value"
+          ],
+          "properties": {
+            "enabled": {
+              "const": true
+            },
+            "value": {
+              "type": "number",
+              "minimum": 1,
+              "maximum": 20
+            }
+          }
+        },
+        "tripwire_guardrail_share_multiple": {
+          "type": "object",
+          "required": [
+            "enabled",
+            "value"
+          ],
+          "properties": {
+            "enabled": {
+              "const": true
+            },
+            "value": {
+              "type": "number",
+              "minimum": 1,
+              "maximum": 10
+            }
+          }
+        },
+        "tripwire_agreement_floor_percent": {
+          "type": "object",
+          "required": [
+            "enabled",
+            "value"
+          ],
+          "properties": {
+            "enabled": {
+              "const": true
+            },
+            "value": {
+              "type": "number",
+              "minimum": 50,
+              "maximum": 100
+            }
+          }
+        },
+        "tripwire_cost_per_alert_aud": {
+          "type": "object",
+          "required": [
+            "enabled",
+            "value"
+          ],
+          "properties": {
+            "enabled": {
+              "const": true
+            },
+            "value": {
+              "type": "number",
+              "minimum": 0.1,
+              "maximum": 20
+            }
+          }
+        },
+        "tripwire_aud_per_usd": {
+          "type": "object",
+          "required": [
+            "enabled",
+            "value"
+          ],
+          "properties": {
+            "enabled": {
+              "const": true
+            },
+            "value": {
+              "type": "number",
+              "minimum": 1,
+              "maximum": 2.5
+            }
+          }
+        },
+        "tripwire_monthly_budget_usd": {
+          "type": "object",
+          "required": [
+            "enabled",
+            "value"
+          ],
+          "properties": {
+            "enabled": {
+              "const": true
+            },
+            "value": {
+              "type": "number",
+              "minimum": 1000,
+              "maximum": 100000
+            }
+          }
+        },
+        "tripwire_budget_percent": {
+          "type": "object",
+          "required": [
+            "enabled",
+            "value"
+          ],
+          "properties": {
+            "enabled": {
+              "const": true
+            },
+            "value": {
+              "type": "number",
+              "minimum": 50,
+              "maximum": 100
+            }
+          }
+        },
+        "tripwire_budget_by_day": {
+          "type": "object",
+          "required": [
+            "enabled",
+            "value"
+          ],
+          "properties": {
+            "enabled": {
+              "const": true
+            },
+            "value": {
+              "type": "number",
+              "minimum": 1,
+              "maximum": 28
             }
           }
         }

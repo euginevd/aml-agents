@@ -64,3 +64,38 @@ def test_spec_limits_are_the_defaults() -> None:
     assert (v["investigation_rounds"]["value"], v["tool_calls_per_round"]["value"]) == (3, 15)
     assert (v["tokens_per_agent"]["value"], v["tokens_per_alert"]["value"]) == (60000, 250000)
     assert (v["minutes_per_alert"]["value"], v["checker_retries"]["value"]) == (15, 2)
+
+
+def test_business_lines_and_haiku_closures_match_the_pilot() -> None:
+    """Prod pilots retail only with Haiku closures; dev and test work every line on assisted (decisions 0094, 0095)."""
+    prod, dev, test = (load(f"{e}.json")["values"] for e in ENVS[::-1])
+    assert prod["business_lines"]["value"] == ["retail"] and prod["haiku_closures"]["enabled"] is True
+    for env in (dev, test):
+        assert env["business_lines"]["value"] == ["retail", "business", "wealth"]
+        assert env["haiku_closures"]["enabled"] is False
+        assert env["rollout_stage"]["value"] == "assisted"
+
+
+def test_business_lines_uses_appconfigs_array_constraint() -> None:
+    c = load("prod.json")["flags"]["business_lines"]["attributes"]["value"]["constraints"]
+    assert c == {
+        "type": "array",
+        "elements": {"type": "string", "enum": ["retail", "business", "wealth"]},
+        "required": True,
+    }
+
+
+@pytest.mark.parametrize("value", [["retail", "investment"], ["retail", "retail"], "retail"])
+def test_bad_business_lines_fail(value: Any) -> None:
+    doc = copy.deepcopy(load("prod.json"))
+    doc["values"]["business_lines"]["value"] = value
+    assert list(Draft7Validator(load("validator.schema.json")).iter_errors(doc))
+
+
+def test_flags_helpers_read_lines_and_closures() -> None:
+    from aml_workflow.flags import Flags
+
+    prod = Flags(load("prod.json")["values"])
+    assert prod.business_line_on("retail") and not prod.business_line_on("business") and prod.haiku_closures()
+    old = Flags({"agents_enabled": {"enabled": True}})
+    assert old.business_line_on("wealth") and not old.haiku_closures()

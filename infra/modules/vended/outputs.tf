@@ -12,10 +12,6 @@ output "kms_key_arn" {
   value = var.standalone ? aws_kms_key.workload[0].arn : data.aws_kms_alias.workload[0].target_key_arn
 }
 
-output "inference_profile_arn" {
-  value = var.standalone ? aws_bedrock_inference_profile.app[0].arn : try(local.vended_profile.inference_profile_arn, "")
-}
-
 output "gateway_id" {
   value = var.standalone ? aws_bedrockagentcore_gateway.tools[0].gateway_id : var.gateway_id
 }
@@ -42,10 +38,6 @@ output "memory_id" {
   value = var.standalone ? aws_bedrockagentcore_memory.this[0].id : var.memory_id
 }
 
-output "profile_found" {
-  value = var.standalone || local.vended_profile != null
-}
-
 output "stand_ins" {
   description = "What this module built in place of the landing zone. Empty outside the sandbox."
   value = {
@@ -53,12 +45,11 @@ output "stand_ins" {
     gateway   = [for g in aws_bedrockagentcore_gateway.tools : g.name]
     engine    = [for e in aws_bedrockagentcore_policy_engine.tools : e.name]
     memory    = [for m in aws_bedrockagentcore_memory.this : m.name]
-    profile   = [for p in aws_bedrock_inference_profile.app : p.name]
     kms_alias = [for a in aws_kms_alias.workload : a.name]
   }
 }
 
 output "lookups" {
   description = "How many vended pieces were looked up rather than built."
-  value       = length(data.aws_kms_alias.workload) + length(data.aws_bedrock_inference_profiles.app)
+  value       = length(data.aws_kms_alias.workload)
 }

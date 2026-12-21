@@ -23,6 +23,16 @@ class Flags:
     def agent_on(self, agent: str) -> bool:
         return self.on("agents_enabled") and self.on(f"agent_{agent}_enabled")
 
+    def business_line_on(self, line: str) -> bool:
+        """Whether the agents work this business line (decision 0094). Missing flag: every line, as before."""
+        if "business_lines" not in self.values:
+            return True
+        return line in self.value("business_lines")
+
+    def haiku_closures(self) -> bool:
+        """Whether Haiku writes closures for likely false positives (decision 0095). Missing flag: off."""
+        return "haiku_closures" in self.values and self.on("haiku_closures")
+
     @classmethod
     def from_file(cls, path: Path) -> "Flags":
         return cls(json.loads(path.read_text())["values"])

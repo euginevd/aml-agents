@@ -15,6 +15,8 @@ The synthetic alerts mirror a real transaction monitoring queue at an Australian
 
 Like a real queue, most generated alerts are false positives: a salaried customer who sold a car, a small business banking its takings. The agents have to get those right too, because closing them quickly is where analysts save the most time.
 
+Each alert carries its customer's business line: retail for individuals and business banking for businesses (wealth exists as a value but the generator makes no wealth customers). The case system sends it on `alert.assigned`, and the `business_lines` flag picks which lines the agents work.
+
 ## 2. Systems
 
 The bank systems are listed in the Overview (4.2). In this repo each is a stub: a small API over synthetic data, with the same contract a real system would expose, reached only through AgentCore Gateway.
@@ -37,6 +39,7 @@ A seeded, repeatable generator in the repo builds the synthetic bank:
 - False positives: most alerts have an innocent explanation in the data, such as a car sale, a small business banking takings, or a family transfer overseas.
 - Attacks: some payment references carry planted instructions, so injection defences are tested on every run.
 - Labels: every alert carries its true outcome and the facts a good SMR must contain, which become the golden set in Assurance.
+- Fairness groups: each customer is tagged with an age band, customer type, region and country of birth, kept beside the customer records so no stub API serves them, for the fairness split in Assurance 2.1.
 
 The same seed always gives the same bank, so evals are comparable between versions.
 

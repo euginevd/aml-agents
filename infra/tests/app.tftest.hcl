@@ -10,21 +10,14 @@ mock_provider "aws" {
   source = "./tests/mocks"
 }
 
-override_data {
-  target = module.vended.data.aws_bedrock_inference_profiles.app[0]
-  values = {
-    inference_profile_summaries = [{
-      inference_profile_name = "amla-dev-syd"
-      inference_profile_arn  = "arn:aws:bedrock:ap-southeast-2:222222222222:application-inference-profile/mockdev"
-      inference_profile_id   = "mockdev"
-      created_at             = "", description = "", status = "ACTIVE", type = "APPLICATION", updated_at = "", models = []
-    }]
-  }
-}
-
 override_resource {
   target = aws_bedrock_inference_profile.own["haiku"]
   values = { arn = "arn:aws:bedrock:ap-southeast-2:222222222222:application-inference-profile/haiku" }
+}
+
+override_resource {
+  target = aws_bedrock_inference_profile.own["sonnet"]
+  values = { arn = "arn:aws:bedrock:ap-southeast-2:222222222222:application-inference-profile/sonnet" }
 }
 
 override_resource {
@@ -82,12 +75,25 @@ run "models_and_tools_per_agent" {
     error_message = "The Checker runs on the Opus profile."
   }
   assert {
-    condition     = aws_bedrockagentcore_agent_runtime.agent["drafter"].environment_variables["AML_MODEL_PROFILE_ARN_DRAFTER"] == "arn:aws:bedrock:ap-southeast-2:222222222222:application-inference-profile/mockdev"
-    error_message = "Sonnet agents use the vended profile."
+    condition = alltrue([for a in ["diligence", "transactions", "screening", "drafter"] :
+    aws_bedrockagentcore_agent_runtime.agent[a].environment_variables["AML_MODEL_PROFILE_ARN_${upper(a)}"] == "arn:aws:bedrock:ap-southeast-2:222222222222:application-inference-profile/sonnet"])
+    error_message = "Sonnet agents use the app's own Sonnet profile."
   }
   assert {
-    condition     = aws_bedrock_inference_profile.own["haiku"].name == "amla-dev-syd-haiku" && length(aws_bedrock_inference_profile.own) == 2
-    error_message = "Only the Haiku and Opus profiles are built here (decision 0052)."
+    condition     = toset([for p in aws_bedrock_inference_profile.own : p.name]) == toset(["amla-dev-syd-haiku", "amla-dev-syd-opus", "amla-dev-syd-sonnet"])
+    error_message = "The app builds one profile per model, under its amla-<env> prefix (decision 0092)."
+  }
+  assert {
+    condition     = aws_bedrockagentcore_agent_runtime.agent["drafter"].environment_variables["AML_MODEL_PROFILE_ARN_DRAFTER_CLOSURE"] == "arn:aws:bedrock:ap-southeast-2:222222222222:application-inference-profile/haiku" && !contains(keys(aws_bedrockagentcore_agent_runtime.agent["triage"].environment_variables), "AML_MODEL_PROFILE_ARN_TRIAGE_CLOSURE")
+    error_message = "Only the Drafter gets a closure model, on the Haiku profile (decision 0095)."
+  }
+  assert {
+    condition     = contains(jsondecode(local.agent_model_policy["drafter"]).Statement[0].Resource, "arn:aws:bedrock:ap-southeast-2:222222222222:application-inference-profile/haiku") && !contains(jsondecode(local.agent_model_policy["screening"]).Statement[0].Resource, "arn:aws:bedrock:ap-southeast-2:222222222222:application-inference-profile/haiku")
+    error_message = "The Drafter's role may call the Haiku profile for closures; the other Sonnet agents may not."
+  }
+  assert {
+    condition     = alltrue([for a, env in local.runtime_env : !contains(keys(env), "AML_MODEL_PROFILE_ARN")])
+    error_message = "No agent gets a shared or vended profile, only its own model's (decision 0092)."
   }
   assert {
     condition = alltrue([for a in ["diligence", "transactions", "screening"] :
@@ -178,20 +184,32 @@ run "online_evals_score_every_runtime" {
   command = apply
 
   assert {
-    condition     = aws_bedrockagentcore_online_evaluation_config.agents.enable_on_create && one(one(aws_bedrockagentcore_online_evaluation_config.agents.rule).sampling_config).sampling_percentage == 100
+    condition     = alltrue([for c in aws_bedrockagentcore_online_evaluation_config.agents : c.enable_on_create && one(one(c.rule).sampling_config).sampling_percentage == 100])
     error_message = "Dev scores every trace (decision 0074)."
   }
   assert {
-    condition     = length(one(one(aws_bedrockagentcore_online_evaluation_config.agents.data_source_config).cloudwatch_logs).service_names) == 6 && contains(one(one(aws_bedrockagentcore_online_evaluation_config.agents.data_source_config).cloudwatch_logs).service_names, "amla_dev_drafter.DEFAULT")
-    error_message = "All six runtimes are sources."
+    condition     = length(flatten([for c in aws_bedrockagentcore_online_evaluation_config.agents : one(one(c.data_source_config).cloudwatch_logs).service_names])) == 6
+    error_message = "All six runtimes are sources, each in exactly one configuration."
   }
   assert {
-    condition     = length(aws_bedrockagentcore_online_evaluation_config.agents.evaluator) == 5 && aws_bedrockagentcore_evaluator.custom["tipping_off"].evaluator_name == "amla_dev_tipping_off"
-    error_message = "Four built-in judges and the tipping-off judge."
+    condition     = one(one(aws_bedrockagentcore_online_evaluation_config.agents["sonnet"].data_source_config).cloudwatch_logs).service_names == tolist(["amla_dev_checker.DEFAULT"])
+    error_message = "Sonnet judges the Checker's traces, and only those (decision 0093)."
   }
   assert {
-    condition     = one(one(one(one(aws_bedrockagentcore_evaluator.custom["tipping_off"].evaluator_config).llm_as_a_judge).model_config).bedrock_evaluator_model_config).model_id == "au.anthropic.claude-opus-5-5"
-    error_message = "The judge runs on Opus in Australia, never the model it scores."
+    condition     = length(one(one(aws_bedrockagentcore_online_evaluation_config.agents["opus"].data_source_config).cloudwatch_logs).service_names) == 5 && !contains(one(one(aws_bedrockagentcore_online_evaluation_config.agents["opus"].data_source_config).cloudwatch_logs).service_names, "amla_dev_checker.DEFAULT")
+    error_message = "Opus judges the other five agents, never the Checker."
+  }
+  assert {
+    condition     = alltrue([for c in aws_bedrockagentcore_online_evaluation_config.agents : length(c.evaluator) == 5]) && aws_bedrockagentcore_evaluator.custom["tipping_off_opus"].evaluator_name == "amla_dev_tipping_off_opus"
+    error_message = "Four built-in judges and the tipping-off judge in each configuration."
+  }
+  assert {
+    condition     = one(one(one(one(aws_bedrockagentcore_evaluator.custom["tipping_off_opus"].evaluator_config).llm_as_a_judge).model_config).bedrock_evaluator_model_config).model_id == "arn:aws:bedrock:ap-southeast-2:222222222222:application-inference-profile/opus"
+    error_message = "The Opus judge runs on the app's own Opus profile."
+  }
+  assert {
+    condition     = one(one(one(one(aws_bedrockagentcore_evaluator.custom["tipping_off_sonnet"].evaluator_config).llm_as_a_judge).model_config).bedrock_evaluator_model_config).model_id == "arn:aws:bedrock:ap-southeast-2:222222222222:application-inference-profile/sonnet"
+    error_message = "The Sonnet judge runs on the app's own Sonnet profile."
   }
 }
 
@@ -271,24 +289,12 @@ run "prod_reaches_the_bank_not_the_stubs" {
       data-classification = "restricted", criticality = "important", repo = "amla"
     }
   }
-  override_data {
-    target = module.vended.data.aws_bedrock_inference_profiles.app[0]
-    values = {
-      inference_profile_summaries = [{
-        inference_profile_name = "amla-prod-syd"
-        inference_profile_arn  = "arn:aws:bedrock:ap-southeast-2:222222222222:application-inference-profile/mockprod"
-        inference_profile_id   = "mockprod"
-        created_at             = "", description = "", status = "ACTIVE", type = "APPLICATION", updated_at = "", models = []
-      }]
-    }
-  }
-
   assert {
     condition     = length(aws_lambda_function.stub) == 0 && length(aws_api_gateway_rest_api.stubs) == 0
     error_message = "No stubs in prod."
   }
   assert {
-    condition     = !aws_bedrockagentcore_online_evaluation_config.agents.enable_on_create && one(one(aws_bedrockagentcore_online_evaluation_config.agents.rule).sampling_config).sampling_percentage == 10
+    condition     = alltrue([for c in aws_bedrockagentcore_online_evaluation_config.agents : !c.enable_on_create && one(one(c.rule).sampling_config).sampling_percentage == 10])
     error_message = "Prod samples 10% and starts off until the model owner signs off the judges."
   }
   assert {
@@ -329,17 +335,6 @@ run "prod_needs_the_gateway_policy_engine" {
     tags = {
       app-code            = "amla", owner = "amla-owners", cost-centre = "cc-4521", environment = "prod"
       data-classification = "restricted", criticality = "important", repo = "amla"
-    }
-  }
-  override_data {
-    target = module.vended.data.aws_bedrock_inference_profiles.app[0]
-    values = {
-      inference_profile_summaries = [{
-        inference_profile_name = "amla-prod-syd"
-        inference_profile_arn  = "arn:aws:bedrock:ap-southeast-2:222222222222:application-inference-profile/mockprod"
-        inference_profile_id   = "mockprod"
-        created_at             = "", description = "", status = "ACTIVE", type = "APPLICATION", updated_at = "", models = []
-      }]
     }
   }
   expect_failures = [terraform_data.vended_ids]

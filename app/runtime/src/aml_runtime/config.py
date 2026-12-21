@@ -56,6 +56,12 @@ class AgentConfig:
     def prompt_hash(self) -> str:
         return hashlib.sha256(self.prompt.encode()).hexdigest()
 
+    @property
+    def closure_model(self) -> dict[str, Any] | None:
+        """The Drafter's second model, for closures of likely false positives (decision 0095); None for the rest."""
+        block: dict[str, Any] | None = self.raw.get("closure_model")
+        return block
+
     def produced_by(self, model_id: str | None = None) -> dict[str, str]:
         return {
             "agent": self.name,

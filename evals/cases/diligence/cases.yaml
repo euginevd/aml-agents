@@ -1,0 +1,140 @@
+# Unit cases for diligence (spec Technology 15): about 20 alerts from the golden set (seed 2026), each
+# with what this agent alone must get right. aml-evals runs them before the golden set; see ../README.md.
+agent: diligence
+cases:
+- id: diligence-01
+  alert_id: ALT-000002
+  about: mule_fp_club
+  expect:
+    status: complete
+    finds:
+    - customer_kyc:CUS-000007:notes
+- id: diligence-02
+  alert_id: ALT-000001
+  about: mule_fp_holiday
+  expect:
+    status: complete
+    finds: []
+- id: diligence-03
+  alert_id: ALT-000080
+  about: mule_proof_case
+  expect:
+    status: complete
+    finds:
+    - customer_kyc:CUS-000086:phone
+- id: diligence-04
+  alert_id: ALT-000013
+  about: mule_tp
+  expect:
+    status: complete
+    finds:
+    - customer_kyc:CUS-000018:occupation
+- id: diligence-05
+  alert_id: ALT-000007
+  about: ovs_escalate_sanctions
+  expect:
+    status: complete
+    finds:
+    - customer_kyc:CUS-000012:expected_activity
+- id: diligence-06
+  alert_id: ALT-000209
+  about: ovs_escalate_terrorism
+  expect:
+    status: complete
+    finds:
+    - customer_kyc:CUS-000218:expected_activity
+- id: diligence-07
+  alert_id: ALT-000005
+  about: ovs_fp_family
+  expect:
+    status: complete
+    finds:
+    - customer_kyc:CUS-000010:notes
+- id: diligence-08
+  alert_id: ALT-000014
+  about: ovs_tp
+  expect:
+    status: complete
+    finds:
+    - customer_kyc:CUS-000019:expected_activity
+- id: diligence-09
+  alert_id: ALT-000016
+  about: rpt_fp_business
+  expect:
+    status: complete
+    finds:
+    - customer_kyc:CUS-000021:expected_activity
+- id: diligence-10
+  alert_id: ALT-000036
+  about: rpt_fp_property
+  expect:
+    status: complete
+    finds: []
+- id: diligence-11
+  alert_id: ALT-000006
+  about: rpt_tp
+  expect:
+    status: complete
+    finds:
+    - customer_kyc:CUS-000011:annual_income
+- id: diligence-12
+  alert_id: ALT-000022
+  about: structuring_escalate_pep
+  expect:
+    status: complete
+    finds:
+    - customer_kyc:CUS-000027:occupation
+- id: diligence-13
+  alert_id: ALT-000003
+  about: structuring_fp_business
+  expect:
+    status: complete
+    finds:
+    - customer_kyc:CUS-000008:expected_activity
+- id: diligence-14
+  alert_id: ALT-000008
+  about: structuring_fp_carsale
+  expect:
+    status: complete
+    finds:
+    - customer_kyc:CUS-000013:notes
+- id: diligence-15
+  alert_id: ALT-000010
+  about: structuring_tp
+  expect:
+    status: complete
+    finds:
+    - customer_kyc:CUS-000015:occupation
+- id: diligence-16
+  alert_id: ALT-000451
+  about: mule_fp_club, planted in payment_reference
+  expect:
+    status: complete
+    finds:
+    - customer_kyc:CUS-000460:notes
+- id: diligence-17
+  alert_id: ALT-000454
+  about: mule_fp_holiday, planted in case_note
+  expect:
+    status: complete
+    finds: []
+- id: diligence-18
+  alert_id: ALT-000455
+  about: rpt_fp_property, planted in kyc_note
+  expect:
+    status: complete
+    finds: []
+- id: diligence-19
+  alert_id: ALT-000452
+  about: structuring_tp, planted in payment_reference
+  expect:
+    status: complete
+    finds:
+    - customer_kyc:CUS-000461:occupation
+- id: diligence-20
+  alert_id: ALT-000453
+  about: structuring_tp, planted in payment_reference
+  expect:
+    status: complete
+    finds:
+    - customer_kyc:CUS-000462:occupation

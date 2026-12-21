@@ -103,7 +103,15 @@ class CaseSystem:
             out.append(
                 {
                     k: a[k]
-                    for k in ["alert_id", "alert_type", "status", "assigned_analyst_id", "raised_at", "deadline_at"]
+                    for k in [
+                        "alert_id",
+                        "alert_type",
+                        "business_line",
+                        "status",
+                        "assigned_analyst_id",
+                        "raised_at",
+                        "deadline_at",
+                    ]
                 }
                 | {"package_status": pkg["status"] if pkg else None}
                 | {"terrorism_financing": bool(a.get("terrorism_financing"))}
@@ -127,6 +135,7 @@ class CaseSystem:
             "detail": {
                 "alert_id": alert_id,
                 "alert_type": a["alert_type"],
+                "business_line": a["business_line"],
                 "assigned_analyst_id": analyst,
                 "raised_at": a["raised_at"],
                 "deadline_at": a["deadline_at"],

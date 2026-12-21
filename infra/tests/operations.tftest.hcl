@@ -10,18 +10,6 @@ mock_provider "aws" {
   source = "./tests/mocks"
 }
 
-override_data {
-  target = module.vended.data.aws_bedrock_inference_profiles.app[0]
-  values = {
-    inference_profile_summaries = [{
-      inference_profile_name = "amla-prod-syd"
-      inference_profile_arn  = "arn:aws:bedrock:ap-southeast-2:222222222222:application-inference-profile/mockprod"
-      inference_profile_id   = "mockprod"
-      created_at             = "", description = "", status = "ACTIVE", type = "APPLICATION", updated_at = "", models = []
-    }]
-  }
-}
-
 variables {
   environment              = "prod"
   commit                   = "0123456789abcdef0123456789abcdef01234567"
@@ -134,7 +122,7 @@ run "every_lambda_traces_and_sits_in_the_vended_subnets" {
 
   assert {
     condition     = toset(keys(aws_iam_role_policy_attachment.traces)) == toset(["steps", "tools", "deadline"])
-    error_message = "Every Lambda role can write X-Ray traces (prod has no stubs)."
+    error_message = "Every Lambda role but the tripwire monitor's can write X-Ray traces (prod has no stubs)."
   }
   assert {
     condition     = one(aws_lambda_function.deadline.tracing_config).mode == "Active"
@@ -143,5 +131,44 @@ run "every_lambda_traces_and_sits_in_the_vended_subnets" {
   assert {
     condition     = toset(one(aws_lambda_function.deadline.vpc_config).subnet_ids) == toset(var.subnet_ids)
     error_message = "The deadline watch runs in the vended subnets."
+  }
+}
+
+# Tripwires (decision 0098): the monitor reads and pages, and can change nothing.
+run "tripwire_monitor_reads_and_pages_only" {
+  command = apply
+
+  assert {
+    condition = toset([
+      for a in flatten([for st in jsondecode(aws_iam_role_policy.tripwire.policy).Statement : st.Action]) : a
+      if !can(regex(":(Get|List|Describe|StartQuery$|StartConfigurationSession$)", a))
+    ]) == toset(["sns:Publish", "kms:Decrypt", "kms:GenerateDataKey", "logs:CreateLogStream", "logs:PutLogEvents"])
+    error_message = "Besides reads, the tripwire monitor may only publish its page, use the key for it, and write its own logs."
+  }
+  assert {
+    condition = alltrue([
+      for st in jsondecode(aws_iam_role_policy.tripwire.policy).Statement :
+      st.Resource == aws_sns_topic.alarms.arn if contains(st.Action, "sns:Publish")
+    ])
+    error_message = "The tripwire monitor publishes to the alarms topic only."
+  }
+  assert {
+    condition = alltrue([
+      for st in jsondecode(aws_iam_role_policy.tripwire.policy).Statement :
+      st.Resource == "${aws_cloudwatch_log_group.this["tripwire-monitor"].arn}:*" if contains(st.Action, "logs:PutLogEvents")
+    ])
+    error_message = "The tripwire monitor writes only its own log group."
+  }
+  assert {
+    condition     = !contains(values(aws_iam_role_policy_attachment.traces), module.role["tripwire"].name) && length(aws_lambda_function.tripwire.vpc_config) == 0
+    error_message = "No managed policy adds rights to the monitor's role: no X-Ray write, no network interfaces."
+  }
+  assert {
+    condition     = one(aws_lambda_function.tripwire.image_config).command[0] == "aml_workflow.metrics.tripwire_handler" && aws_cloudwatch_event_rule.tripwire.schedule_expression == "rate(1 hour)"
+    error_message = "The tripwire job runs hourly from the workflow image."
+  }
+  assert {
+    condition     = one(aws_lambda_function.tripwire.environment).variables.AML_ALARM_TOPIC_ARN == aws_sns_topic.alarms.arn && length(jsondecode(one(aws_lambda_function.tripwire.environment).variables.AML_GUARDRAILS)) == 6
+    error_message = "The tripwire job pages through the alarms topic and watches every agent's guardrail."
   }
 }

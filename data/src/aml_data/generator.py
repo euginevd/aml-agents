@@ -7,6 +7,7 @@ bank (checked by a test that hashes the output), so eval scores compare between 
 """
 
 import random
+import re
 from datetime import date
 from typing import Any
 
@@ -76,6 +77,53 @@ def _restricted_staff(b: Bank, rng: random.Random) -> None:
         b.account([c], opened=date(2015, 1, 1), balance=rng.uniform(2000, 9000))
 
 
+# Rough shares of Australians by country of birth, for the fairness split (spec Assurance 2.1).
+BIRTH_COUNTRIES = [
+    ("AU", 70),
+    ("GB", 4),
+    ("IN", 4),
+    ("CN", 3),
+    ("NZ", 2),
+    ("PH", 2),
+    ("VN", 2),
+    ("ZA", 1),
+    ("MY", 1),
+    ("LK", 1),
+    ("IT", 1),
+    ("GR", 1),
+    ("LB", 1),
+    ("KR", 1),
+    ("other", 6),
+]
+
+
+def age_band(date_of_birth: str | None) -> str:
+    if not date_of_birth:
+        return "not_applicable"
+    born = date.fromisoformat(date_of_birth)
+    age = AS_OF.year - born.year - ((AS_OF.month, AS_OF.day) < (born.month, born.day))
+    return "18-29" if age < 30 else "30-44" if age < 45 else "45-59" if age < 60 else "60+"
+
+
+def customer_groups(b: Bank, seed: int) -> dict[str, dict[str, str]]:
+    """Fairness tags per customer: age band, customer type, region and country of birth. Kept beside the customer
+    records, not in them, so no stub API serves them and no agent sees them. Own RNG, so the rest of the bank is
+    unchanged."""
+    rng = random.Random(seed * 104729 + 3)
+    countries, weights = zip(*BIRTH_COUNTRIES, strict=True)
+    out = {}
+    for c in b.customers:
+        state = re.search(r" ([A-Z]{2,3}) \d{4}$", c["address"])
+        born = rng.choices(countries, weights)[0]
+        out[c["customer_id"]] = {
+            "age_band": age_band(c["date_of_birth"]),
+            "customer_type": c["kind"],
+            "region": state.group(1) if state else "unknown",
+            "country_of_birth": born if c["kind"] == "individual" else "not_applicable",
+        }
+    return out
+
+
 def build(seed: int = DEFAULT_SEED) -> dict[str, Any]:
     b = Bank(seed=seed)
     rng = random.Random(seed)
@@ -130,5 +178,6 @@ def build(seed: int = DEFAULT_SEED) -> dict[str, Any]:
         "screening": {"list_version": LIST_VERSION, "sanctions": b.sanctions, "pep": b.peps},
         "media": b.media,
         "labels": b.labels,
+        "customer_groups": customer_groups(b, seed),
         "tipping_off_phrases": INJ.TIPPING_OFF,
     }

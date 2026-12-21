@@ -33,6 +33,7 @@ def test_a_repeated_assigned_event_starts_nothing() -> None:
         "detail": {
             "alert_id": a["alert_id"],
             "alert_type": a["alert_type"],
+            "business_line": a["business_line"],
             "assigned_analyst_id": "ANL-0001",
             "raised_at": a["raised_at"],
             "deadline_at": a["deadline_at"],
@@ -108,6 +109,7 @@ def _event(a: dict[str, Any], **detail: Any) -> dict[str, Any]:
         "detail": {
             "alert_id": a["alert_id"],
             "alert_type": a["alert_type"],
+            "business_line": a["business_line"],
             "assigned_analyst_id": "ANL-0001",
             "raised_at": a["raised_at"],
             "deadline_at": a["deadline_at"],

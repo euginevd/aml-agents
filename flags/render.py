@@ -24,6 +24,8 @@ def constraints(spec: dict[str, Any]) -> dict[str, Any]:
         return {"type": "number", "minimum": spec["minimum"], "maximum": spec["maximum"], "required": True}
     if spec["type"] == "enum":
         return {"type": "string", "enum": spec["values"], "required": True}
+    if spec["type"] == "list":
+        return {"type": "array", "elements": {"type": "string", "enum": spec["values"]}, "required": True}
     return {}
 
 
@@ -57,6 +59,8 @@ def validator(data: dict[str, Any]) -> dict[str, Any]:
             continue
         if spec["type"] == "enum":
             val: dict[str, Any] = {"type": "string", "enum": spec["values"]}
+        elif spec["type"] == "list":
+            val = {"type": "array", "items": {"type": "string", "enum": spec["values"]}, "uniqueItems": True}
         else:
             val = {"type": "number", "minimum": spec["minimum"], "maximum": spec["maximum"]}
         props[name] = {

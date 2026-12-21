@@ -12,7 +12,6 @@ locals {
   names = {
     boundary  = "${var.name}-boundary"
     gateway   = "${var.name}-syd-tools"
-    profile   = "${var.name}-syd"
     memory    = replace("${var.name}_syd_memory", "-", "_")
     engine    = replace("${var.name}_syd_tools_policy", "-", "_")
     kms_alias = "alias/${var.name}"
@@ -25,18 +24,7 @@ data "aws_kms_alias" "workload" {
   name  = local.names.kms_alias
 }
 
-# Application profiles have generated IDs, so the profile is found by name in the account's list.
-data "aws_bedrock_inference_profiles" "app" {
-  count = local.lz ? 1 : 0
-  type  = "APPLICATION"
-}
-
-locals {
-  vended_profile = local.lz ? one([
-    for p in data.aws_bedrock_inference_profiles.app[0].inference_profile_summaries : p
-    if p.inference_profile_name == local.names.profile
-  ]) : null
-}
+# Model profiles aren't vended: the app builds its own, one per model (decision 0092, infra/models.tf).
 
 # The provider has no data source for AgentCore gateways or memories, so the pipeline looks their IDs up by name
 # with the AWS CLI and passes them in (decision 0060). The root module checks it did.
@@ -109,15 +97,6 @@ resource "aws_kms_alias" "workload" {
   count         = var.standalone ? 1 : 0
   name          = local.names.kms_alias
   target_key_id = aws_kms_key.workload[0].key_id
-}
-
-resource "aws_bedrock_inference_profile" "app" {
-  count       = var.standalone ? 1 : 0
-  name        = local.names.profile
-  description = "Stand-in for the landing zone's application inference profile (sandbox only)"
-  model_source {
-    copy_from = "arn:aws:bedrock:${var.region}:${var.account_id}:inference-profile/${var.model_profile}"
-  }
 }
 
 resource "aws_bedrockagentcore_gateway" "tools" {

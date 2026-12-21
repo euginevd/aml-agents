@@ -1,5 +1,7 @@
 # 0052. Models and inference profiles
 
+> Superseded by [0092](0092-tenant-model-profiles.md): the app builds a profile for every model it uses, Sonnet included.
+
 ## Context
 
 The landing zone vends a single application inference profile on Sonnet 5.5; the spec wants three model families.

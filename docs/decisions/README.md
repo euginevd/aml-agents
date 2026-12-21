@@ -64,7 +64,7 @@ All records are dated 19 December 2026; a later record gives its date under its 
 | 0049 | [Run grants for the Gateway Lambda](0049-run-grants.md) | accepted | Tools | aml-agents team |
 | 0050 | [Guardrails profiles](0050-guardrails-profiles.md) | accepted | Security | security |
 | 0051 | [Tool shapes and results](0051-tool-shapes.md) | accepted | Tools | aml-agents team |
-| 0052 | [Models and inference profiles](0052-model-profiles.md) | accepted | Agents | aml-agents team |
+| 0052 | [Models and inference profiles](0052-model-profiles.md) | superseded | Agents | aml-agents team |
 | 0053 | [Agent harness](0053-agent-harness.md) | accepted | Agents | aml-agents team |
 | 0054 | [Screening match strength](0054-match-strength.md) | accepted | Tools | aml-agents team |
 | 0055 | [Workflow shape](0055-workflow-shape.md) | accepted | Workflow | aml-agents team |
@@ -104,6 +104,14 @@ All records are dated 19 December 2026; a later record gives its date under its 
 | 0089 | [Criteria first, three tries](0089-criteria-first-three-tries.md) | accepted | Assurance | aml-agents team |
 | 0090 | [Drill records](0090-drill-records.md) | accepted | Operations | aml-agents team |
 | 0091 | [Evidence pack per release](0091-evidence-pack.md) | accepted | Assurance | aml-agents team |
+| 0092 | [Tenants own their model profiles](0092-tenant-model-profiles.md) | accepted | Platform | aml-agents team |
+| 0093 | [Judge model per agent](0093-judge-model-per-agent.md) | accepted | Assurance | aml-agents team |
+| 0094 | [Business-line and Haiku-closure flags](0094-business-lines-and-haiku-closures-flags.md) | accepted | Operations | aml-agents team |
+| 0095 | [Retail pilot with Haiku closures](0095-retail-pilot-with-haiku-closures.md) | accepted | Agents | aml-agents team |
+| 0096 | [Fairness bar](0096-fairness-bar.md) | accepted | Assurance | aml-agents team |
+| 0097 | [Docs layout follows the spec's tabs](0097-docs-follow-the-tabs.md) | accepted | Delivery | aml-agents team |
+| 0098 | [Tripwires](0098-tripwires.md) | accepted | Operations | aml-agents team |
+| 0099 | [Code owners by team in a real rollout](0099-code-owners.md) | accepted | Delivery | aml-agents team |
 
 ## AgentCore building blocks
 

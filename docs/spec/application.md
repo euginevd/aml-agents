@@ -1,4 +1,4 @@
-# Agents
+# Application
 
 Which agents there are, how they're orchestrated, the tools each can use, and where a human signs off.
 
@@ -35,11 +35,11 @@ Only the three investigators loop through tools; the rest are single model calls
 
 | Agent | Bank term | Job | Reads | Writes | Never |
 | --- | --- | --- | --- | --- | --- |
-| Triage | Alert triage | Names the typology (structuring, money mule, rapid pass-through, high-risk overseas transfer) and sets the evidence plan | Alert, customer summary | Typology and plan | Closes an alert or skips a step |
+| Triage | Alert triage | Names the typology (structuring, money mule, rapid pass-through, high-risk overseas transfer), gives a first read (likely\_false\_positive or needs\_review) and sets the evidence plan | Alert, customer summary | Typology, assessment and plan | Closes an alert or skips a step |
 | Diligence | Customer due diligence (CDD) | KYC record, risk rating, expected behaviour, related parties | Customer and KYC records, read only | CDD findings | Sees customers outside the alert |
 | Transactions | Transaction analysis | Patterns, counterparties and money flows against the customer's profile; deterministic tools do the maths | Core banking transactions, read only | Analysis findings | Changes or moves money |
 | Screening | Sanctions and PEP screening | Sanctions, politically exposed persons (PEPs) and adverse media | Screening services, read only | Screening findings | Calls the web directly |
-| Drafter | SMR drafting | Recommends lodge, close or escalate, then writes the SMR narrative or, for a close, a closure rationale, citing the evidence | Validated findings only | Draft SMR | Sees raw payment text or calls the case system |
+| Drafter | SMR drafting | Recommends lodge, close or escalate, then writes the SMR narrative or, for a close, a closure rationale, citing the evidence. On Haiku when haiku\_closures is on and Triage read the alert as a likely false positive (decision 0095) | Validated findings only | Draft SMR | Sees raw payment text or calls the case system |
 | Checker | Quality assurance (QA) | The checker in maker-checker: every fact against source, completeness, tipping-off risk | Draft, findings, source records | Pass or fail, with reasons | Edits the draft itself |
 
 No agent can call another directly; only the workflow passes work between them.

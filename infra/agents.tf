@@ -42,7 +42,7 @@ locals {
         Sid       = "InvokeOwnProfileWithGuardrail"
         Effect    = "Allow"
         Action    = local.model_actions
-        Resource  = [local.profile_for[a], "arn:aws:bedrock:*::foundation-model/*", "arn:aws:bedrock:*:*:inference-profile/au.*"]
+        Resource  = concat(local.profiles_of[a], ["arn:aws:bedrock:*::foundation-model/*", "arn:aws:bedrock:*:*:inference-profile/au.*"])
         Condition = { StringEquals = { "bedrock:GuardrailIdentifier" = local.guardrail_ref[a] } }
       },
       {
@@ -66,20 +66,20 @@ locals {
         AML_AGENT                           = a
         AML_ENVIRONMENT                     = var.environment
         AML_MODEL                           = "bedrock"
-        AML_MODEL_PROFILE_ARN               = module.vended.inference_profile_arn
         "AML_MODEL_PROFILE_ARN_${upper(a)}" = local.profile_for[a]
         "AML_GUARDRAIL_ID_${upper(a)}"      = aws_bedrock_guardrail.agent[a].guardrail_id
         "AML_GUARDRAIL_VERSION_${upper(a)}" = aws_bedrock_guardrail_version.agent[a].version
         AML_WORKLOAD_IDENTITY               = aws_bedrockagentcore_workload_identity.agent[a].name
         AML_PROMPT_ARN                      = aws_bedrockagent_prompt.agent[a].arn
       },
+      contains(keys(local.closure_profile_for), a) ? { "AML_MODEL_PROFILE_ARN_${upper(a)}_CLOSURE" = local.closure_profile_for[a] } : {},
       contains(local.investigators, a) ? { AML_GATEWAY_URL = module.vended.gateway_url } : {},
     )
   }
 }
 
 # What a runtime needs beyond its role's model and tool policy: its image, its logs and traces, its
-# guardrail, the app's own Haiku and Opus profiles, and the key.
+# guardrail and the key. Its model policy above names the app's own profile for its model (decision 0092).
 resource "aws_iam_role_policy" "agent_runtime" {
   for_each = toset(local.agents)
   name     = "${local.name}-runtime"
