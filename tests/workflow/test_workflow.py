@@ -1,5 +1,5 @@
 """The real Step Functions definition, run locally against the stubs: the happy path and every failure path
-(spec Agents 9 and 10). Whatever fails, the alert reaches the analyst with a banner."""
+(spec Application 9 and 10). Whatever fails, the alert reaches the analyst with a banner."""
 
 import json
 from collections.abc import AsyncIterable

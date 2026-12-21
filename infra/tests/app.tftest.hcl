@@ -226,7 +226,7 @@ run "workflow_wired_to_its_steps" {
   }
   assert {
     condition     = jsondecode(aws_cloudwatch_event_rule.assigned.event_pattern)["detail-type"] == ["alert.assigned"]
-    error_message = "Runs start from alert.assigned (spec Platform 11)."
+    error_message = "Runs start from alert.assigned (spec Technology 11)."
   }
   assert {
     condition     = length(jsondecode(aws_cloudwatch_event_rule.assigned.event_pattern).detail.alert_type) == 4

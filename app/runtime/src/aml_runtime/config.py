@@ -1,5 +1,5 @@
 """agent.yaml and prompt.md for one agent. The prompt's hash is pinned in agent.yaml, so a prompt change that
-doesn't bump the prompt version fails the tests (spec Agents 5: a prompt change is a pull request)."""
+doesn't bump the prompt version fails the tests (spec Application 5: a prompt change is a pull request)."""
 
 import hashlib
 import os

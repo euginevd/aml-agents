@@ -1,4 +1,4 @@
-# Runtime flags in AppConfig (spec Platform 6, decisions 0035 and 0036). flags/<env>.json is the hosted
+# Runtime flags in AppConfig (spec Technology 6, decisions 0035 and 0036). flags/<env>.json is the hosted
 # configuration and flags/validator.schema.json rejects anything outside the allowed ranges. Flag changes deploy
 # all at once, so the kill switch takes effect on the next step of every run.
 

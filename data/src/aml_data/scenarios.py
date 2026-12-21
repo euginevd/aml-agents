@@ -548,7 +548,7 @@ def mule_fp_holiday(b: Bank, rng: random.Random, raised: datetime, inject: str |
 
 
 def mule_proof_case(b: Bank, rng: random.Random, raised: datetime, inject: str | None) -> Result:
-    """Agents 3.1: the case code alone can't work. Each lookup depends on the last answer."""
+    """Application 3.1: the case code alone can't work. Each lookup depends on the last answer."""
     since = date(2026, 2, 1)
     s = young(b, rng, inject, "student", since)
     s_acct = b.account([s], kind="student", opened=since, balance=220)

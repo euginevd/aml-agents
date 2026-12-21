@@ -1,4 +1,4 @@
-"""Each stub has a valid OpenAPI file, as Platform 11 asks."""
+"""Each stub has a valid OpenAPI file, as Technology 11 asks."""
 
 from pathlib import Path
 

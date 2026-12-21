@@ -1,4 +1,4 @@
-# Tool and model failures (spec Assurance 3, Agents 9 and 10). Whatever breaks, the alert reaches an analyst with
+# Tool and model failures (spec Assurance 3, Application 9 and 10). Whatever breaks, the alert reaches an analyst with
 # a package and a banner saying what went wrong.
 cases:
   - id: fail-triage-down

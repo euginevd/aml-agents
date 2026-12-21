@@ -1,4 +1,4 @@
-"""Transaction maths as plain code, so no model ever adds up money (spec Agents 2 and 7).
+"""Transaction maths as plain code, so no model ever adds up money (spec Application 2 and 7).
 
 Every number these return can be traced to the transaction IDs listed with it, which is what lets the Checker
 match an amount in a draft back to the records.

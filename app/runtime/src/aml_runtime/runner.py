@@ -158,7 +158,7 @@ def single_call(
     check: Callable[[dict[str, Any]], list[str]] | None = None,
     token_cap: int | None = None,
 ) -> tuple[dict[str, Any], Usage]:
-    """One model call, plus one more if the answer fails its checks (Agents 9). Raises OutputFailed after that."""
+    """One model call, plus one more if the answer fails its checks (Application 9). Raises OutputFailed after that."""
     cap = cfg.tokens_per_alert if token_cap is None else token_cap  # an explicit 0 means no model call
     capped = CappedModel(model, token_cap=_capped(cap), max_calls=2)
     agent = Agent(model=capped, system_prompt=cfg.prompt, callback_handler=None, name=cfg.name)

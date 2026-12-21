@@ -1,4 +1,4 @@
-"""Triage: names the typology and sets the evidence plan. A single model call with retrieval (spec Agents 3)."""
+"""Triage: names the typology and sets the evidence plan. A single model call with retrieval (spec Application 3)."""
 
 from typing import Any
 

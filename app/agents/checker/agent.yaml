@@ -1,5 +1,5 @@
 # checker: Checks the draft: code matches facts and citations, the model judges completeness, tipping-off and consistency.
-# Changing anything here, or prompt.md, is a pull request that runs the golden set (spec Agents 5).
+# Changing anything here, or prompt.md, is a pull request that runs the golden set (spec Application 5).
 name: checker
 version: 0.1.0
 owner: Model owner

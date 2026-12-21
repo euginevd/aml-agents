@@ -1,5 +1,5 @@
 """Checker: code matches every fact and citation, then one model call judges completeness, tipping-off risk and
-consistency. Uses a different model from the Drafter, so it isn't marking its own work (spec Agents 3)."""
+consistency. Uses a different model from the Drafter, so it isn't marking its own work (spec Application 3)."""
 
 from typing import Any
 

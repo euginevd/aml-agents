@@ -1,4 +1,4 @@
-"""The harness every agent runs in (spec Agents 4 and 9).
+"""The harness every agent runs in (spec Application 4 and 9).
 
 An agent is its prompt.md, agent.yaml and a little Strands code. This package loads the config, builds the model
 (Bedrock on the app's inference profile with the agent's guardrail, or the local model double), enforces the step

@@ -1,4 +1,4 @@
-# Runtime flags (spec Platform 6 and 13). The source of truth: flags/render.py builds one AppConfig
+# Runtime flags (spec Technology 6 and 13). The source of truth: flags/render.py builds one AppConfig
 # feature-flag file per environment from this, and a test fails if they drift.
 #
 # Each flag has a type (boolean, number, one of a set, or a list from a set), a default, a range or allowed values,

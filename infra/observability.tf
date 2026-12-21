@@ -466,7 +466,7 @@ resource "aws_cloudwatch_dashboard" "this" {
   })
 }
 
-# Every Lambda here traces to X-Ray (spec Platform 9), which needs write access on its role. -------------------------
+# Every Lambda here traces to X-Ray (spec Technology 9), which needs write access on its role. -------------------------
 locals {
   lambda_roles = merge(
     { steps = module.role["steps"].name, tools = module.role["tools"].name, deadline = module.role["deadline"].name },

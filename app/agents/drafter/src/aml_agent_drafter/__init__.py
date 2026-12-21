@@ -1,5 +1,5 @@
 """Drafter: recommends lodge, close or escalate and writes the SMR narrative or closure rationale from validated
-findings only. A single model call with retrieval (spec Agents 3)."""
+findings only. A single model call with retrieval (spec Application 3)."""
 
 from typing import Any
 

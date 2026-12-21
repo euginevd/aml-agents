@@ -1,6 +1,6 @@
 """The workflow's Lambda steps. Each takes the small state Step Functions passes and returns the next state;
 documents go to the run store. Whatever fails, the alert reaches the analyst with a banner saying what's missing
-(spec Agents 9)."""
+(spec Application 9)."""
 
 import uuid
 from collections.abc import Callable
@@ -206,7 +206,7 @@ def intake(deps: Deps, params: dict[str, Any]) -> dict[str, Any]:
         reasons.append("The agents don't work this business line yet: work this alert by hand.")
     elif not flags.on("agent_triage_enabled"):
         reasons.append("Triage is switched off: work this alert by hand.")
-    # The task token waits until one day after the SMR deadline (Agents 10). An alert that arrives later than that
+    # The task token waits until one day after the SMR deadline (Application 10). An alert that arrives later than that
     # still gives the analyst a day: the report is late either way, and a shorter wait would end the run before
     # anyone could act on it (decision 0085).
     wait = max(int((deadline + timedelta(days=1) - now).total_seconds()), LATE_WAIT_SECONDS)
@@ -333,7 +333,7 @@ def investigate(deps: Deps, params: dict[str, Any]) -> dict[str, Any]:
     except AgentOutputFailed as e:
         doc, usage = _not_done(run, agent, rnd, plan, f"output failed its checks twice: {e}"[:300], "failed"), e.usage
     finally:
-        # The grant ends with the step (Agents 6); the table's TTL is only the backstop.
+        # The grant ends with the step (Application 6); the table's TTL is only the backstop.
         deps.grants.delete(grant_id)
     deps.store.put(key, doc)
     return {"agent": agent, "status": doc["status"], "leads": doc["leads"], "usage": usage}

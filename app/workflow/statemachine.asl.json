@@ -1,5 +1,5 @@
 {
-  "Comment": "aml-agents: every alert takes the same path and ends with an analyst (spec Agents 1). Each Task is a Lambda step in app/workflow/src/aml_workflow/steps.py.",
+  "Comment": "aml-agents: every alert takes the same path and ends with an analyst (spec Application 1). Each Task is a Lambda step in app/workflow/src/aml_workflow/steps.py.",
   "StartAt": "Intake",
   "States": {
     "Intake": {

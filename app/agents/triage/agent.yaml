@@ -1,5 +1,5 @@
 # triage: Names the typology and sets the evidence plan. Single model call with retrieval.
-# Changing anything here, or prompt.md, is a pull request that runs the golden set (spec Agents 5).
+# Changing anything here, or prompt.md, is a pull request that runs the golden set (spec Application 5).
 name: triage
 version: 0.1.0
 owner: Model owner

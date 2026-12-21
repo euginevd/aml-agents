@@ -1,4 +1,4 @@
-"""The Checker's code checks (spec Agents 3: code matches every amount and date against source).
+"""The Checker's code checks (spec Application 3: code matches every amount and date against source).
 
 - citation: every factual sentence cites findings that exist and whose source matched its record.
 - fact_match: every amount and date in a factual sentence appears in a cited finding's source record, or is the

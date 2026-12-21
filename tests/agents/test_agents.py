@@ -45,7 +45,7 @@ CHECKS = [{"id": "profile", "description": "x"}]
 
 
 def test_proof_case_end_to_end(bank: Bank, assigned: Callable[..., dict[str, Any]]) -> None:
-    """Spec Agents 3.1: each answer decides the next lookup, and the ring surfaces by round 3."""
+    """Spec Application 3.1: each answer decides the next lookup, and the ring surfaces by round 3."""
     pc = assigned("mule_proof_case")
     r = harness.work(bank, pc["alert_id"])
     for doc in [r["plan"], *r["findings"], r["draft"], r["verdict"]]:

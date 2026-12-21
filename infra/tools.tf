@@ -1,4 +1,4 @@
-# The tools behind the vended Gateway (spec Platform 11): one Lambda target, inside the VPC, serving every agent
+# The tools behind the vended Gateway (spec Technology 11): one Lambda target, inside the VPC, serving every agent
 # tool. The Gateway calls it with its vended role; the Lambda checks the run grant and Cedar on every call
 # (decision 0049) and reaches the bank's systems, or the stubs, over HTTPS.
 

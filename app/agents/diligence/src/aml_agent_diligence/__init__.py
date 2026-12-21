@@ -1,4 +1,4 @@
-"""Diligence: an investigator, an agent with tools that loops until its checks are covered (spec Agents 2 and 3)."""
+"""Diligence: an investigator, a tool-using agent that loops until its checks are covered (spec Application 2 and 3)."""
 
 from typing import Any
 
