@@ -31,6 +31,10 @@ class AlertTypeOff(Exception):
     pass
 
 
+class BusinessLineOff(Exception):
+    pass
+
+
 class TimeBudgetExceeded(Exception):
     pass
 
@@ -122,6 +126,8 @@ def guard(deps: Deps, state: dict[str, Any], agent: str | None = None) -> Flags:
         raise KillSwitchOn("the agents were switched off")
     if not flags.on(f"alert_type_{state['run']['alert_type']}_enabled"):
         raise AlertTypeOff(f"the agents were switched off for {state['run']['alert_type']} alerts")
+    if not flags.business_line_on(state["run"]["business_line"]):
+        raise BusinessLineOff(f"the agents were switched off for the {state['run']['business_line']} business line")
     if deps.now() > _parse(state["run"]["budget_until"]):
         raise TimeBudgetExceeded(f"past the {state['run']['minutes_per_alert']}-minute budget")
     return flags
@@ -174,6 +180,7 @@ def intake(deps: Deps, params: dict[str, Any]) -> dict[str, Any]:
     run = {
         "alert_id": d["alert_id"],
         "alert_type": d["alert_type"],
+        "business_line": d["business_line"],
         "analyst_id": d["assigned_analyst_id"],
         "raised_at": d["raised_at"],
         "deadline_at": d["deadline_at"],
@@ -195,6 +202,8 @@ def intake(deps: Deps, params: dict[str, Any]) -> dict[str, Any]:
         reasons.append("The agents are switched off: work this alert by hand.")
     elif not flags.on(f"alert_type_{d['alert_type']}_enabled"):
         reasons.append("The agents don't work this alert type yet: work this alert by hand.")
+    elif not flags.business_line_on(d["business_line"]):
+        reasons.append("The agents don't work this business line yet: work this alert by hand.")
     elif not flags.on("agent_triage_enabled"):
         reasons.append("Triage is switched off: work this alert by hand.")
     # The task token waits until one day after the SMR deadline (Agents 10). An alert that arrives later than that
@@ -393,10 +402,14 @@ def draft(deps: Deps, state: dict[str, Any]) -> dict[str, Any]:
     guidance = []
     if flags.on("knowledge_base"):
         guidance = _tool(deps, state, "policy_search", {"query": "AUSTRAC narrative grounds for suspicion"})["passages"]
+    # Haiku writes the closure when Triage reads the alert as a likely false positive and the flag is on (decision
+    # 0095). It's the same Drafter, prompt and schema on a smaller model, and the Checker still checks it.
+    closure = flags.haiku_closures() and plan.get("assessment") == "likely_false_positive"
     payload = {
         "agent": "drafter",
         "trace_id": state["run"]["trace_id"],
         "token_budget": token_budget(state, "drafter"),
+        "model": "closure" if closure else "default",
         "input": {
             "alert_id": state["run"]["alert_id"],
             "plan": plan,
@@ -412,7 +425,7 @@ def draft(deps: Deps, state: dict[str, Any]) -> dict[str, Any]:
         failed = {"draft_failed": True, "draft_reason": f"The Drafter's output failed its checks: {e}"[:300]}
         return _add_usage(state | failed, "drafter", e.usage)
     deps.store.put(_key(state, f"draft-{attempt}.json"), res["output"])
-    return _add_usage(state | {"draft_failed": False}, "drafter", res["usage"])
+    return _add_usage(state | {"draft_failed": False, "draft_model": payload["model"]}, "drafter", res["usage"])
 
 
 def check(deps: Deps, state: dict[str, Any]) -> dict[str, Any]:
@@ -463,6 +476,8 @@ def package(deps: Deps, state: dict[str, Any]) -> dict[str, Any]:
         raise KillSwitchOn("the agents were switched off")
     if not flags.on(f"alert_type_{run['alert_type']}_enabled"):
         raise AlertTypeOff(f"the agents were switched off for {run['alert_type']} alerts")
+    if not flags.business_line_on(run["business_line"]):
+        raise BusinessLineOff(f"the agents were switched off for the {run['business_line']} business line")
     if deps.setup:
         deps.emit(metrics.setup_checked(deps.environment, deps.setup, flags.values, deps.now().date().isoformat()))
     plan = deps.store.get(_key(state, "plan.json"))
@@ -562,6 +577,7 @@ def manual(deps: Deps, state: dict[str, Any]) -> dict[str, Any]:
         why = {
             "KillSwitchOn": "The agents were switched off during the run",
             "AlertTypeOff": "The agents were switched off for this alert type during the run",
+            "BusinessLineOff": "The agents were switched off for this business line during the run",
             "TimeBudgetExceeded": "The agents ran out of time",
             "ReadTimeoutError": "The agents ran out of time",
             "ModelUnavailable": "The model or AgentCore was unavailable",

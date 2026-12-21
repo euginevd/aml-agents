@@ -4,12 +4,13 @@
   "title": "Evidence plan",
   "description": "Triage to the investigators: the typology and the checks each investigator must cover.",
   "type": "object",
-  "required": ["schema", "alert_id", "typology", "confidence", "rationale", "checks", "produced_by"],
+  "required": ["schema", "alert_id", "typology", "assessment", "confidence", "rationale", "checks", "produced_by"],
   "additionalProperties": false,
   "properties": {
     "schema": {"const": "plan.v1"},
     "alert_id": {"$ref": "common.v1.json#/$defs/alert_id"},
     "typology": {"$ref": "common.v1.json#/$defs/typology"},
+    "assessment": {"enum": ["likely_false_positive", "needs_review"], "description": "Triage's first read. likely_false_positive lets Haiku write the closure when haiku_closures is on; it never closes anything (decision 0095)"},
     "confidence": {"$ref": "common.v1.json#/$defs/confidence"},
     "rationale": {"type": "string", "minLength": 1, "maxLength": 1000},
     "checks": {

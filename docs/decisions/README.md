@@ -107,6 +107,7 @@ All records are dated 19 December 2026; a later record gives its date under its 
 | 0092 | [Tenants own their model profiles](0092-tenant-model-profiles.md) | accepted | Platform | aml-agents team |
 | 0093 | [Judge model per agent](0093-judge-model-per-agent.md) | accepted | Assurance | aml-agents team |
 | 0094 | [Business-line and Haiku-closure flags](0094-business-lines-and-haiku-closures-flags.md) | accepted | Operations | aml-agents team |
+| 0095 | [Retail pilot with Haiku closures](0095-retail-pilot-with-haiku-closures.md) | accepted | Agents | aml-agents team |
 
 ## AgentCore building blocks
 

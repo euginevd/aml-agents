@@ -15,6 +15,7 @@ def plan() -> dict[str, Any]:
         "schema": "plan.v1",
         "alert_id": "ALT-000123",
         "typology": "structuring",
+        "assessment": "needs_review",
         "confidence": 0.8,
         "rationale": "Three cash deposits just under $10,000 at different branches in one week.",
         "checks": {
@@ -144,6 +145,7 @@ def intake_event() -> dict[str, Any]:
         "detail": {
             "alert_id": "ALT-000123",
             "alert_type": "structuring",
+            "business_line": "retail",
             "assigned_analyst_id": "ANL-0001",
             "raised_at": "2026-11-05T01:00:00Z",
             "deadline_at": "2026-11-10T01:00:00Z",

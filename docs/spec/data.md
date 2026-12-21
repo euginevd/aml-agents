@@ -15,6 +15,8 @@ The synthetic alerts mirror a real transaction monitoring queue at an Australian
 
 Like a real queue, most generated alerts are false positives: a salaried customer who sold a car, a small business banking its takings. The agents have to get those right too, because closing them quickly is where analysts save the most time.
 
+Each alert carries its customer's business line: retail for individuals and business banking for businesses (wealth exists as a value but the generator makes no wealth customers). The case system sends it on `alert.assigned`, and the `business_lines` flag picks which lines the agents work.
+
 ## 2. Systems
 
 The bank systems are listed in the Overview (4.2). In this repo each is a stub: a small API over synthetic data, with the same contract a real system would expose, reached only through AgentCore Gateway.

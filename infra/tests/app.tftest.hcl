@@ -84,6 +84,14 @@ run "models_and_tools_per_agent" {
     error_message = "The app builds one profile per model, under its amla-<env> prefix (decision 0092)."
   }
   assert {
+    condition     = aws_bedrockagentcore_agent_runtime.agent["drafter"].environment_variables["AML_MODEL_PROFILE_ARN_DRAFTER_CLOSURE"] == "arn:aws:bedrock:ap-southeast-2:222222222222:application-inference-profile/haiku" && !contains(keys(aws_bedrockagentcore_agent_runtime.agent["triage"].environment_variables), "AML_MODEL_PROFILE_ARN_TRIAGE_CLOSURE")
+    error_message = "Only the Drafter gets a closure model, on the Haiku profile (decision 0095)."
+  }
+  assert {
+    condition     = contains(jsondecode(local.agent_model_policy["drafter"]).Statement[0].Resource, "arn:aws:bedrock:ap-southeast-2:222222222222:application-inference-profile/haiku") && !contains(jsondecode(local.agent_model_policy["screening"]).Statement[0].Resource, "arn:aws:bedrock:ap-southeast-2:222222222222:application-inference-profile/haiku")
+    error_message = "The Drafter's role may call the Haiku profile for closures; the other Sonnet agents may not."
+  }
+  assert {
     condition     = alltrue([for a, env in local.runtime_env : !contains(keys(env), "AML_MODEL_PROFILE_ARN")])
     error_message = "No agent gets a shared or vended profile, only its own model's (decision 0092)."
   }

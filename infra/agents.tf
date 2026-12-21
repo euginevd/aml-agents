@@ -42,7 +42,7 @@ locals {
         Sid       = "InvokeOwnProfileWithGuardrail"
         Effect    = "Allow"
         Action    = local.model_actions
-        Resource  = [local.profile_for[a], "arn:aws:bedrock:*::foundation-model/*", "arn:aws:bedrock:*:*:inference-profile/au.*"]
+        Resource  = concat(local.profiles_of[a], ["arn:aws:bedrock:*::foundation-model/*", "arn:aws:bedrock:*:*:inference-profile/au.*"])
         Condition = { StringEquals = { "bedrock:GuardrailIdentifier" = local.guardrail_ref[a] } }
       },
       {
@@ -72,6 +72,7 @@ locals {
         AML_WORKLOAD_IDENTITY               = aws_bedrockagentcore_workload_identity.agent[a].name
         AML_PROMPT_ARN                      = aws_bedrockagent_prompt.agent[a].arn
       },
+      contains(keys(local.closure_profile_for), a) ? { "AML_MODEL_PROFILE_ARN_${upper(a)}_CLOSURE" = local.closure_profile_for[a] } : {},
       contains(local.investigators, a) ? { AML_GATEWAY_URL = module.vended.gateway_url } : {},
     )
   }

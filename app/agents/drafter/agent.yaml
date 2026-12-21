@@ -9,11 +9,18 @@ model:
   id: au.anthropic.claude-sonnet-5-5
   temperature: 0.2
   max_tokens: 8192
+# Haiku writes the closure for alerts Triage reads as likely_false_positive, when the haiku_closures flag is on
+# (decision 0095). Same prompt, schema and Checker; only the model changes.
+closure_model:
+  family: haiku
+  id: au.anthropic.claude-haiku-5-5
+  temperature: 0.2
+  max_tokens: 8192
 prompt:
   file: prompt.md
   # Bump the version when the prompt changes; the pipeline publishes it to Prompt Management under this number.
-  version: "2"
-  sha256: b507d7f003a2c7fab0a8bbb4ff7439cfe9189a31f929729a738dc02245b8389a
+  version: "3"
+  sha256: b6e6fb347a04c6568a62c80e4240b1c13dfc03e5c355851139fecf0ab71f4c6f
 tools: []
 limits:
   tokens_per_alert: 60000

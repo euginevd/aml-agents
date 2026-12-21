@@ -24,6 +24,7 @@ def run(
             "schema": "plan.v1",
             "alert_id": alert["alert_id"],
             "typology": raw.get("typology"),
+            "assessment": raw.get("assessment"),
             "confidence": raw.get("confidence"),
             "rationale": raw.get("rationale"),
             "checks": raw.get("checks"),

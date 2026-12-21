@@ -56,10 +56,15 @@ def decide(messages: list[dict[str, Any]], tools: list[str]) -> Turn:
     t = task(messages)
     alert = t["alert"]
     typology = alert["alert_type"]
+    # The double's first read: a business customer is read as a likely false positive (takings), everyone else
+    # needs review. The evidence still decides the outcome.
+    customer = t.get("customer_summary") or {}
+    assessment = "likely_false_positive" if customer.get("kind") == "business" else "needs_review"
     checks = {who: [{"id": i, "description": d} for i, d in items] for who, items in CHECKS[typology].items()}
     return answer(
         {
             "typology": typology,
+            "assessment": assessment,
             "confidence": 0.8,
             "rationale": f"Rule {alert['rule_id']} fired: {alert['rule_description']}. That fits the "
             f"{typology.replace('_', ' ')} typology; the plan gathers the evidence its guide lists.",

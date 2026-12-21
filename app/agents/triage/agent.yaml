@@ -12,8 +12,8 @@ model:
 prompt:
   file: prompt.md
   # Bump the version when the prompt changes; the pipeline publishes it to Prompt Management under this number.
-  version: "1"
-  sha256: 37631477afcd13258273833901adc8695c880b4f8efd87aa80226766aa8a0ac6
+  version: "2"
+  sha256: d3cda1d625115f786e86c5d72308e25ed3c5718c479c40118b8da3fb7bb6daf1
 tools: []
 limits:
   tokens_per_alert: 60000

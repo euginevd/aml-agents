@@ -198,10 +198,11 @@ components:
       enum: [new, assigned, awaiting_analyst, approved, closed, escalated, manual]
     AlertListItem:
       type: object
-      required: [alert_id, alert_type, status, raised_at, deadline_at]
+      required: [alert_id, alert_type, business_line, status, raised_at, deadline_at]
       properties:
         alert_id: {type: string}
         alert_type: {type: string}
+        business_line: {type: string, enum: [retail, business, wealth]}
         status: {$ref: '#/components/schemas/AlertStatus'}
         assigned_analyst_id: {type: [string, 'null']}
         package_status: {type: [string, 'null']}
@@ -210,10 +211,11 @@ components:
         terrorism_financing: {type: boolean, description: The suspicion relates to terrorism financing, so the SMR is due 24 hours after it was formed}
     Alert:
       type: object
-      required: [alert_id, alert_type, rule_id, rule_description, status, customer_id, account_ids, transaction_ids, raised_at, deadline_at, notes]
+      required: [alert_id, alert_type, business_line, rule_id, rule_description, status, customer_id, account_ids, transaction_ids, raised_at, deadline_at, notes]
       properties:
         alert_id: {type: string, pattern: '^ALT-[0-9]{6}$'}
         alert_type: {type: string, enum: [structuring, money_mule, rapid_pass_through, high_risk_overseas_transfer]}
+        business_line: {type: string, enum: [retail, business, wealth], description: The customer's business line; the business_lines flag picks which ones the agents work}
         rule_id: {type: string}
         rule_description: {type: string}
         status: {$ref: '#/components/schemas/AlertStatus'}

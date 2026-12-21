@@ -61,7 +61,7 @@ Agents call bedrock-runtime, which AWS recommends for new applications. The newe
 | Drafter | Claude Sonnet | Long, cited narrative |
 | Checker | Claude Opus | Opus if the Australian inference profile offers it, otherwise Sonnet with its own prompt and settings; different from the Drafter, so it isn't marking its own work |
 
-Each agent pins an exact model version in its agent.yaml and calls it through that model's application inference profile (amla-\<env>-syd-haiku, -sonnet or -opus), copied from the au. profile so inference stays in Sydney and Melbourne (decision 0092). A model change is a material change: evals, model risk sign-off, then shadow running.
+Each agent pins an exact model version in its agent.yaml and calls it through that model's application inference profile (amla-\<env>-syd-haiku, -sonnet or -opus), copied from the au. profile so inference stays in Sydney and Melbourne (decision 0092). A model change is a material change: evals, model risk sign-off, then shadow running. In the prod pilot, Haiku writes the closure rationale for alerts Triage marks likely\_false\_positive, when the haiku\_closures flag is on; the Drafter's agent.yaml lists both models, and the Checker still checks every draft (decision 0095).
 
 ## 4. Other notes
 
