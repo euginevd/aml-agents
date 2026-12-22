@@ -2,6 +2,10 @@
 
 Things that went wrong or surprised us, so the next person or agent doesn't repeat them. Newest first. Each fix adds a line here in the same pull request, and a test that catches it where one can.
 
+## 2026-12-22: Windows
+
+- Tests that only ran on Linux hid three Windows faults: paths written with backslashes into the evidence pack and the eval report, `bash` resolving to WSL's, and files read in the system code page. Write repo paths with `as_posix()`, find Git Bash explicitly, and read text as UTF-8.
+
 ## 2026-12-22: payee names
 
 - List every field an outsider can type, not just the ones that look like notes. Payee names weren't quoted or red-teamed, and agents copy names into findings word for word, so a planted instruction reached the draft. Two red-team cases now plant text there.

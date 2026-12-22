@@ -14,7 +14,7 @@ def records() -> list[Path]:
 
 def test_records_have_their_headings_in_order() -> None:
     for path in records():
-        text = path.read_text()
+        text = path.read_text(encoding="utf-8")
         positions = [text.find(h + "\n") for h in HEADINGS]
         assert all(p >= 0 for p in positions), f"{path.name} is missing a heading"
         assert positions == sorted(positions), f"{path.name} has headings out of order"
@@ -26,7 +26,7 @@ def test_records_are_numbered_without_gaps() -> None:
 
 
 def test_index_lists_every_record() -> None:
-    index = (DECISIONS / "README.md").read_text()
+    index = (DECISIONS / "README.md").read_text(encoding="utf-8")
     for path in records():
         assert f"]({path.name})" in index, f"{path.name} isn't in the index"
 
@@ -48,14 +48,14 @@ TABS = {
 
 
 def test_every_tab_has_its_file_and_is_in_the_docs_index() -> None:
-    index = (ROOT / "docs" / "README.md").read_text()
+    index = (ROOT / "docs" / "README.md").read_text(encoding="utf-8")
     for tab, path in TABS.items():
         assert (ROOT / "docs" / path).exists(), f"{tab} tab has no docs/{path}"
         assert f"| {tab} | [{path}]({path}) |" in index, f"docs/README.md doesn't map {tab} to {path}"
 
 
 def test_repo_map_in_context_matches_the_files() -> None:
-    context = (ROOT / "docs" / "context.md").read_text()
+    context = (ROOT / "docs" / "context.md").read_text(encoding="utf-8")
     for tab, path in TABS.items():
         assert f"| {tab} | docs/{path} |" in context, f"context.md's repo map doesn't put {tab} at docs/{path}"
 
@@ -69,7 +69,7 @@ def test_spec_holds_only_mapped_tabs() -> None:
 def test_relative_links_resolve() -> None:
     broken = []
     for md in list((ROOT / "docs").rglob("*.md")) + [ROOT / "README.md", ROOT / "CHANGELOG.md"]:
-        for target in re.findall(r"\]\(([^)#\s]+)(?:#[^)]*)?\)", md.read_text()):
+        for target in re.findall(r"\]\(([^)#\s]+)(?:#[^)]*)?\)", md.read_text(encoding="utf-8")):
             if "://" in target or target.startswith("mailto:"):
                 continue
             if not (md.parent / target).exists():
@@ -106,13 +106,13 @@ def test_every_runbook_in_spec_operations_6_exists_and_is_listed() -> None:
         "aws-exit.md",
     }
     assert present == REQUIRED_RUNBOOKS
-    index = (RUNBOOKS / "README.md").read_text()
+    index = (RUNBOOKS / "README.md").read_text(encoding="utf-8")
     assert all(f"({name})" in index for name in REQUIRED_RUNBOOKS)
 
 
 def test_runbooks_follow_the_template() -> None:
     for name in [*REQUIRED_RUNBOOKS, "template.md"]:
-        text = (RUNBOOKS / name).read_text()
+        text = (RUNBOOKS / name).read_text(encoding="utf-8")
         positions = [text.find(h) for h in RUNBOOK_HEADINGS]
         assert all(p >= 0 for p in positions), f"{name} is missing a heading"
         assert positions == sorted(positions), f"{name} has headings out of order"
@@ -120,12 +120,12 @@ def test_runbooks_follow_the_template() -> None:
 
 def test_no_front_matter() -> None:
     pages = [p for p in ROOT.rglob("*.md") if ".git" not in p.parts and "node_modules" not in p.parts]
-    assert not [str(p.relative_to(ROOT)) for p in pages if p.read_text().startswith("---\n")]
+    assert not [str(p.relative_to(ROOT)) for p in pages if p.read_text(encoding="utf-8").startswith("---\n")]
 
 
 def test_records_carry_no_metadata_lines() -> None:
     for path in records():
-        text = path.read_text()
+        text = path.read_text(encoding="utf-8")
         assert "\n- Area:" not in text and "\n- Date:" not in text and "\n## Status\n" not in text, path.name
 
 
@@ -136,10 +136,14 @@ DRILL_SECTIONS = ["### What happened", "### Findings", "### Follow-ups"]
 
 
 def test_drilled_runbooks_link_to_their_drill_records_and_back() -> None:
-    index = (DRILLS / "README.md").read_text()
+    index = (DRILLS / "README.md").read_text(encoding="utf-8")
     for runbook, record in DRILLED.items():
-        assert f"(../drills/{record})" in (RUNBOOKS / runbook).read_text(), f"{runbook} doesn't link its drill record"
-        assert f"(../runbooks/{runbook})" in (DRILLS / record).read_text(), f"{record} doesn't link its runbook"
+        assert f"(../drills/{record})" in (RUNBOOKS / runbook).read_text(encoding="utf-8"), (
+            f"{runbook} doesn't link its drill record"
+        )
+        assert f"(../runbooks/{runbook})" in (DRILLS / record).read_text(encoding="utf-8"), (
+            f"{record} doesn't link its runbook"
+        )
         assert f"({record})" in index, f"{record} isn't in the drills index"
 
 
@@ -147,7 +151,7 @@ def test_drill_entries_follow_the_record_format() -> None:
     records = sorted(p for p in DRILLS.glob("*.md") if p.name != "README.md")
     assert {p.name for p in records} == set(DRILLED.values())
     for path in records:
-        entries = re.split(r"^## ", path.read_text(), flags=re.M)[1:]
+        entries = re.split(r"^## ", path.read_text(encoding="utf-8"), flags=re.M)[1:]
         assert entries, f"{path.name} has no entry"
         for entry in entries:
             head = entry.splitlines()[0]
@@ -160,16 +164,16 @@ def test_drill_entries_follow_the_record_format() -> None:
 
 
 def test_tabletop_scenario_is_listed_and_records_its_result() -> None:
-    text = (RUNBOOKS / "tabletop-tipping-off.md").read_text()
+    text = (RUNBOOKS / "tabletop-tipping-off.md").read_text(encoding="utf-8")
     heads = ["## Scenario", "## Injects", "## Questions to close on", "## Expected", "## Record"]
     positions = [text.find(h + "\n") for h in heads]
     assert all(p >= 0 for p in positions) and positions == sorted(positions)
     assert "(../drills/suspected-tipping-off.md)" in text
-    assert "(tabletop-tipping-off.md)" in (RUNBOOKS / "README.md").read_text()
-    assert "(../drills/README.md)" in (RUNBOOKS / "README.md").read_text()
+    assert "(tabletop-tipping-off.md)" in (RUNBOOKS / "README.md").read_text(encoding="utf-8")
+    assert "(../drills/README.md)" in (RUNBOOKS / "README.md").read_text(encoding="utf-8")
 
 
 def test_aws_exit_plan_exists_on_the_template_and_is_listed() -> None:
-    page = (RUNBOOKS / "aws-exit.md").read_text()
+    page = (RUNBOOKS / "aws-exit.md").read_text(encoding="utf-8")
     assert all(h in page for h in RUNBOOK_HEADINGS)
-    assert "(aws-exit.md)" in (RUNBOOKS / "README.md").read_text()
+    assert "(aws-exit.md)" in (RUNBOOKS / "README.md").read_text(encoding="utf-8")
