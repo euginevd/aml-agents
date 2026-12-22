@@ -236,7 +236,7 @@ def main(argv: list[str] | None = None) -> int:
         "judge": type(judge).__name__,
         "kind": KIND[args.model],
         "criteria": {
-            "file": str(crit.path.relative_to(criteria.root())) if args.criteria is None else str(crit.path),
+            "file": crit.path.relative_to(criteria.root()).as_posix() if args.criteria is None else str(crit.path),
             "version": crit.version,
             "sha256": hashlib.sha256(crit.path.read_bytes()).hexdigest(),
             "signed": crit.signed,

@@ -3,6 +3,7 @@ the repo, against signed, unsigned, no-go and expired records."""
 
 import hashlib
 import os
+import shutil
 import subprocess
 import sys
 from datetime import date, timedelta
@@ -25,11 +26,23 @@ def gate_step(job: str = "deploy-prod") -> dict[str, Any]:
     return next(s for s in steps if s.get("name") == "release gate")
 
 
+def bash() -> str:
+    """The job runs bash. On Windows a bare `bash` is WSL's, so use the one that comes with Git."""
+    if os.name != "nt":
+        return shutil.which("bash") or pytest.fail("no bash on this machine")
+    git = shutil.which("git")
+    homes = Path(git).resolve().parents[1:3] if git else []
+    found = next((h / "bin" / "bash.exe" for h in homes if (h / "bin" / "bash.exe").exists()), None)
+    if found is None:
+        pytest.skip("no Git Bash on this Windows machine")
+    return str(found)
+
+
 def run_deploy_job_gate(repo: Path) -> subprocess.CompletedProcess[str]:
     """The gate step's own command, with `uv run python` as this test's interpreter."""
-    cmd = gate_step()["run"].replace("uv run python", sys.executable, 1)
+    cmd = gate_step()["run"].replace("uv run python", Path(sys.executable).as_posix(), 1)
     return subprocess.run(  # noqa: S603
-        ["bash", "-c", cmd], cwd=repo, capture_output=True, text=True, env=os.environ | {"PYTHONPATH": ""}
+        [bash(), "-c", cmd], cwd=repo, capture_output=True, text=True, env=os.environ | {"PYTHONPATH": ""}
     )
 
 

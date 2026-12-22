@@ -119,7 +119,7 @@ def build(root: Path, out: Path, report_path: Path, require_record: bool) -> lis
         "version": s["version"],
         "setup_hash": s["setup_hash"],
         "release_record": record.name if record else None,
-        "files": {str(p.relative_to(pack)): hashlib.sha256(p.read_bytes()).hexdigest() for p in files},
+        "files": {p.relative_to(pack).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest() for p in files},
     }
     (pack / "manifest.json").write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\n")
     print(f"Evidence pack: {pack} ({len(files)} files, setup {s['setup_hash'][:12]})")  # noqa: T201
