@@ -175,6 +175,8 @@ The workflow pauses with a Step Functions task token, held by the case system, u
 
 Approval is bound to the alert ID and the draft's hash, so it can't be reused. The deadline watch tells the analyst's team leader when an undecided alert is inside its escalation threshold: 12 hours left on a 24-hour terrorism financing deadline, one business day left otherwise (decision 0084); the task token times out one day after the deadline, leaving the alert open in the case system for manual work.
 
+An approval or an accepted closure made faster than the draft could be read opens a supervisor check once the decision is on record (decision 0100). The decision stands and the SMR file is ready straight away.
+
 ## 11. Example alert
 
 Example: a salaried customer deposits about $9,500 in cash at three branches in one week, each just under the $10,000 reporting threshold, then wires the money overseas. This is called structuring.

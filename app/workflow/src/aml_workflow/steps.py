@@ -12,7 +12,7 @@ from aml_shared import schemas
 from aml_shared.hashing import sha256
 from aml_tools.scope import Scope
 
-from aml_workflow import metrics
+from aml_workflow import metrics, review
 from aml_workflow.flags import Flags
 from aml_workflow.invoke import AgentInvoker, AgentOutputFailed
 from aml_workflow.store import RunStore, run_prefix
@@ -145,6 +145,8 @@ NO_FLAGS = Flags(
         "tokens_per_agent": {"enabled": True, "value": 60000},
         "tokens_per_alert": {"enabled": True, "value": 250000},
         "checker_retries": {"enabled": True, "value": 2},
+        "review_words_per_minute": {"enabled": True, "value": 240},
+        "review_min_seconds": {"enabled": True, "value": 60},
     }
 )
 
@@ -194,6 +196,8 @@ def intake(deps: Deps, params: dict[str, Any]) -> dict[str, Any]:
         "tokens_per_agent": int(flags.value("tokens_per_agent")),
         "tokens_per_alert": int(flags.value("tokens_per_alert")),
         "checker_retries": int(flags.value("checker_retries")),
+        "review_words_per_minute": int(flags.value("review_words_per_minute")),
+        "review_min_seconds": int(flags.value("review_min_seconds")),
     }
     reasons = []
     if flags is NO_FLAGS:
@@ -628,7 +632,9 @@ def decision_problems(state: dict[str, Any]) -> list[str]:
 
 def decision(deps: Deps, state: dict[str, Any]) -> dict[str, Any]:
     """Writes the audit record. Closing goes through the case system, which refuses it without the analyst's
-    decision. A decision that doesn't match the run is recorded as refused, acts on nothing, and raises an alarm."""
+    decision. A decision that doesn't match the run is recorded as refused, acts on nothing, and raises an alarm. An
+    acceptance too fast to be a review also opens a supervisor check, after the decision is on record (decision
+    0100); if that fails, the run fails and alarms, and a redrive opens it."""
     d = state["decision"]
     problems = decision_problems(state)
     if problems:
@@ -645,17 +651,22 @@ def decision(deps: Deps, state: dict[str, Any]) -> dict[str, Any]:
         return {"alert_id": state["run"]["alert_id"], "outcome": "refused"}
     if d["decision"] == "close":
         _tool(deps, state, "close_alert", {"alert_id": state["run"]["alert_id"]})
+    pkg = deps.store.get(_key(state, "package.json"))
+    timing = review.assess(state["run"], d, pkg)
     record = {
         "run": state["run"],
         "package_status": state["package_status"],
         "draft_hash": state["draft_hash"],
         "decision": d,
+        "review": timing,
         "recorded_at": _iso(deps.now()),
     }
     deps.store.put(_key(state, "audit.json"), record)
-    pkg = deps.store.get(_key(state, "package.json"))
+    if timing and timing["too_fast"]:
+        check = {k: timing[k] for k in ("seconds_taken", "seconds_needed")}
+        _tool(deps, state, "open_supervisor_check", {"alert_id": state["run"]["alert_id"], **check})
     recommended = pkg["draft"]["recommendation"]["outcome"] if pkg and pkg.get("draft") else None
-    deps.emit(metrics.decided(deps.environment, state["run"]["alert_id"], d["decision"], recommended))
+    deps.emit(metrics.decided(deps.environment, state["run"]["alert_id"], d["decision"], recommended, timing))
     return {"alert_id": state["run"]["alert_id"], "outcome": d["decision"]}
 
 

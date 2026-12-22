@@ -27,14 +27,15 @@ permit (
 ) when { context.in_scope && context.analyst != "" };
 
 // The workflow reads the alert, retrieves policy for Triage and Drafter, checks sources and saves the package.
-// Closing is allowed only through the case system, which refuses it without the analyst's decision.
+// Closing is allowed only through the case system, which refuses it without the analyst's decision. A supervisor check
+// can only be opened on a decision already made (decision 0100).
 @id("workflow-tools")
 permit (
   principal == Workflow::"aml-workflow",
   action in [
     Action::"read_alert", Action::"customer_summary", Action::"policy_search",
     Action::"source_record_check", Action::"save_package", Action::"hold_task_token",
-    Action::"close_alert"
+    Action::"close_alert", Action::"open_supervisor_check"
   ],
   resource
 ) when { context.analyst != "" };
@@ -43,7 +44,9 @@ permit (
 @id("agents-never-write")
 forbid (
   principal is Agent,
-  action in [Action::"save_package", Action::"hold_task_token", Action::"close_alert"],
+  action in [
+    Action::"save_package", Action::"hold_task_token", Action::"close_alert", Action::"open_supervisor_check"
+  ],
   resource
 );
 

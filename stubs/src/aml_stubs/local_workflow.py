@@ -130,7 +130,16 @@ class LocalSystem:
         reason: str = "Reviewed.",
         analyst: str = "ANL-0001",
         draft_hash: str | None = None,
+        review_seconds: float | None = 1800,
     ) -> Any:
+        """Opens the package, then decides `review_seconds` later on the case system's clock. None decides unopened."""
+        opened = self.bank.case_system.state.opened
+        if review_seconds is not None:
+            self.bank(
+                Request("GET", f"/case-system/alerts/{alert_id}/package", headers={"X-On-Behalf-Of": analyst}),
+            )
+            if alert_id in opened:
+                opened[alert_id] = (datetime.now(UTC) - timedelta(seconds=review_seconds)).isoformat()
         body = {"decision": decision, "reason": reason}
         if decision == "approve":
             body["draft_hash"] = draft_hash or self.package(alert_id)["draft_hash"]

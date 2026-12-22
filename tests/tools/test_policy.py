@@ -48,7 +48,7 @@ def test_nothing_without_an_analyst(caller: str) -> None:
 
 @pytest.mark.parametrize("agent", sorted(AGENT_TOOLS))
 def test_agents_never_write(agent: str) -> None:
-    for tool in ["save_package", "hold_task_token", "close_alert"]:
+    for tool in ["save_package", "hold_task_token", "close_alert", "open_supervisor_check"]:
         assert not policy.allowed(agent, tool, "ALT-000001", in_scope=True, analyst="ANL-0001", trace_id="t")
 
 

@@ -51,7 +51,9 @@ def package_saved(environment: str, pkg: dict[str, Any], seconds: float, tokens:
     )
 
 
-def decided(environment: str, alert_id: str, decision: str, recommended: str | None) -> dict[str, Any]:
+def decided(
+    environment: str, alert_id: str, decision: str, recommended: str | None, timing: dict[str, Any] | None = None
+) -> dict[str, Any]:
     agreed = recommended is not None and AGREES.get(decision) == recommended
     return emf(
         environment,
@@ -60,11 +62,14 @@ def decided(environment: str, alert_id: str, decision: str, recommended: str | N
             "DecisionsAgreeing": (1.0 if agreed else 0.0, "Count"),
             # The analyst lodged an SMR on an alert the agents recommended closing (tripwire, decision 0098)
             "MissedSuspicion": (1.0 if decision == "approve" and recommended == "close" else 0.0, "Count"),
+            # Accepted faster than the draft could be read, so a supervisor checks it (decision 0100)
+            "FastApprovals": (1.0 if timing and timing["too_fast"] else 0.0, "Count"),
         },
         event="decision",
         alert_id=alert_id,
         decision=decision,
         recommended=recommended,
+        review=timing,
     )
 
 
