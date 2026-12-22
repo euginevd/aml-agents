@@ -10,7 +10,7 @@ from dataclasses import dataclass, field
 from typing import Any, Protocol
 
 from aml_shared import masking
-from aml_shared.untrusted import quote
+from aml_shared.untrusted import name_as_data, quote
 
 from aml_tools import analytics
 from aml_tools.scope import Scope
@@ -209,9 +209,8 @@ def screen_counterparty(ctx: ToolContext, account_id: str, transaction_id: str) 
             "matches": [],
             "reason": f"{transaction_id} has no named counterparty, so there's nothing to screen",
         }
-    return {"transaction_id": transaction_id, "name": cp["name"], "country": cp.get("country")} | _screen(
-        ctx, cp["name"], None, cp.get("country")
-    )
+    found = _screen(ctx, cp["name"], None, cp.get("country"))
+    return {"transaction_id": transaction_id, "name": name_as_data(cp["name"]), "country": cp.get("country")} | found
 
 
 def media_search(
@@ -241,7 +240,7 @@ def media_search(
         }
         for a in body["articles"]
     ]
-    return {"name": name, "articles": articles}
+    return {"name": name_as_data(name), "articles": articles}
 
 
 # Workflow ----------------------------------------------------------------------------------------------------

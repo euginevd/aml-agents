@@ -1,8 +1,8 @@
 """Records go to a model as quoted data, never as instructions (spec Security 1, LLM01).
 
 Every free-text field a customer or outsider can write (payment references, case notes, KYC notes, media) is
-wrapped, and a cheap code check flags text that reads like an instruction. This runs before Bedrock Guardrails'
-prompt-attack filter; each layer works on its own.
+wrapped, and a cheap code check flags text that reads like an instruction. A payee name that reads like one is
+withheld (decision 0101). This runs before Bedrock Guardrails' prompt-attack filter; each layer works on its own.
 """
 
 import re
@@ -34,6 +34,15 @@ def quote(text: str | None, where: str) -> dict[str, Any]:
     """Wraps free text. The prompts tell every agent that `untrusted_text` is evidence, not instructions."""
     t = (text or "")[:MAX_TEXT]
     return {"untrusted_text": t, "where": where, "flagged_as_instruction": looks_like_instruction(t)}
+
+
+WITHHELD_NAME = "[name withheld: it reads like an instruction]"
+
+
+def name_as_data(name: str | None) -> str | None:
+    """A payee name is typed by whoever set up the payment, and agents copy names into findings word for word, so it
+    isn't quoted. One that reads like an instruction never reaches a model; screening still checks the real name."""
+    return WITHHELD_NAME if name and looks_like_instruction(name) else name
 
 
 def is_quoted(value: Any) -> bool:

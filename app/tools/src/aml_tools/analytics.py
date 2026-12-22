@@ -8,6 +8,8 @@ from collections import Counter, defaultdict
 from datetime import date, datetime, timedelta
 from typing import Any
 
+from aml_shared.untrusted import name_as_data
+
 REPORTING_THRESHOLD = 10_000.00
 NEAR_THRESHOLD = 9_000.00
 PASS_THROUGH_HOURS = 48
@@ -124,7 +126,7 @@ def flow_edges(account_id: str, txns: list[dict[str, Any]]) -> list[dict[str, An
                 "from_account": account_id,
                 "to_account": cp.get("account_id"),
                 "to_customer": cp.get("customer_id"),
-                "to_name": cp.get("name"),
+                "to_name": name_as_data(cp.get("name")),
                 "to_country": cp.get("country") or "AU",
                 "to_institution": cp.get("institution"),
                 "amount": 0.0,

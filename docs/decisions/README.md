@@ -113,6 +113,7 @@ All records are dated 19 December 2026; a later record gives its date under its 
 | 0098 | [Tripwires](0098-tripwires.md) | accepted | Operations | aml-agents team |
 | 0099 | [Code owners by team in a real rollout](0099-code-owners.md) | accepted | Delivery | aml-agents team |
 | 0100 | [Fast approvals go to a supervisor](0100-fast-approvals.md) | accepted | Assurance | aml-agents team |
+| 0101 | [Payee names that read like instructions are withheld](0101-payee-names.md) | accepted | Security | aml-agents team |
 
 ## AgentCore building blocks
 
