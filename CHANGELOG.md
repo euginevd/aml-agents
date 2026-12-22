@@ -5,6 +5,8 @@ One line per user-facing change, in [Keep a Changelog](https://keepachangelog.co
 ## Unreleased
 
 ### Added
+- Release 0.3.0 setup: version bump, pinned setup hash and acceptance criteria for 0.3.0, left unsigned for model risk and compliance to sign.
+- Fast approvals go to a supervisor. An approved SMR draft or an accepted closure decided faster than the draft and its cited findings could be read opens a supervisor check, after the decision is on record and without holding it. The reading speed and minimum time are flags with proposed figures, for compliance to confirm (decision 0100).
 - Release 0.2.0 setup: version bump, pinned setup hash and acceptance criteria for 0.2.0, left unsigned for model risk and compliance to sign.
 - Tripwires for the six limits in spec Operations 7.4: an hourly monitor with no model checks setup drift, tipping off, injection signs, missed suspicion, quality drift and cost, and pages on-call with an incident record at the set severity. Its role can only read and publish to the alarms topic (decision 0098).
 - A decision record for team code owners and branch protection in a real rollout, not set up in this one-person repo (decision 0099).

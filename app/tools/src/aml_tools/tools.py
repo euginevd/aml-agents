@@ -392,6 +392,14 @@ def close_alert(ctx: ToolContext, alert_id: str) -> dict[str, Any]:
     return dict(ctx.send("case-system", "POST", f"/alerts/{alert_id}/close", None))
 
 
+def open_supervisor_check(
+    ctx: ToolContext, alert_id: str, seconds_taken: float | None, seconds_needed: float
+) -> dict[str, Any]:
+    """Asks a supervisor to look at a decision already made. The case system refuses it before there is one."""
+    body = {"seconds_taken": seconds_taken, "seconds_needed": seconds_needed}
+    return dict(ctx.send("case-system", "POST", f"/alerts/{alert_id}/supervisor-check", body))
+
+
 # Registry ----------------------------------------------------------------------------------------------------
 ScopeCheck = Callable[[Scope, dict[str, Any]], bool]
 
@@ -614,6 +622,18 @@ TOOLS: dict[str, Tool] = {
             {"alert_id": _id("alert_id")},
             ("alert_id",),
         ),
+        Tool(
+            "open_supervisor_check",
+            "Opens a supervisor check on a decision made faster than the draft could be read.",
+            open_supervisor_check,
+            _alert,
+            {
+                "alert_id": _id("alert_id"),
+                "seconds_taken": {"type": ["number", "null"], "minimum": 0},
+                "seconds_needed": {"type": "number", "minimum": 0},
+            },
+            ("alert_id", "seconds_taken", "seconds_needed"),
+        ),
     ]
 }
 
@@ -633,4 +653,5 @@ WORKFLOW_TOOLS = [
     "save_package",
     "hold_task_token",
     "close_alert",
+    "open_supervisor_check",
 ]

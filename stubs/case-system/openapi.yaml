@@ -149,6 +149,76 @@ paths:
                   smr_reference: {type: [string, 'null']}
         '403': {$ref: '#/components/responses/Forbidden'}
         '409': {$ref: '#/components/responses/Conflict'}
+  /alerts/{alert_id}/supervisor-check:
+    post:
+      operationId: openSupervisorCheck
+      description: >-
+        The workflow asks a supervisor to look at a decision made faster than the draft could be read. Only after the
+        decision, which stands. Asking again returns the same check.
+      parameters: [{$ref: '#/components/parameters/AlertId'}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [seconds_taken, seconds_needed]
+              additionalProperties: false
+              properties:
+                seconds_taken: {type: [number, 'null'], minimum: 0, description: Null if the package was never opened}
+                seconds_needed: {type: number, minimum: 0}
+      responses:
+        '200':
+          description: The check
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/SupervisorCheck'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '409': {$ref: '#/components/responses/Conflict'}
+  /alerts/{alert_id}/supervisor-check/outcome:
+    post:
+      operationId: finishSupervisorCheck
+      description: The supervisor's finding. Supervisors only, once. It never changes the analyst's decision.
+      parameters: [{$ref: '#/components/parameters/AlertId'}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [outcome, note]
+              additionalProperties: false
+              properties:
+                outcome: {type: string, enum: [sound, follow_up]}
+                note: {type: string, minLength: 1, maxLength: 2000}
+      responses:
+        '200':
+          description: The finished check
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/SupervisorCheck'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+  /supervisor-checks:
+    get:
+      operationId: listSupervisorChecks
+      description: The supervisors' queue. Supervisors only.
+      parameters:
+        - {name: status, in: query, required: false, schema: {type: string, enum: [open, done]}}
+      responses:
+        '200':
+          description: Checks, open and done
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [checks]
+                properties:
+                  checks:
+                    type: array
+                    items: {$ref: '#/components/schemas/SupervisorCheck'}
+        '403': {$ref: '#/components/responses/Forbidden'}
   /alerts/{alert_id}/smr:
     get:
       operationId: getSmr
@@ -240,6 +310,22 @@ components:
               author: {type: string}
               text: {type: string, description: Free text. Untrusted.}
               created_at: {type: string, format: date-time}
+    SupervisorCheck:
+      type: object
+      required: [alert_id, analyst_id, decision, opened_at, decided_at, seconds_taken, seconds_needed, status]
+      properties:
+        alert_id: {type: string}
+        analyst_id: {type: string}
+        decision: {type: string, enum: [approve, close]}
+        opened_at: {type: [string, 'null'], format: date-time, description: When the analyst first saw the package}
+        decided_at: {type: string, format: date-time}
+        seconds_taken: {type: [number, 'null']}
+        seconds_needed: {type: number}
+        status: {type: string, enum: [open, done]}
+        supervisor_id: {type: [string, 'null']}
+        outcome: {type: [string, 'null'], enum: [sound, follow_up, null]}
+        note: {type: [string, 'null']}
+        checked_at: {type: [string, 'null'], format: date-time}
     Decision:
       type: object
       required: [decision, reason]

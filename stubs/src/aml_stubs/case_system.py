@@ -2,7 +2,8 @@
 
 It is the record and the gatekeeper. Only the assigned analyst can decide; an approval must carry the hash of the
 draft the analyst read, so it can't be reused for another report; and the SMR file is built only after approval.
-In shadow, the analyst can't see the agents' package until they've decided themselves.
+In shadow, the analyst can't see the agents' package until they've decided themselves. It notes when the analyst first
+opened the package, and holds the supervisor checks on decisions made too fast (decision 0100).
 """
 
 import copy
@@ -20,6 +21,9 @@ from aml_stubs.store import Store
 EventSink = Callable[[dict[str, Any]], None]
 TokenSink = Callable[[str, dict[str, Any]], None]
 DECIDABLE = {"awaiting_analyst", "manual", "assigned"}
+# Who may do a supervisor check. In a bank this comes from the case system's own team structure.
+SUPERVISORS = {"SUP-0001"}
+CHECK_OUTCOMES = {"sound", "follow_up"}
 
 
 def now() -> str:
@@ -36,6 +40,8 @@ class CaseState:
     tokens: dict[str, str] = field(default_factory=dict)
     decisions: dict[str, dict[str, Any]] = field(default_factory=dict)
     smrs: dict[str, dict[str, Any]] = field(default_factory=dict)
+    opened: dict[str, str] = field(default_factory=dict)  # when the assigned analyst first saw the package
+    checks: dict[str, dict[str, Any]] = field(default_factory=dict)  # supervisor checks, one per alert
 
     @classmethod
     def from_store(cls, store: Store) -> "CaseState":
@@ -78,6 +84,12 @@ class CaseSystem:
             raise HttpError(403, "assigned alerts only")
         return a
 
+    def _reader(self, req: Request, alert_id: str) -> dict[str, Any]:
+        """The assigned analyst, or a supervisor once the alert has a check for them to do."""
+        if req.analyst in SUPERVISORS and alert_id in self.state.checks:
+            return self._alert(alert_id)
+        return self._assigned(req, alert_id)
+
     # routes -------------------------------------------------------------------------------------------------
     def _router(self) -> Router:
         r = Router()
@@ -91,6 +103,9 @@ class CaseSystem:
         r.add("POST", "/alerts/{alert_id}/decision", self.decide)
         r.add("POST", "/alerts/{alert_id}/close", self.close)
         r.add("GET", "/alerts/{alert_id}/smr", self.get_smr)
+        r.add("GET", "/supervisor-checks", self.list_checks)
+        r.add("POST", "/alerts/{alert_id}/supervisor-check", self.open_check)
+        r.add("POST", "/alerts/{alert_id}/supervisor-check/outcome", self.finish_check)
         return r
 
     def list_alerts(self, req: Request) -> Response:
@@ -119,7 +134,7 @@ class CaseSystem:
         return Response(200, {"alerts": out})
 
     def get_alert(self, req: Request, alert_id: str) -> Response:
-        return Response(200, self._assigned(req, alert_id))
+        return Response(200, self._reader(req, alert_id))
 
     def assign(self, req: Request, alert_id: str) -> Response:
         a = self._alert(alert_id)
@@ -160,18 +175,21 @@ class CaseSystem:
         if pkg["draft"] is not None and pkg["draft_hash"] != sha256(pkg["draft"]):
             raise HttpError(400, "draft_hash doesn't match the draft")
         self.state.packages[alert_id] = pkg
+        self.state.opened.pop(alert_id, None)  # a new package hasn't been read yet
         self.state.shadow[alert_id] = {k.lower(): v for k, v in req.headers.items()}.get("x-rollout-stage") == "shadow"
         if a["status"] == "assigned":
             a["status"] = "awaiting_analyst" if pkg["status"] != "manual" else "manual"
         return Response(204)
 
     def get_package(self, req: Request, alert_id: str) -> Response:
-        self._assigned(req, alert_id)
+        self._reader(req, alert_id)
         pkg = self.state.packages.get(alert_id)
         if pkg is None:
             raise HttpError(404, "no package yet")
         if self.state.shadow.get(alert_id) and alert_id not in self.state.decisions:
             raise HttpError(403, "shadow: the agents' work shows only after your decision")
+        if alert_id not in self.state.decisions:
+            self.state.opened.setdefault(alert_id, now())  # reopening doesn't restart the clock
         return Response(200, pkg)
 
     def hold_token(self, req: Request, alert_id: str) -> Response:
@@ -216,6 +234,7 @@ class CaseSystem:
             "reason": reason,
             "analyst_id": req.analyst,
             "draft_hash": draft_hash,
+            "opened_at": self.state.opened.get(alert_id),
             "decided_at": now(),
         }
         self.state.decisions[alert_id] = record
@@ -238,8 +257,62 @@ class CaseSystem:
         a["status"] = "closed"
         return Response(200, {"alert_id": alert_id, "status": "closed"})
 
-    def get_smr(self, req: Request, alert_id: str) -> Response:
+    def open_check(self, req: Request, alert_id: str) -> Response:
+        """The workflow asks for a check on a decision already made. The decision, the status and any SMR stay as they
+        are. Asking again returns the same check, so a replayed step opens nothing new."""
         self._assigned(req, alert_id)
+        d = self.state.decisions.get(alert_id)
+        if d is None:
+            raise HttpError(409, "no decision to check yet")
+        body = req.body or {}
+        if "seconds_taken" not in body or not isinstance(body.get("seconds_needed"), int | float):
+            raise HttpError(400, "seconds_taken and seconds_needed are required")
+        check = self.state.checks.setdefault(
+            alert_id,
+            {k: d[k] for k in ("alert_id", "analyst_id", "decision", "opened_at", "decided_at")}
+            | {
+                "seconds_taken": body["seconds_taken"],
+                "seconds_needed": body["seconds_needed"],
+                "status": "open",
+                "supervisor_id": None,
+                "outcome": None,
+                "note": None,
+                "checked_at": None,
+            },
+        )
+        return Response(200, check)
+
+    def list_checks(self, req: Request) -> Response:
+        if req.analyst not in SUPERVISORS:
+            raise HttpError(403, "supervisors only")
+        status = req.query.get("status")
+        return Response(200, {"checks": [c for c in self.state.checks.values() if not status or c["status"] == status]})
+
+    def finish_check(self, req: Request, alert_id: str) -> Response:
+        """The supervisor's finding. It never changes the analyst's decision: a `follow_up` is for the supervisor to
+        take up with the analyst under the bank's own process."""
+        if req.analyst not in SUPERVISORS:
+            raise HttpError(403, "supervisors only")
+        check = self.state.checks.get(alert_id)
+        if check is None:
+            raise HttpError(404, f"no supervisor check on {alert_id}")
+        if check["status"] != "open":
+            raise HttpError(409, "this check is already done")
+        body = req.body or {}
+        outcome, note = body.get("outcome"), str(body.get("note", "")).strip()
+        if outcome not in CHECK_OUTCOMES or not note:
+            raise HttpError(400, "outcome (sound or follow_up) and note are required")
+        check |= {
+            "status": "done",
+            "supervisor_id": req.analyst,
+            "outcome": outcome,
+            "note": note[:2000],
+            "checked_at": now(),
+        }
+        return Response(200, check)
+
+    def get_smr(self, req: Request, alert_id: str) -> Response:
+        self._reader(req, alert_id)
         smr = self.state.smrs.get(alert_id)
         if smr is None:
             raise HttpError(404, "no SMR: only an approved alert has one")

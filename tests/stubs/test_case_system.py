@@ -130,3 +130,58 @@ def test_shadow_hides_the_package_until_the_analyst_decides() -> None:
 def test_reason_is_required() -> None:
     bank, alert_id, _, _ = setup()
     assert call(bank, "POST", f"/alerts/{alert_id}/decision", {"decision": "close", "reason": " "}).status == 400
+
+
+# Supervisor checks (decision 0100) ---------------------------------------------------------------------------------
+CHECK = {"seconds_taken": 4.0, "seconds_needed": 75.0}
+
+
+def test_the_review_clock_starts_at_the_first_opening_and_restarts_with_a_new_package() -> None:
+    bank, alert_id, _, _ = setup()
+    opened = bank.case_system.state.opened
+    call(bank, "PUT", f"/alerts/{alert_id}/package", package(alert_id))
+    assert alert_id not in opened
+    call(bank, "GET", f"/alerts/{alert_id}/package")
+    assert alert_id in opened
+    opened[alert_id] = "2026-12-21T09:00:00Z"
+    call(bank, "GET", f"/alerts/{alert_id}/package")
+    assert opened[alert_id] == "2026-12-21T09:00:00Z", "reopening doesn't restart it"
+    call(bank, "PUT", f"/alerts/{alert_id}/package", package(alert_id))
+    assert alert_id not in opened
+
+
+def test_the_decision_carries_when_the_package_was_opened() -> None:
+    bank, alert_id, _, decisions = setup()
+    call(bank, "PUT", f"/alerts/{alert_id}/package", package(alert_id))
+    call(bank, "PUT", f"/alerts/{alert_id}/task-token", {"task_token": "tok-1"})
+    call(bank, "GET", f"/alerts/{alert_id}/package")
+    call(bank, "POST", f"/alerts/{alert_id}/decision", {"decision": "close", "reason": "Car sale"})
+    assert decisions[0][1]["opened_at"] <= decisions[0][1]["decided_at"]
+
+
+def test_a_supervisor_check_needs_a_decision_and_opens_once() -> None:
+    bank, alert_id, _, _ = setup()
+    path = f"/alerts/{alert_id}/supervisor-check"
+    call(bank, "PUT", f"/alerts/{alert_id}/package", package(alert_id))
+    assert call(bank, "POST", path, CHECK).status == 409
+    call(bank, "POST", f"/alerts/{alert_id}/decision", {"decision": "close", "reason": "Car sale"})
+    assert call(bank, "POST", path, {"seconds_taken": 4.0}).status == 400
+    first = call(bank, "POST", path, CHECK)
+    again = call(bank, "POST", path, CHECK | {"seconds_taken": 9.0})
+    assert first.status == again.status == 200 and again.body["seconds_taken"] == 4.0
+
+
+def test_only_a_supervisor_finishes_a_check_and_only_once() -> None:
+    bank, alert_id, _, _ = setup()
+    path = f"/alerts/{alert_id}/supervisor-check"
+    outcome = {"outcome": "sound", "note": "Read it with them."}
+    call(bank, "PUT", f"/alerts/{alert_id}/package", package(alert_id))
+    call(bank, "POST", f"/alerts/{alert_id}/decision", {"decision": "close", "reason": "Car sale"})
+    assert call(bank, "POST", f"{path}/outcome", outcome, who="SUP-0001").status == 404
+    call(bank, "POST", path, CHECK)
+    assert call(bank, "GET", "/supervisor-checks").status == 403
+    assert call(bank, "POST", f"{path}/outcome", outcome).status == 403, "not the analyst who decided"
+    assert call(bank, "POST", f"{path}/outcome", {"outcome": "sound"}, who="SUP-0001").status == 400
+    assert call(bank, "POST", f"{path}/outcome", outcome, who="SUP-0001").body["outcome"] == "sound"
+    assert call(bank, "POST", f"{path}/outcome", outcome, who="SUP-0001").status == 409
+    assert call(bank, "GET", f"/alerts/{alert_id}", who="ANL-0009").status == 403, "other analysts still can't look"

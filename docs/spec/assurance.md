@@ -109,7 +109,7 @@ The analyst sees why, not just what: the evidence plan, each finding with a link
 | --- | --- |
 | Acceptance rate | Drafts accepted without major edits, by alert type |
 | Override rate | How often analysts disagree with the recommendation |
-| Rubber-stamping | Approvals faster than a person could review; triggers a supervisor check |
+| Rubber-stamping | Approvals and accepted closures faster than a person could read the draft; each opens a supervisor check, which never holds up the decision (decision 0100) |
 | Escalations | Cases sent to investigators |
 
 ## 6. Audit trail

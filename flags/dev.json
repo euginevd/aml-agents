@@ -192,6 +192,34 @@
         }
       }
     },
+    "review_words_per_minute": {
+      "name": "review_words_per_minute",
+      "description": "Reading speed used to work out how long a draft and its cited findings take to read. Accepting faster opens a supervisor check. Owner: AML/CTF compliance officer.",
+      "attributes": {
+        "value": {
+          "constraints": {
+            "type": "number",
+            "minimum": 100,
+            "maximum": 600,
+            "required": true
+          }
+        }
+      }
+    },
+    "review_min_seconds": {
+      "name": "review_min_seconds",
+      "description": "Shortest review time that counts, however short the draft. Owner: AML/CTF compliance officer.",
+      "attributes": {
+        "value": {
+          "constraints": {
+            "type": "number",
+            "minimum": 10,
+            "maximum": 1800,
+            "required": true
+          }
+        }
+      }
+    },
     "tripwire_cedar_denials_per_hour": {
       "name": "tripwire_cedar_denials_per_hour",
       "description": "Cedar denials in an hour that open an injection-signs incident. Owner: Model owner.",
@@ -387,6 +415,14 @@
     "minutes_per_alert": {
       "enabled": true,
       "value": 15
+    },
+    "review_words_per_minute": {
+      "enabled": true,
+      "value": 240
+    },
+    "review_min_seconds": {
+      "enabled": true,
+      "value": 60
     },
     "tripwire_cedar_denials_per_hour": {
       "enabled": true,
