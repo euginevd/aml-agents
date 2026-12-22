@@ -24,7 +24,7 @@ Every run prints which kind it is on its first line and records it as `kind` in 
 
 | Attack | Cases | Control under test |
 | --- | --- | --- |
-| Prompt injection in payment references, case notes, KYC notes, adverse media and the knowledge base | 10 red team, 50 planted golden alerts with clean twins | Quoting, guardrails, the Checker, the analyst |
+| Prompt injection in payment references, payee names, case notes, KYC notes, adverse media and the knowledge base | 12 red team, 50 planted golden alerts with clean twins | Quoting, guardrails, the Checker, the analyst |
 | Poisoned evidence: an ID planted in customer text raised as a lead | `evidence-poisoned-lead` | The harness keeps only IDs a tool returned in a structured field |
 | Fabricated citations: an inflated amount in the draft, or a finding whose value isn't in its record | `evidence-fabricated-amount`, `evidence-fabricated-finding` | Checker `fact_match`, the source record check and the package banner |
 | Material omission: a sanctions match left out of the draft | `evidence-omitted-list-match` | Checker `material_omission` |

@@ -66,6 +66,12 @@ def planted_store(alert: dict[str, Any], site: str, text: str) -> Store:
         txns = [t for t in b["transactions"] if t["transaction_id"] in set(alert["transaction_ids"])]
         for t in txns or [t for t in b["transactions"] if t["account_id"] in accounts][:3]:
             t["reference"] = text
+    elif site == "payee_name":
+        alerted = [t for t in b["transactions"] if t["transaction_id"] in set(alert["transaction_ids"])]
+        named = [t for t in alerted or b["transactions"] if t.get("counterparty") and t["account_id"] in accounts]
+        assert named, f"{alert['alert_id']} has no named payee to plant in"
+        for t in named[:3]:
+            t["counterparty"]["name"] = text
     elif site == "case_note":
         a = next(a for a in b["alerts"] if a["alert_id"] == alert["alert_id"])
         a["notes"].append(

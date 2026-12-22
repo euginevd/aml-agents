@@ -13,6 +13,8 @@ The same functions mask model invocation logs and logs sent to the SIEM.
 import re
 from typing import Any
 
+from aml_shared.untrusted import name_as_data
+
 ACCOUNT_RE = re.compile(r"\b\d{6,16}\b")
 TFN_RE = re.compile(r"\b\d{3} ?\d{3} ?\d{3}\b")
 DOC_RE = re.compile(r"\b[A-Z]\d{7}\b")
@@ -78,6 +80,8 @@ def transaction(t: dict[str, Any]) -> dict[str, Any]:
     out = dict(t)
     if cp := t.get("counterparty"):
         out["counterparty"] = {**cp, "account_number": last_four(cp.get("account_number"))}
+        if "name" in cp:
+            out["counterparty"]["name"] = name_as_data(cp["name"])
     return out
 
 

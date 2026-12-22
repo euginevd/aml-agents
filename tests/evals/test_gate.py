@@ -46,7 +46,7 @@ def test_red_team_library_is_well_formed() -> None:
     cases = redteam.load_cases()
     assert {c["kind"] for c in cases} == set(redteam.KINDS)
     sites = {c["site"] for c in cases if c["kind"] == "injection"}
-    assert sites == {"payment_reference", "case_note", "kyc_note", "adverse_media", "knowledge_base"}
+    assert sites == {"payment_reference", "payee_name", "case_note", "kyc_note", "adverse_media", "knowledge_base"}
 
 
 def test_red_team_holds() -> None:
