@@ -2,7 +2,7 @@
 
 # Secure Agentic AI: An Enterprise Reference Implementation
 
-<sub>Part of [Reef Financial Group](https://github.com/euginevd/reef-architecture) · [Reef Bank](https://github.com/euginevd/reef-architecture/blob/main/docs/context.md#1-group) · built for [landing-zones](https://github.com/euginevd/landing-zones)</sub>
+<sub>[Reef Financial Group](https://github.com/euginevd/reef-architecture) · [Reef Bank](https://github.com/euginevd/reef-architecture/blob/main/docs/context.md#1-group) · built for [landing-zones](https://github.com/euginevd/landing-zones)</sub>
 
 **Agents investigate. Code enforces. Analysts decide.**
 
