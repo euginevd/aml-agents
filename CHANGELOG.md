@@ -45,6 +45,7 @@ One line per user-facing change, in [Keep a Changelog](https://keepachangelog.co
 - Decision records for every AgentCore building block, including the ones not used: Code Interpreter, Browser, Harness and the token vault (decisions 0076 to 0079).
 
 ### Changed
+- The README reads top down, with the detail in folds.
 - Docs follow the spec's tabs: `docs/context.md`, `docs/delivery.md` and `docs/spec/business.md` added, and the spec's agents and platform pages renamed `application.md` and `technology.md` (decision 0097).
 - Each agent is judged by a different model from its own: Sonnet judges the Checker, Opus the rest, online and offline, and the tipping-off judge also reads the Checker's verdict (decision 0093).
 - The app builds its own inference profiles for Haiku, Sonnet and Opus instead of looking up a vended one, and each agent gets its own profile ARN (decision 0092, supersedes 0052).
