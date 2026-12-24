@@ -5,6 +5,8 @@ One line per user-facing change, in [Keep a Changelog](https://keepachangelog.co
 ## Unreleased
 
 ### Added
+- The agent images run on Debian 13, up from Debian 12, still pinned by digest.
+- Prod's budget is A$10,000 a month in these docs, the same as its landing-zones request. The pilot of about 300 alerts a day only fits it at about A$1.11 an alert or less (decision 0104).
 - A line under the README title says where this repo sits in the group.
 - Reef Bank is a mid-size bank inside Reef Financial Group: about 2 million customers and 500 alerts a day (decision 0103).
 - The group’s data classes and AI policy are linked from reef-architecture, and `docs/context.md` keeps only what’s particular to this app.

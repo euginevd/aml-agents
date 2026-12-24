@@ -2,6 +2,8 @@
 
 Dated 21 December 2026. Extends [0044](0044-flag-names.md).
 
+> Prod's budget is now A$10,000 a month, not US$10,000 ([0104](0104-prod-budget.md)).
+
 ## Context
 
 Prod starts as a pilot inside its US$10,000 a month: retail banking only, with Haiku writing closures for likely false positives (Operations 4, Decisions 5). Nothing could switch either on or off, and `rollout_stage` was shadow everywhere, so drafts never showed in the dev and test stub until an analyst had decided.

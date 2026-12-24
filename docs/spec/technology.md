@@ -240,4 +240,4 @@ Starting values, held as runtime flags so they can be tuned without a redeploy:
 | Checker retries | 2 |
 | Review time before an acceptance goes to a supervisor (proposed, decision 0100) | The draft and its cited findings at 240 words a minute, at least 60 seconds |
 | Monthly budget, dev and test | US$2,000 each, as requested |
-| Monthly budget, prod | US$10,000 as requested, reviewed at the shadow stage |
+| Monthly budget, prod | A$10,000 as requested, reviewed at the shadow stage (decision 0104) |
