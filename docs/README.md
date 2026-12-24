@@ -6,7 +6,7 @@ The docs follow [Diátaxis](https://diataxis.fr/), as in [landing-zones](https:/
 | --- | --- | --- |
 | How-to | Getting a job done | [Taking it to production](guides/production.md), [runbooks](runbooks/README.md), [tipping-off tabletop](runbooks/tabletop-tipping-off.md) |
 | Reference | Looking something up | [System card](system-card.md), [context](context.md), [specs](spec/), [dependencies](spec/dependencies.md), [roadmap](roadmap.md), [glossary](glossary.md), [control status](guides/assurance-status.md), [evaluation](guides/evaluation.md), [regulatory alignment](guides/regulatory.md), [recovery acceptance criteria](guides/recovery.md), [drill records](drills/README.md) |
-| Explanation | Understanding why | [Intent](intent.md), [delivery](delivery.md), [decision records](decisions/README.md), [lessons](lessons.md) |
+| Explanation | Understanding why | [Intent](intent.md), [delivery](delivery.md), [decision records](decisions/README.md), [buy before build comparison](buy-before-build.md), [lessons](lessons.md) |
 
 ## Conventions
 
@@ -35,4 +35,4 @@ Where each tab of the spec document lands, the same map as the top of [context.m
 | Decisions | [decisions/](decisions/README.md), one `NNNN-short-title.md` per decision | Reference only |
 | Glossary | [glossary.md](glossary.md) | Reference only |
 
-Repo only, with no tab: the [roadmap](roadmap.md), [system card](system-card.md), [lessons](lessons.md), [dependencies](spec/dependencies.md), [guides](guides/README.md), [drill records](drills/README.md) and [releases](../releases/README.md).
+Repo only, with no tab: the [roadmap](roadmap.md), [system card](system-card.md), [lessons](lessons.md), [buy before build comparison](buy-before-build.md), [dependencies](spec/dependencies.md), [guides](guides/README.md), [drill records](drills/README.md) and [releases](../releases/README.md).
