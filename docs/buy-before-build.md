@@ -1,6 +1,6 @@
 # Buy before build: the agent layer
 
-Two bought products compared with the six agents in this repo, for [draft decision 0102](decisions/0102-build-the-agent-layer.md). The group's principle "buy before build" ([PRI-003](https://github.com/euginevd/reef-architecture/blob/main/principles/pri-003-buy-before-build.md)) asks for it.
+Two bought products compared with the six agents in this repo, for [draft decision 0102](decisions/0102-build-the-agent-layer.md). The group's principle "buy before build" ([PRI-003](https://github.com/euginevd/reef-architecture/blob/main/principles/pri-003-buy-first.md)) asks for it.
 
 This is a desk comparison of the vendors' public pages, read on 24 December 2026. Nobody contacted a vendor or tried a product. "Not stated" means the pages linked here don't say, not that the product can't do it.
 

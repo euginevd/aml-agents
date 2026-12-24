@@ -6,7 +6,7 @@
 - **Signed by:** Nobody yet. The architecture review board's chair signs it
 - **Good until:** Open. The board sets an end date if it finds the build is an exception
 
-Dated 23 December 2026. Applies the group principle "buy before build" ([PRI-003](https://github.com/euginevd/reef-architecture/blob/main/principles/pri-003-buy-before-build.md)) and the bank's principle 3 ([context](../context.md)).
+Dated 23 December 2026. Applies the group principle "buy before build" ([PRI-003](https://github.com/euginevd/reef-architecture/blob/main/principles/pri-003-buy-first.md)) and the bank's principle 3 ([context](../context.md)).
 
 ## Context
 

@@ -173,7 +173,7 @@ Each project maps its own data to these classes.
 
 ### 5.2 AI policy
 
-The group’s AI policy is [POL-002](https://github.com/euginevd/reef-architecture/blob/main/policies/pol-002-responsible-ai.md) in reef-architecture, and it’s still a draft. Under it are ten standards that every agent meets before the model risk committee approves it, [STD-026](https://github.com/euginevd/reef-architecture/blob/main/standards/std-026-agent-ownership.md) to [STD-035](https://github.com/euginevd/reef-architecture/blob/main/standards/std-035-agent-kill-switch.md).
+The group’s AI policy is [POL-002](https://github.com/euginevd/reef-architecture/blob/main/policies/pol-002-responsible-ai.md) in reef-architecture, and it’s still a draft. Under it are ten standards that every agent meets before the model risk committee approves it, [STD-026](https://github.com/euginevd/reef-architecture/blob/main/standards/std-026-agent-ownership.md) to [STD-035](https://github.com/euginevd/reef-architecture/blob/main/standards/std-035-kill-switch.md).
 
 Each project shows in its own design how it meets these.
 
