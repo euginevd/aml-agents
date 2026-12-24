@@ -5,6 +5,7 @@ One line per user-facing change, in [Keep a Changelog](https://keepachangelog.co
 ## Unreleased
 
 ### Added
+- Reef Bank is a mid-size bank inside Reef Financial Group: about 2 million customers and 500 alerts a day (decision 0103).
 - The group’s data classes and AI policy are linked from reef-architecture, and `docs/context.md` keeps only what’s particular to this app.
 - Red-team cases with instructions planted in payee names. Both failed: the draft copied the planted text. A payee name that reads like an instruction is now withheld from the agents wherever a tool returns it, while screening still checks the real name (decision 0101).
 - Release 0.3.0 setup: version bump, pinned setup hash and acceptance criteria for 0.3.0, left unsigned for model risk and compliance to sign.

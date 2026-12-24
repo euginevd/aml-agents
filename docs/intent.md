@@ -23,7 +23,7 @@ flowchart LR
 
 The problem:
 
-- Transaction monitoring raises thousands of alerts a day, and most turn out to be false positives.
+- Transaction monitoring raises about 500 alerts a day, and most turn out to be false positives.
 - Analysts spend most of their time gathering evidence from several systems, not judging it, so real risks wait in the queue while the reporting deadline runs.
 - Alert volumes keep growing; skilled analysts don't.
 - Missing or late reports are costly. Westpac paid a A$1.3 billion penalty in 2020, and the Commonwealth Bank A$700 million in 2018, for anti-money laundering and counter-terrorism financing (AML/CTF) failures that included late or missing reports.
