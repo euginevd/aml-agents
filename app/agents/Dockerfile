@@ -2,7 +2,7 @@
 # container on port 8080 (/invocations, /ping). Built from the repo root:
 #   docker buildx build --platform linux/arm64 -f app/agents/Dockerfile --build-arg AGENT=triage .
 # Pinned by digest (multi-arch index) so a rebuild gets the same base; bump tag and digest together.
-ARG PYTHON_IMAGE=python:3.12-slim-bookworm@sha256:632b142d1919e68b62ff253ce73cec78dc0ea7ae7809f096f50e36311ac3d0b2
+ARG PYTHON_IMAGE=python:3.12-slim-trixie@sha256:df5f432ededef71dda688441d1e57f631b2427541ac6cce5cf65da41745d3f76
 
 FROM --platform=$BUILDPLATFORM ${PYTHON_IMAGE} AS build
 ARG TARGETARCH

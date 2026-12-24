@@ -2,6 +2,8 @@
 
 Dated 21 December 2026. Extends [0065](0065-monitoring.md).
 
+> Prod's budget is now A$10,000 a month, not US$10,000 ([0104](0104-prod-budget.md)).
+
 ## Context
 
 The spec's Operations 7.4 sets six tripwires, each with a limit, a severity and a first move: setup drift, tipping off, injection signs, missed suspicion, quality drift and cost. The alarms in 0065 cover some of the signals but page without a severity or first move, and three signals weren't measured at all: the Checker's tipping-off flags, the online tipping-off judge's results, and SMRs lodged on alerts the agents said to close. Cost was measured only as tokens.

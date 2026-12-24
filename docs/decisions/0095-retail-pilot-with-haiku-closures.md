@@ -2,6 +2,8 @@
 
 Dated 21 December 2026.
 
+> Prod's budget is now A$10,000 a month, not US$10,000 ([0104](0104-prod-budget.md)).
+
 ## Context
 
 At full volume the agents cost well over prod's US$10,000 a month, so prod starts as a pilot: retail banking only, about 300 alerts a day, with Haiku writing the closure rationale for likely false positives (Operations 4, Decisions 5). Nothing in the repo knew an alert's business line, and Triage gave no first read that could say "likely false positive".

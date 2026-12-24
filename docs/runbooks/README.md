@@ -26,7 +26,7 @@ Six limits from spec Operations 7.4 ([decision 0098](../decisions/0098-tripwires
 | Injection signs | 3 or more Cedar denials in an hour, or an agent's guardrail blocks above twice their 7-day share | 2: turn off the affected agent; review its drafts | [Suspected prompt injection](suspected-prompt-injection.md) |
 | Missed suspicion | An analyst lodges an SMR on an alert the agents recommended closing | 2: `rollout_stage` back to `shadow` | Below |
 | Quality drift | Analyst agreement with the recommendations below 90% over 7 days | 4: `rollout_stage` back one stage | Below |
-| Cost | Cost per alert above A$1.50 over a day, or spend past 80% of US$10,000 before the 20th | 4: tell the product owner; review `haiku_closures` and the alert-type flags | Below |
+| Cost | Cost per alert above A$1.50 over a day, or spend past 80% of US$10,000 before the 20th. Prod's budget is A$10,000, so the landing zone's own budget alerts go off first (decision 0104) | 4: tell the product owner; review `haiku_closures` and the alert-type flags | Below |
 
 For the three flag moves: raise a pull request that changes the flag for that environment in `flags/definitions.yaml`, run `just generate`, and have the flag's owner approve it (compliance for `rollout_stage`, the product owner for the rest). The pipeline deploys it through AppConfig. Confirm in the next run's case packages, and record the incident in the monthly model risk report.
 

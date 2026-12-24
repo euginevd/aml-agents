@@ -22,7 +22,7 @@ What we asked for: the ServiceNow request RITM0012345, kept as code in the landi
 | Criticality | Critical | Important: analysts can work alerts manually, so the agents aren't a critical operation themselves |
 | Regions | Sydney primary, Melbourne recovery | Same; Melbourne becomes a warm standby once AgentCore is fully offered there |
 | Environments | dev, prod | dev, test, prod: test is where the golden-set evals gate releases |
-| Monthly budget | US$2,000 dev, US$10,000 prod | Add US$2,000 for test |
+| Monthly budget | US$2,000 dev, A$10,000 prod | Add US$2,000 for test |
 | AI services | Bedrock AgentCore, Claude | Same |
 | Agents | triage, smr-drafter | triage, diligence, transactions, screening, drafter, checker |
 | Depends on | Transaction monitoring, on-premises, high volume | Same, plus case management, core banking, customer and KYC, screening |
