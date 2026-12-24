@@ -163,31 +163,17 @@ The rules every design must follow, each tied to a driver in section 2. The data
 
 ### 5.1 Data classes
 
-Every piece of data carries one of four classes, which set where it may live and who may see it.
+The group’s four classes, with who may see each and where it may live, are in [reef-architecture’s Data 1](https://github.com/euginevd/reef-architecture/blob/main/docs/data.md#1-classes). What’s particular to this app:
 
-| Class | Examples | Rules |
-| --- | --- | --- |
-| Public | Published rates, annual reports, marketing material | Approved for release |
-| Internal | Policies, procedures, typology guides | Staff only |
-| Confidential | Strategy, internal financials, system designs | Teams that need it; encrypted |
-| Restricted | Customer personal and financial data, know your customer (KYC) records, transactions, alerts, SMRs | Stays in Australia; encrypted with bank-held keys; access by named role, logged |
+- **Restricted:** customer details, know your customer (KYC) records, transactions, alerts, case notes and SMRs.
+- **Tipping-off marker:** alerts, case notes and SMRs also carry it, so only the AML team sees them.
+- **Internal:** the typology guides.
 
-Suspicious matter data (alerts, case notes, SMRs) is Restricted with a tipping-off marker, so only the AML team sees it. Each project maps its own data to these classes.
+Each project maps its own data to these classes.
 
 ### 5.2 AI policy
 
-The bank’s responsible AI policy. Every agent project must meet it before the model risk committee approves it. Fictional, based on Australia’s AI Ethics Principles.
-
-1. **Owned:** a named business owner and model owner for every AI system.
-2. **Registered:** listed in the model inventory and risk-rated before use.
-3. **Human decision:** AI may recommend; a person decides anything that affects a customer, money or a regulatory report.
-4. **Approved models:** only models on the approved list, with Restricted data processed in Australia.
-5. **Least data:** each step sees only the data it needs, and Restricted data is never used to train models.
-6. **Tested:** evaluated and red-teamed before release, and monitored after.
-7. **Fair:** outcomes checked for unfair bias across customer groups.
-8. **Traceable:** every output traced to its inputs and the versions that made it.
-9. **Secure:** its own identity per agent, least privilege, no long-lived keys.
-10. **Stoppable:** a tested kill switch and a manual fallback.
+The group’s AI policy is [POL-002](https://github.com/euginevd/reef-architecture/blob/main/policies/pol-002-responsible-ai.md) in reef-architecture, and it’s still a draft. Under it are ten standards that every agent meets before the model risk committee approves it, [STD-026](https://github.com/euginevd/reef-architecture/blob/main/standards/std-026-agent-ownership.md) to [STD-035](https://github.com/euginevd/reef-architecture/blob/main/standards/std-035-agent-kill-switch.md).
 
 Each project shows in its own design how it meets these.
 
