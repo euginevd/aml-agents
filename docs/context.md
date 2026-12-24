@@ -1,6 +1,6 @@
 # Context
 
-The bank every project in the design doc builds for. Fictional, built to read like a typical Australian major bank. It uses the terms of The Open Group Architecture Framework (TOGAF); the Security tab uses the Sherwood Applied Business Security Architecture (SABSA).
+The bank every project in the design doc builds for. It’s a mid-size bank, and part of Reef Financial Group ([reef-architecture](https://github.com/euginevd/reef-architecture/blob/main/docs/context.md)). Both are fictional. It uses the terms of The Open Group Architecture Framework (TOGAF); the Security tab uses the Sherwood Applied Business Security Architecture (SABSA).
 
 *Repo map: each tab of the design doc lands in this repo as below. The repo was built from that doc, and these docs/ copies are the ones kept current. New design starts in the doc and reaches the repo through its Changes tab.*
 
@@ -25,18 +25,18 @@ The bank every project in the design doc builds for. Fictional, built to read li
 
 - **Name:** Reef Bank Limited, Reef Bank for short. Fictional.
 - **Why “Bank”:** in Australia only an authorised deposit-taking institution (ADI) licensed by the Australian Prudential Regulation Authority (APRA) may generally call itself a bank, under the Banking Act 1959. The licence is what lets it take deposits.
-- **Why “Limited”:** it’s a public company listed on the Australian Securities Exchange (ASX). A private company would be “Pty Ltd”.
+- **Why “Limited”:** it’s a public company, though its shares aren’t traded. A private one would be “Pty Ltd”.
 - **Licensed by ASIC:** the Australian Securities and Investments Commission (ASIC) gives it an Australian financial services licence and an Australian credit licence.
 - **Reports to AUSTRAC:** the Australian Transaction Reports and Analysis Centre (AUSTRAC) oversees its anti-money laundering and counter-terrorism financing (AML/CTF) duties, including suspicious matter reports.
-- **Owners:** shareholders. The board answers to them at the annual general meeting.
+- **Owner:** Reef Financial Group owns all its shares. The bank has its own board.
 - **Head office:** Sydney central business district.
 - **Locations:** operations centres in Melbourne and Brisbane, and branches in every state and territory.
-- **Customers:** about 8 million, from individuals and small businesses to corporates and institutions, almost all in Australia.
-- **Size:** about 30,000 staff, around 700 branches and about A$600 billion in assets. Fictional figures, scaled to a large Australian bank.
+- **Customers:** about 2 million, from individuals and small businesses to corporates and institutions, almost all in Australia.
+- **Size:** about 4,000 staff, 150 branches and A$100 billion in assets. Fictional figures, in line with a mid-size Australian bank.
 
 ## 2. Drivers
 
-What Reef Bank is trying to achieve, and the risks it watches most closely. Fictional, typical of an Australian major bank.
+What Reef Bank is trying to achieve, and the risks it watches most closely. Fictional, and typical of a mid-size bank.
 
 Goals:
 

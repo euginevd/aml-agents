@@ -115,6 +115,7 @@ All records are dated 19 December 2026; a later record gives its date under its 
 | 0100 | [Fast approvals go to a supervisor](0100-fast-approvals.md) | accepted | Assurance | aml-agents team |
 | 0101 | [Payee names that read like instructions are withheld](0101-payee-names.md) | accepted | Security | aml-agents team |
 | 0102 | [Build the agent layer in-house](0102-build-the-agent-layer.md) | draft | Delivery | Head of financial crime |
+| 0103 | [A mid-size bank inside the group](0103-mid-size-bank.md) | accepted | Context | aml-agents team |
 
 ## AgentCore building blocks
 
