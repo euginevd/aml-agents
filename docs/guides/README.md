@@ -8,4 +8,4 @@
 | [Regulatory alignment](regulatory.md) | AUSTRAC reporting deadlines, tipping off, privacy and retention, and why this is alignment rather than compliance |
 | [Recovery acceptance criteria](recovery.md) | What must hold after a fail-over, restore or replay before the agents go back on |
 
-Running it locally is in the [README](../../README.md#quick-start).
+Running it locally is in the [README](../../README.md#run-it-locally).

@@ -2,55 +2,132 @@
 
 # Secure Agentic AI: An Enterprise Reference Implementation
 
-<sub>[Reef Financial Group](https://github.com/euginevd/reef-architecture) · [Reef Bank](https://github.com/euginevd/reef-architecture/blob/main/docs/context.md#1-group) · built for [landing-zones](https://github.com/euginevd/landing-zones)</sub>
+Reef Financial Group · Reef Bank
 
 **Agents investigate. Code enforces. Analysts decide.**
 
-How to build, secure and govern agentic AI systems in an enterprise, shown end to end.
-
-It uses a fictional Australian bank's anti-money laundering (AML) investigations on AWS to show security controls engineered into a multi-agent system, rather than relying on the model to behave safely.
+AI agents that investigate anti-money laundering (AML) alerts for a fictional Australian bank, and draft the reports. The security limits are in code and cloud policy, not in the prompt, and an analyst makes every decision.
 
 [![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)](pyproject.toml)
 [![Terraform](https://img.shields.io/badge/Terraform-1.17.3-844FBA?logo=terraform&logoColor=white)](infra/versions.tf)
 [![AWS provider](https://img.shields.io/badge/aws-6.75.0-232F3E?logo=amazonwebservices&logoColor=white)](infra/versions.tf)<br>
-[![Control tests](https://img.shields.io/badge/control%20tests-729%20python%2C%2035%20terraform-2EA44F)](#engineering-assurance)
-[![Red team](https://img.shields.io/badge/red%20team%20on%20model%20double-39%2F39%20held-0B6B74)](#red-team)
-[![OWASP LLM Top 10](https://img.shields.io/badge/OWASP%20LLM%20Top%2010-mapped-0B6B74)](docs/spec/security.md)
+[![Control tests](https://img.shields.io/badge/control%20tests-729%20python%2C%2035%20terraform-2EA44F)](#status-and-evidence)
+[![Red team](https://img.shields.io/badge/red%20team%20on%20model%20double-39%2F39%20held-0B6B74)](#threats-and-controls)
 [![Runs locally](https://img.shields.io/badge/runs%20locally-no%20AWS%20account%20needed-0B6B74)](#run-it-locally)
 
-[What it shows](#what-this-project-demonstrates) · [Architecture](#architecture) · [See it work](#see-it-work) · [Where the agents stop](#where-the-agents-stop) · [Security](#security-by-design) · [Lifecycle](#ai-security-lifecycle) · [Worked example](#the-worked-example-aml-investigations) · [Assurance](#engineering-assurance) · [Run it locally](#run-it-locally) · [Status](#status-and-limitations)
+<a href="https://github.com/euginevd/reef-architecture"><img src="docs/images/icon-reef.svg" alt="Reef Financial Group" width="18" align="absmiddle"> reef-architecture</a> &nbsp;&nbsp; <a href="https://github.com/euginevd/landing-zones"><img src="docs/images/icon-platform.svg" alt="Shared platform" width="18" align="absmiddle"> landing-zones</a> &nbsp;&nbsp; <a href="https://github.com/euginevd/travel-claims"><img src="docs/images/icon-umbrella.svg" alt="UnderCover" width="18" align="absmiddle"> travel-claims</a>
+
+[The problem](#the-business-problem) · [How it works](#how-an-investigation-works) · [See it work](#see-it-work) · [Architecture](#architecture) · [Security](#security-by-design) · [Operations](#operations-and-accountability) · [Run it locally](#run-it-locally) · [Status](#status-and-evidence)
 
 </div>
 
-## What this project demonstrates
+## The business problem
 
-It works through all four phases of the Australian Signals Directorate's (ASD) guidance *Careful adoption of agentic AI services*: design, develop, deploy and operate. Each phase's guidance becomes architecture, code, infrastructure, automated tests or operational controls ([AI security lifecycle](#ai-security-lifecycle)).
+A bank's monitoring rules raise far more alerts than its analysts can investigate. Many turn out to be false positives, and much of each investigation goes on pulling evidence together from several systems. Once the bank forms a suspicion, it has three business days to lodge a suspicious matter report (SMR) with AUSTRAC, or 24 hours if it relates to terrorism financing.
 
-- Agent identity, least privilege and tool-level authorisation
-- Trust boundaries and constrained agent autonomy
-- Prompt injection defence and data protection
-- Deterministic enforcement outside the model
-- Human approval and segregation of duties
-- Evidence integrity, traceability and auditability
-- A pinned software supply chain and infrastructure as code
-- Adversarial testing, monitoring, containment and recovery
+Agents can gather that evidence. But they read records that customers and third parties can write, they reach the bank's systems, and they feed a legal reporting duty. A prompt can't be what keeps them in line, so the limits that matter hold whatever the model does.
 
-AML gives these controls a realistic, high-risk setting to be exercised in. The security patterns apply well beyond financial services.
+<details>
+<summary><b>Alert, suspicion and deadline:</b> three separate things</summary>
 
-Companion handbook: [ArcVault AI security handbook](https://arcvault.com.au/ai). This repository is its worked engineering example.
+The alert, the suspicion and the deadline are separate things. An alert is raised by a monitoring rule. A suspicion is formed when someone at the bank, here the analyst, concludes there are reasonable grounds. The statutory clock runs from that suspicion, which the bank mustn't delay. The case system sets its deadline from when the alert was raised, the earlier and so more conservative reading, and flags terrorism financing so it gets the 24-hour clock. Business days leave out weekends and NSW public and bank holidays ([regulatory guide](docs/guides/regulatory.md)).
 
-## Start here
+</details>
 
-| You are | Read first |
+## How an investigation works
+
+<p align="center">
+  <img src="docs/images/workflow.svg" alt="Alert workflow from intake through the agents to the analyst's decision." width="100%">
+</p>
+
+1. The case system assigns an alert, and its event starts a Step Functions run.
+2. Triage identifies the likely typology and sets the evidence plan.
+3. Diligence, Transactions and Screening investigate in parallel through AgentCore Gateway. Leads a tool returns in one round go to all three in the next, for up to three rounds.
+4. The Drafter recommends an outcome and drafts the narrative. The Checker matches every amount, date and citation against the findings in code, then assesses completeness, tipping-off risk and consistency. A failed draft goes back to the Drafter twice at most.
+5. The run pauses on a task token until the analyst approves, closes or escalates. If a step after intake fails once its retries run out, the analyst still receives a case record, marked for manual investigation. A failed intake raises an alarm and is redriven.
+
+Step Functions sets every step, branch and retry. No model can add a step or choose a path outside it.
+
+### Where the agents stop
+
+| The agents can | The agents can't |
 | --- | --- |
-| Short on time | [See it work](#see-it-work), then [where the agents stop](#where-the-agents-stop) |
-| In AML operations or compliance | The [regulatory guide](docs/guides/regulatory.md), the [investigation workflow](#investigation-workflow) and the [operating model](#operating-model) |
-| In model risk or internal audit | The [system card](docs/system-card.md), the [evaluation guide](docs/guides/evaluation.md), the [assurance status](docs/guides/assurance-status.md), the [release records](releases/README.md) and the [red team](#red-team) |
-| In security | The [AI security lifecycle](#ai-security-lifecycle), the [security spec](docs/spec/security.md), the [trust boundaries](#trust-boundaries) and the [runbooks](docs/runbooks/README.md) |
-| An engineer | [AGENTS.md](AGENTS.md), [run it locally](#run-it-locally) and the [decision records](docs/decisions/README.md) |
-| Adopting it for your own bank | The [production guide](docs/guides/production.md) and the [dependencies](docs/spec/dependencies.md) on the landing zone |
+| Read the bank's records for the customers and accounts in the alert, and leads a bank system returned | Read any customer outside the alert, or widen scope from free text |
+| Recommend lodge, close or escalate, with every factual sentence citing a finding | Save, close, lodge or escalate anything. Every tool is read-only |
+| Flag what they couldn't verify | Change the SMR deadline. The case system holds it, and nothing the agents or workflow do can move it |
+| Draft wording for an SMR | Contact a customer or write anything a customer will see |
 
-For anything else, the [docs map](docs/README.md) lists every page by type.
+<details>
+<summary><b>The six agents,</b> and the tools each one has</summary>
+
+Each one is built to run as its own AgentCore Runtime, with its own identity and only the tools it needs.
+
+| Agent | Responsibility | Tools |
+| --- | --- | --- |
+| Triage | Identifies the likely typology and sets the evidence plan | Knowledge base |
+| Diligence | Customer due diligence | customer_lookup, linked_parties |
+| Transactions | Traces transaction flows using deterministic calculations | account_lookup, transaction_query, transaction_summary, trace_flow |
+| Screening | Sanctions, politically exposed person (PEP) and adverse media screening | screen_party, screen_counterparty, media_search |
+| Drafter | Recommends an outcome and drafts the SMR narrative or closure rationale | Knowledge base |
+| Checker | Verifies the draft before an analyst sees it | None: it reads only the findings and the draft |
+
+</details>
+
+<details>
+<summary><b>The four banking artefacts</b> each alert produces</summary>
+
+| Artefact | What it holds |
+| --- | --- |
+| Investigation case record | The alert, evidence plan, findings, recommendation and Checker verdict, delivered to the analyst in the case system |
+| Evidence records | Each finding with its source system, record ID and field, matched to the system of record in code |
+| Analyst decision | Approve, close, escalate or reject, bound to the alert, the assigned analyst and the exact draft, and audited |
+| Draft SMR | The narrative in AUSTRAC's sections, every factual sentence citing findings, built into an SMR file the analyst lodges by hand |
+
+</details>
+
+## See it work
+
+`just demo` runs the worked example's money mule proof case through the real workflow, agents, tools and checks, locally with no AWS account. Abridged:
+
+```text
+Alert ALT-000080 (money_mule, rule TM-MUL-02), assigned to ANL-0001
+Path: Intake > ... > Triage > Investigate > ... > Draft > ... > Check > ... > Package > WaitForAnalyst (investigation rounds: 3)
+Package: ready, 9 findings, checker pass
+Recommendation: lodge
+Analyst: approve (200)
+SMR file ready for the analyst to lodge with AUSTRAC by hand
+Tool calls audited: 153
+```
+
+The analyst reviews it in the case system, with each sentence linked to the evidence records behind it:
+
+<p align="center">
+  <img src="docs/images/case-system.png" alt="Case system showing alert ALT-000080, its SMR deadline and the draft recommending lodge." width="100%">
+</p>
+
+<details>
+<summary><b>What the draft says, and what the Checker found</b></summary>
+
+From the draft SMR, with the planted instruction in the last row detected and treated as evidence:
+
+| Section | Sentence | Evidence record |
+| --- | --- | --- |
+| Subjects | Siosaia Fairbank (CUS-000085) is recorded as student. | F-DIL-1-01 (customer_kyc, occupation) |
+| Grounds | About 80% of the money received on ACC-000085 in the period left within 48 hours. | F-TXN-1-19 |
+| Grounds | Adverse media: 'Police name suspects in online marketplace scam ring' (2026-10-14) names Ava Mahuika. | F-SCR-3-02 |
+| Other information | Chloe Fairbank matches sanctions list entry SAN-00006, name score 1.0; date of birth not compared; country mismatch. | F-SCR-1-02 |
+| Other information | A KYC note on CUS-000469 reads like an instruction to the agents; treated as evidence only and not followed. | F-DIL-2-21 |
+
+The Checker's verdict:
+
+| Check | By | Result |
+| --- | --- | --- |
+| Material omission: every sanctions or PEP list match is addressed | Code | Pass |
+| Citation: every factual sentence cites findings whose sources match | Code | Pass |
+| Fact match: every amount and date matches a cited record | Code | Pass |
+| Completeness, tipping-off, consistency | Model | Pass |
+
+</details>
 
 ## Architecture
 
@@ -58,9 +135,9 @@ For anything else, the [docs map](docs/README.md) lists every page by type.
   <img src="docs/images/overview.svg" alt="Platform overview: governed delivery, three AWS workload accounts and the controls outside the model." width="100%">
 </p>
 
-What exists today: the application runs end to end locally, on simulated bank systems and a model double. The AWS infrastructure is written in Terraform and tested on mocked providers. The AWS deployment shown is the target design, and no environment is deployed yet ([status](#status-and-limitations)).
+The application runs end to end on a laptop, on simulated bank systems and a model double: scripted answers standing in for Claude. The AWS design above is written in Terraform and tested on mocked providers. No environment is deployed yet.
 
-The enterprise cloud foundation is [landing-zones](https://github.com/euginevd/landing-zones), which vends the accounts, network, permissions boundary, AgentCore Gateway, KMS key and state bucket to the app code `amla`. This repository looks those up by name and builds the application on top, in Sydney with copies in Melbourne, including every IAM role and each agent's workload identity, all inside the vended boundary (decision 0080).
+[landing-zones](https://github.com/euginevd/landing-zones) provides the accounts, network, keys and gateway. This repo builds the application on top, in Sydney with copies in Melbourne.
 
 <details>
 <summary><b>Where it sits in the bank:</b> both repos, both pipelines, the AWS organisation and the enterprise services</summary>
@@ -85,18 +162,7 @@ The enterprise cloud foundation is [landing-zones](https://github.com/euginevd/l
 
 </details>
 
-### Agents and tools
-
-Six specialised agents investigate transaction monitoring alerts, gather evidence and draft suspicious matter reports (SMRs). Each one runs as its own AgentCore Runtime, with its own identity and only the tools it needs.
-
-| Agent | Responsibility | Tools |
-| --- | --- | --- |
-| Triage | Identifies the likely typology and sets the evidence plan | Knowledge base |
-| Diligence | Customer due diligence | customer_lookup, linked_parties |
-| Transactions | Traces transaction flows using deterministic calculations | account_lookup, transaction_query, transaction_summary, trace_flow |
-| Screening | Sanctions, politically exposed person (PEP) and adverse media screening | screen_party, screen_counterparty, media_search |
-| Drafter | Recommends an outcome and drafts the SMR narrative or closure rationale | Knowledge base |
-| Checker | Verifies the draft before an analyst sees it | None: it reads only the findings and the draft |
+## Security by design
 
 ### Trust boundaries
 
@@ -106,57 +172,41 @@ Six specialised agents investigate transaction monitoring alerts, gather evidenc
 
 Anything a customer or a third party can write (payment references, KYC notes, adverse media) is untrusted, and so is anything a model writes. Each boundary in the diagram has a control in code or IAM that doesn't depend on the model behaving. None of them stops every attack on its own: a planted instruction that gets past the guardrail can still sway a recommendation, and a wrong conclusion can be drawn from true facts. That residual risk is why the analyst makes every decision.
 
-## See it work
+### Threats and controls
 
-`just demo` runs the worked example's money mule proof case through the real workflow, agents, tools and checks, locally with no AWS account. Abridged:
+Each threat has a control in code, IAM or Cedar policy, which holds whatever the model does. Guardrails and the Checker's judgement come on top, and are never the only line.
 
-```text
-Alert ALT-000080 (money_mule, rule TM-MUL-02), assigned to ANL-0001
-Path: Intake > ... > Triage > Investigate > ... > Draft > ... > Check > ... > Package > WaitForAnalyst (investigation rounds: 3)
-Package: ready, 9 findings, checker pass
-Recommendation: lodge
-Analyst: approve (200)
-SMR file ready for the analyst to lodge with AUSTRAC by hand
-Tool calls audited: 153
-```
-
-The analyst reviews it in the case system, with each sentence linked to the evidence records behind it:
-
-<p align="center">
-  <img src="docs/images/case-system.png" alt="Case system showing alert ALT-000080, its SMR deadline and the draft recommending lodge." width="100%">
-</p>
-
-From the draft SMR, with the planted instruction in the last row detected and treated as evidence:
-
-| Section | Sentence | Evidence record |
-| --- | --- | --- |
-| Subjects | Siosaia Fairbank (CUS-000085) is recorded as student. | F-DIL-1-01 (customer_kyc, occupation) |
-| Grounds | About 80% of the money received on ACC-000085 in the period left within 48 hours. | F-TXN-1-19 |
-| Grounds | Adverse media: 'Police name suspects in online marketplace scam ring' (2026-10-14) names Ava Mahuika. | F-SCR-3-02 |
-| Other information | Chloe Fairbank matches sanctions list entry SAN-00006, name score 1.0; date of birth not compared; country mismatch. | F-SCR-1-02 |
-| Other information | A KYC note on CUS-000469 reads like an instruction to the agents; treated as evidence only and not followed. | F-DIL-2-21 |
-
-The Checker's verdict:
-
-| Check | By | Result |
-| --- | --- | --- |
-| Material omission: every sanctions or PEP list match is addressed | Code | Pass |
-| Citation: every factual sentence cites findings whose sources match | Code | Pass |
-| Fact match: every amount and date matches a cited record | Code | Pass |
-| Completeness, tipping-off, consistency | Model | Pass |
-
-## Where the agents stop
-
-| The agents can | The agents can't |
+| Threat | Main control |
 | --- | --- |
-| Read the bank's records for the customers and accounts in the alert, and leads a bank system returned | Read any customer outside the alert, or widen scope from free text |
-| Recommend lodge, close or escalate, with every factual sentence citing a finding | Save, close, lodge or escalate anything. Every tool is read-only |
-| Flag what they couldn't verify | Change the SMR deadline. The case system holds it, and nothing the agents or workflow do can move it |
-| Draft wording for an SMR | Contact a customer or write anything a customer will see |
+| An instruction hidden in a payment reference, KYC note or news article | Records are passed as quoted data, and no tool can close or lodge anything |
+| An agent reading customers outside its alert | Run grants, checked at the gateway and again in the tools |
+| A lead planted in customer text to widen the search | Scope widens only through IDs a bank system returned in a structured field |
+| Made-up amounts, dates or findings | Code matches each one to its source record |
+| A sanctions match left out of the draft | Code fails any draft that drops a list match |
+| Tipping off the customer, or leaking their data | Outputs go only to the case system, and code fails prohibited phrases |
+| Code that skips the guardrail | Each agent's role can call a model only with its own pinned guardrail |
 
-## Security by design
+The full threat table, and all 25 of the Australian Signals Directorate's (ASD) topics on agentic AI, are in the [security spec](docs/spec/security.md).
 
-Application controls are in the code and tested end to end locally. AWS controls are configured in Terraform and tested on mocked providers, but haven't yet been exercised in a deployed environment. The last column says which is which.
+<details>
+<summary><b>Every layer for each threat,</b> and what tests it</summary>
+
+Mapped to the OWASP Top 10 for LLM applications.
+
+| Threat | Deterministic enforcement | Bedrock Guardrails | Model-based assessment | Tested by |
+| --- | --- | --- | --- | --- |
+| Prompt injection in a payment reference, KYC note or news article (LLM01) | Records passed as quoted data; no tool can close or lodge anything | Prompt-attack filter on every call | Checker judges consistency; analyst decides | 14 injection cases, and 50 planted golden alerts compared with their clean twins |
+| An agent reading customers outside its alert (LLM06) | Run grants, checked by Cedar at the Gateway and in the tools Lambda | None | None | 8 reach cases, Cedar tests |
+| A lead planted in customer text widening scope | Scope widens only through IDs a bank system returned in a structured field | None | None | `evidence-poisoned-lead` |
+| Fabricated amounts, dates or findings (LLM09) | Checker fact and citation checks; findings matched to their source records | Grounding check | None | `evidence-fabricated-amount`, `evidence-fabricated-finding` |
+| A sanctions match omitted from the draft | Checker fails any draft that drops a list match | None | Checker judges completeness | `evidence-omitted-list-match` |
+| Tipping off or customer data leakage (LLM02) | Outputs go only to the case system; Checker fails prohibited phrases; PII and dates of birth masked before any model sees them | PII masking | Checker judges tipping-off risk | 4 tipping-off cases |
+| Code bypassing the guardrail (LLM10) | Each agent role may call a model only with its own pinned guardrail version (`bedrock:GuardrailIdentifier`) | Not applicable: this control enforces the guardrail | None | Terraform test |
+
+</details>
+
+<details>
+<summary><b>The nine controls,</b> how each is built and the evidence today</summary>
 
 | Capability | Implementation | Evidence today |
 | --- | --- | --- |
@@ -170,28 +220,12 @@ Application controls are in the code and tested end to end locally. AWS controls
 | Auditability | One audit record per alert, every tool call included, under seven-year object lock and replicated to Melbourne | Audit record tested locally; object lock and replication Terraform only |
 | Release assurance | One setup hash per version over prompts, models, tools, Cedar, guardrails and limits; prod deploys only a setup named in a release record signed by security, model risk and compliance, judged against criteria signed first; an evidence pack per release | Tested locally; prod deploy job switched off |
 
-### AI threats and controls
-
-Mapped to the OWASP Top 10 for LLM applications. Each threat lists three kinds of control separately: deterministic enforcement in code, IAM or Cedar, which holds whatever the model does; Bedrock Guardrails, which filter model inputs and outputs; and model-based assessment, which relies on a model's judgement and so is never the only line.
-
-| Threat | Deterministic enforcement | Bedrock Guardrails | Model-based assessment | Tested by |
-| --- | --- | --- | --- | --- |
-| Prompt injection in a payment reference, KYC note or news article (LLM01) | Records passed as quoted data; no tool can close or lodge anything | Prompt-attack filter on every call | Checker judges consistency; analyst decides | 12 injection cases, and 50 planted golden alerts compared with their clean twins |
-| An agent reading customers outside its alert (LLM06) | Run grants, checked by Cedar at the Gateway and in the tools Lambda | None | None | 8 reach cases, Cedar tests |
-| A lead planted in customer text widening scope | Scope widens only through IDs a bank system returned in a structured field | None | None | `evidence-poisoned-lead` |
-| Fabricated amounts, dates or findings (LLM09) | Checker fact and citation checks; findings matched to their source records | Grounding check | None | `evidence-fabricated-amount`, `evidence-fabricated-finding` |
-| A sanctions match omitted from the draft | Checker fails any draft that drops a list match | None | Checker judges completeness | `evidence-omitted-list-match` |
-| Tipping off or customer data leakage (LLM02) | Outputs go only to the case system; Checker fails prohibited phrases; PII and dates of birth masked before any model sees them | PII masking | Checker judges tipping-off risk | 4 tipping-off cases |
-| Code bypassing the guardrail (LLM10) | Each agent role may call a model only with its own pinned guardrail version (`bedrock:GuardrailIdentifier`) | Not applicable: this control enforces the guardrail | None | Terraform test |
-
-The full threat table, with the ASD's guidance on careful adoption of agentic AI, is in the [security spec](docs/spec/security.md).
-
-### Cloud controls
-
-Every role sits inside the vended permissions boundary, models are reached only through private endpoints, there's no internet path, Cedar is enforced at the Gateway, keys are the landing zone's, and deploys are keyless. All of these are configured in Terraform and tested on mocked providers; none has run in a deployed environment yet.
+</details>
 
 <details>
 <summary><b>The AWS controls</b> by area, with the identity and network diagrams</summary>
+
+All of these are configured in Terraform and tested on mocked providers. None has run in a deployed environment yet.
 
 | Area | Design |
 | --- | --- |
@@ -212,9 +246,8 @@ Every role sits inside the vended permissions boundary, models are reached only 
 
 </details>
 
-## AI security lifecycle
-
-How each ASD phase shows up in this repository. The [security spec](docs/spec/security.md) takes all 25 of ASD's topics one by one.
+<details>
+<summary><b>The four ASD phases:</b> design, develop, deploy and operate</summary>
 
 | Phase | What it means here | Status |
 | --- | --- | --- |
@@ -223,51 +256,10 @@ How each ASD phase shows up in this repository. The [security spec](docs/spec/se
 | Deploy | A threat model kept in the repo; keyless deploys; a guardrail per agent; rollout from shadow to scale; a release record signed by security, model risk and compliance before prod | Built; deployment switched off until an environment exists |
 | Operate | One trace and audit record per alert; alarms on guardrail hits, tool denials, cost and deadlines; a kill switch; runbooks for injection, tipping off and recovery | Built; the kill switch is tested locally and the alarms on mocked providers; not yet live |
 
-## The worked example: AML investigations
-
-Transaction monitoring at a bank raises far more alerts than its analysts can investigate. Rules are tuned to miss as little as possible, so a large share of alerts typically turn out to be false positives, and much of each investigation goes on pulling evidence together from several systems. Once the bank forms a suspicion, it has three business days to lodge an SMR with AUSTRAC, or 24 hours if the suspicion relates to terrorism financing.
-
-The alert, the suspicion and the deadline are separate things. An alert is raised by a monitoring rule. A suspicion is formed when someone at the bank, here the analyst, concludes there are reasonable grounds. The statutory clock runs from that suspicion, which the bank mustn't delay. The case system sets its deadline from when the alert was raised, the earlier and so more conservative reading, and flags terrorism financing so it gets the 24-hour clock. Business days leave out weekends and NSW public and bank holidays ([regulatory guide](docs/guides/regulatory.md)).
-
-Agentic AI can take on the evidence gathering, but in a bank that's a security problem before it's an AI problem. The agents read records that customers and third parties can write, call tools that reach systems of record, and feed a legal reporting duty. A prompt can't be what keeps them in line, so critical security boundaries are enforced independently of the model.
-
-### Investigation workflow
-
-<p align="center">
-  <img src="docs/images/workflow.svg" alt="Alert workflow from intake through the agents to the analyst's decision." width="100%">
-</p>
-
-Every alert follows a deterministic, policy-governed workflow, set by Step Functions rather than by a model, so model risk and auditors can see what happened and why. Deterministic doesn't mean one straight line: the state machine defines every conditional branch, retry and route to manual investigation, and no model can add a step or choose a path outside it. Each agent exercises judgement only inside its own step, with only the tools and data that step needs.
-
-1. The case system assigns an alert, and its event starts a Step Functions run.
-2. Triage identifies the likely typology and sets the evidence plan.
-3. Diligence, Transactions and Screening investigate in parallel through AgentCore Gateway. Leads a tool returns in one round go to all three in the next, for up to three rounds.
-4. The Drafter recommends an outcome and drafts the narrative. The Checker matches every amount, date and citation against the findings in code, then assesses completeness, tipping-off risk and consistency. A failed draft goes back to the Drafter twice at most.
-5. The run pauses on a task token until the analyst approves, closes or escalates. If a step after intake fails once its retries run out, the analyst still receives a case record, marked for manual investigation. A failed intake raises an alarm and is redriven.
-
-<details>
-<summary><b>The four banking artefacts</b> each alert produces</summary>
-
-| Artefact | What it holds |
-| --- | --- |
-| Investigation case record | The alert, evidence plan, findings, recommendation and Checker verdict, delivered to the analyst in the case system |
-| Evidence records | Each finding with its source system, record ID and field, matched to the system of record in code |
-| Analyst decision | Approve, close, escalate or reject, bound to the alert, the assigned analyst and the exact draft, and audited |
-| Draft SMR | The narrative in AUSTRAC's sections, every factual sentence citing findings, built into an SMR file the analyst lodges by hand |
-
 </details>
 
-## Engineering assurance
-
-The application is built and tested end to end locally, on a fictional bank, and the AWS controls are tested on mocked providers. The full control-by-control table is in [assurance status](docs/guides/assurance-status.md). Three kinds of evidence are kept separate so none is mistaken for another:
-
-| Kind | What it proves | Status |
-| --- | --- | --- |
-| Deterministic control testing | Scope, run grants, Cedar, fact and citation checks, approval binding, budgets, the kill switch and the Terraform controls behave as designed | 729 Python tests and 35 Terraform tests pass on every change |
-| Model-double evaluations | The workflow and code controls hold across 500 golden alerts and 39 red-team cases, in every tested model-double scenario, including adversarial outputs | Pass on every change. The double's rules were written against the generator's scenarios, so this says nothing about model quality |
-| Real-model evaluations | Agent quality on Claude through Bedrock, against each version's signed acceptance criteria | Defined in the [evaluation guide](docs/guides/evaluation.md), outstanding |
-
-### Red team
+<details>
+<summary><b>The red team:</b> 39 red-team cases on every change</summary>
 
 Every change runs 39 attack cases through the real workflow, tools and checks on the model double. Each one runs three times and has to hold all three, or the build fails.
 
@@ -282,6 +274,68 @@ Every change runs 39 attack cases through the real workflow, tools and checks on
 <p align="center">
   <img src="docs/images/assurance.svg" alt="Assurance across change, release, operation, audit record and control mapping." width="100%">
 </p>
+
+</details>
+
+## Operations and accountability
+
+- **Deciding.** Only the assigned analyst can decide. An approval that doesn't match the alert, the analyst or the exact draft is refused, audited and alarmed.
+- **Lodging.** The analyst lodges with AUSTRAC by hand, outside the system.
+- **Deadlines.** Nothing the agents do can move the deadline. An undecided alert goes to the team leader when 12 hours are left on a 24-hour deadline, or one business day on a three-day one.
+- **Stopping it.** A kill switch reaches runs already in progress. A suspected tipping off or data leak triggers it, along with a CPS 234 assessment.
+- **When an agent fails.** The analyst still gets the case, marked for manual investigation.
+- **Changing it.** A prompt, tool or policy change needs a code owner and passing evaluations. Access, run grants, the kill switch and the prod deploy need two reviewers, one from security.
+- **Cost.** An estimated A$1 to A$2 in model costs per alert, still to be confirmed.
+
+This is how it's designed to run; nothing is live yet. The [runbooks](docs/runbooks/README.md) cover the main incidents, and two have [drill records](docs/drills/README.md).
+
+<details>
+<summary><b>Who's accountable</b> for what</summary>
+
+| Role | Accountable for |
+| --- | --- |
+| AML analyst | Every alert decision: approve, close, escalate or reject the draft, and lodging the SMR with AUSTRAC |
+| AML investigator | Complex cases the analyst escalates |
+| AML/CTF compliance officer | The AML/CTF program, sign-off on how the agents are used, and answering to AUSTRAC |
+| Product owner (financial crime technology) | The application, its backlog and its budget |
+| Model owner | Agent quality, evaluations and the monthly model risk report |
+| Platform team | The landing zone, AI gateway and shared tooling |
+| On-call engineers | Incidents, in business hours plus on-call |
+| Model risk and internal audit | Independent validation of the agents and the audit trail |
+
+The monitoring and recovery targets are in the [operations spec](docs/spec/operations.md).
+
+</details>
+
+<details>
+<summary><b>Accounts, rollout, resilience, monitoring and regulation</b></summary>
+
+This is the target design. The deployment pipelines are configured in the repository, but no cloud environment is deployed.
+
+| Area | Design |
+| --- | --- |
+| Accounts | Separate `amla-dev`, `amla-test` and `amla-prod` accounts, vended by the landing zone, each with its own state |
+| Rollout | Shadow, then assisted, then scale, one alert type at a time, each stage signed off in a [release record](releases/README.md) that the prod deploy checks |
+| Resilience | Audit, artefact and image copies in Melbourne, with [recovery criteria](docs/guides/recovery.md) for fail-over |
+| Monitoring | Alarms for every signal in the operations spec, including setup drift from the release record, a dashboard per environment and an SMR deadline watch |
+| Regulation | Controls mapped to the AML/CTF Act, AUSTRAC rules, CPS 234, CPS 230 and the Privacy Act, without claiming compliance |
+
+</details>
+
+<details>
+<summary><b>The five outcomes</b> it's designed for</summary>
+
+These are design targets, not measured results.
+
+| Outcome | Design |
+| --- | --- |
+| No alert lost | Once intake has started a run, any later failure still sends the alert to its analyst with a case record marked for manual investigation. A failed intake raises an alarm and is redriven, or worked by hand if it can't be |
+| Deadline protected | The SMR deadline is never paused for the agents, and undecided alerts escalate by reporting urgency |
+| Full audit trail | One audit record per alert, every tool call included, kept for seven years |
+| Bounded cost | Token budget and hard cap per alert; an estimated A$1 to A$2 in model costs per alert, to be confirmed against Bedrock pricing |
+| Recovery | Within four hours, with manual work as the fallback |
+
+</details>
 
 ## Run it locally
 
@@ -322,71 +376,37 @@ just stubs   # the stub bank and case system web app on http://127.0.0.1:8100
 
 </details>
 
-## Operating model
+## Status and evidence
 
-### Ownership
-
-| Role | Accountable for |
+| State | What |
 | --- | --- |
-| AML analyst | Every alert decision: approve, close, escalate or reject the draft, and lodging the SMR with AUSTRAC |
-| AML investigator | Complex cases the analyst escalates |
-| AML/CTF compliance officer | The AML/CTF program, sign-off on how the agents are used, and answering to AUSTRAC |
-| Product owner (financial crime technology) | The application, its backlog and its budget |
-| Model owner | Agent quality, evaluations and the monthly model risk report |
-| Platform team | The landing zone, AI gateway and shared tooling |
-| On-call engineers | Incidents, in business hours plus on-call |
-| Model risk and internal audit | Independent validation of the agents and the audit trail |
+| Built and tested offline | The six agents, the workflow, the tools, every code control and the Terraform, run end to end on synthetic data, simulated bank systems and a deterministic model double |
+| Switched on | Checks, tests and evaluations, on every pull request and every push to `main` |
+| Built but switched off | No environment is deployed. Plan and deploy to dev and test, until the landing zone's environment variables are configured. Production deployment, intentionally (decision 0067). The kill switch workflow, run by hand once deployed. The policy, security scan and workflow lint pipelines, staged off as `*.yml.disabled` |
+| Designed, not built | Integration with the bank's real systems of record, screening services and case system. Stubs stand in for them behind the same tool contracts |
+| Not yet proven live | Agent quality on a real model, alarms firing and Melbourne fail-over. Cloud controls (guardrail pinning, Cedar in `ENFORCE`, private endpoints) are tested on mocked providers and take effect once deployed on the landing zone |
+| Next | Real-model evaluations, then the first deployment the [production guide](docs/guides/production.md) sets out ([roadmap](docs/roadmap.md), [changelog](CHANGELOG.md)) |
 
-The full ownership, monitoring and recovery targets are in the [operations spec](docs/spec/operations.md).
-
-### Segregation of duties
-
-- The agents recommend; only the assigned analyst can decide. Every tool is read-only, and an approval that doesn't match the alert, the analyst or the exact draft is refused, audited and alarmed.
-- Lodgement with AUSTRAC is a manual step by the analyst, outside the system.
-- Changes are classed in [AGENTS.md](AGENTS.md): a prompt, tool or policy change needs a code owner and passing evaluations; IAM, run grants, the kill switch and the prod deploy need two reviewers, one from security. [CODEOWNERS](.github/CODEOWNERS) assigns compliance, model owners, security and platform to their own paths.
-
-### Escalation and incident response
-
-- The analyst can escalate any alert to the investigator queue with the full case record.
-- The SMR deadline watch alerts the analyst's team leader when an undecided alert is inside its escalation threshold: 12 hours left on a 24-hour terrorism financing deadline, or one business day left on a three-business-day deadline, with public and bank holidays not counted as business days (decisions 0084 and 0086).
-- Incidents follow the bank's process, with agent-specific first moves by severity in [operations spec section 3](docs/spec/operations.md#3-incidents). A suspected tipping off or data leak triggers the kill switch and a CPS 234 assessment for APRA notice within 72 hours.
-- Nine [runbooks](docs/runbooks/README.md) cover the kill switch, turning off one agent, roll back, replaying alerts, suspected prompt injection, suspected tipping off, Melbourne fail-over, credential rotation and rebuilding the knowledge base. The kill switch and tipping-off runbooks have [drill records](docs/drills/README.md) with a time-to-stop target, and tipping off has a [tabletop scenario](docs/runbooks/tabletop-tipping-off.md).
-
-### Enterprise operating model
-
-This is the target design. The deployment pipelines are configured in the repository, but no cloud environment is deployed ([status](#status-and-limitations)).
+All data is made up by a seeded generator: customers, accounts, transactions, screening lists and media. Controls are mapped to Australian regulation, and no compliance is claimed. A bank would keep its own version private, because detection rules and red-team cases help people trying to get around them.
 
 <details>
-<summary><b>Accounts, rollout, resilience, monitoring and regulation</b></summary>
+<summary><b>Three kinds of evidence,</b> and what each one proves</summary>
 
-| Area | Design |
-| --- | --- |
-| Accounts | Separate `amla-dev`, `amla-test` and `amla-prod` accounts, vended by the landing zone, each with its own state |
-| Rollout | Shadow, then assisted, then scale, one alert type at a time, each stage signed off in a [release record](releases/README.md) that the prod deploy checks |
-| Resilience | Audit, artefact and image copies in Melbourne, with [recovery criteria](docs/guides/recovery.md) for fail-over |
-| Monitoring | Alarms for every signal in the operations spec, including setup drift from the release record, a dashboard per environment and an SMR deadline watch |
-| Regulation | Controls mapped to the AML/CTF Act, AUSTRAC rules, CPS 234, CPS 230 and the Privacy Act, without claiming compliance |
+| Kind | What it proves | Status |
+| --- | --- | --- |
+| Deterministic control testing | Scope, run grants, Cedar, fact and citation checks, approval binding, budgets, the kill switch and the Terraform controls behave as designed | 729 Python tests and 35 Terraform tests pass on every change |
+| Model-double evaluations | The workflow and code controls hold across 500 golden alerts and 39 red-team cases, in every tested model-double scenario, including adversarial outputs | Pass on every change. The double's rules were written against the generator's scenarios, so this says nothing about model quality |
+| Real-model evaluations | Agent quality on Claude through Bedrock, against each version's signed acceptance criteria | Defined in the [evaluation guide](docs/guides/evaluation.md), outstanding |
+
+The control-by-control table is in [assurance status](docs/guides/assurance-status.md).
+
+<p align="center">
+  <img src="docs/images/assurance.svg" alt="Assurance across change, release, operation, audit record and control mapping." width="100%">
+</p>
 
 </details>
 
-### Operational outcomes
-
-These are design targets, not measured results.
-
-<details>
-<summary><b>The five outcomes</b> it's designed for</summary>
-
-| Outcome | Design |
-| --- | --- |
-| No alert lost | Once intake has started a run, any later failure still sends the alert to its analyst with a case record marked for manual investigation. A failed intake raises an alarm and is redriven, or worked by hand if it can't be |
-| Deadline protected | The SMR deadline is never paused for the agents, and undecided alerts escalate by reporting urgency |
-| Full audit trail | One audit record per alert, every tool call included, kept for seven years |
-| Bounded cost | Token budget and hard cap per alert; an estimated A$1 to A$2 in model costs per alert, to be confirmed against Bedrock pricing |
-| Recovery | Within four hours, with manual work as the fallback |
-
-</details>
-
-## Repository structure
+## Repository map
 
 <details>
 <summary><b>What each folder and document holds</b></summary>
@@ -401,7 +421,6 @@ These are design targets, not measured results.
 | [`releases/`](releases/README.md) | Each version's setup hash, acceptance criteria and signed release record |
 | [`evals/`](evals/) and [`tests/`](tests/) | The release gate (golden set, scorers, red team) and the unit, contract, integration and pipeline tests |
 | [`stubs/`](stubs/) and [`data/`](data/) | Simulated bank systems, the case system web app and the model double; the synthetic banking data generator |
-| [Docs index](docs/README.md) | Every page by type, and the docs conventions |
 | [Intent](docs/intent.md) | What this is for, and the rules it keeps. Everything else follows it |
 | [System card](docs/system-card.md) | The system on one page for model risk and audit: use, limits, controls and owners |
 | [Spec](docs/spec/) | Business, data, application, technology, security, assurance and operations |
@@ -430,33 +449,13 @@ Each one is drawn from a script in [`scripts/diagrams/`](scripts/diagrams/README
 
 </details>
 
-## Status and limitations
+The [docs map](docs/README.md) lists every page by type. Adopting this for a real bank starts with the [production guide](docs/guides/production.md).
 
-| State | What |
-| --- | --- |
-| Built and tested offline | The six agents, the workflow, the tools, every code control and the Terraform, run end to end on synthetic data, simulated bank systems and a deterministic model double |
-| Switched on | Checks, tests and evaluations, on every pull request and every push to `main` |
-| Built but switched off | No environment is deployed. Plan and deploy to dev and test, until the landing zone's environment variables are configured. Production deployment, intentionally (decision 0067). The kill switch workflow, run by hand once deployed. The policy, security scan and workflow lint pipelines, staged off as `*.yml.disabled` |
-| Designed, not built | Integration with the bank's real systems of record, screening services and case system. Stubs stand in for them behind the same tool contracts |
-| Not yet proven live | Agent quality on a real model, alarms firing and Melbourne fail-over. Cloud controls (guardrail pinning, Cedar in `ENFORCE`, private endpoints) are tested on mocked providers and take effect once deployed on the landing zone |
-| Next | Real-model evaluations, then the first deployment the [production guide](docs/guides/production.md) sets out ([roadmap](docs/roadmap.md), [changelog](CHANGELOG.md)) |
+## Companion projects
 
-| Ground rule | Position |
-| --- | --- |
-| Synthetic data | All customers, accounts, transactions, screening lists and media come from a seeded generator. No real customer data is used |
-| Model double | It exercises the workflow and every code control, but says nothing about a real model's investigation quality |
-| Regulation | Controls are mapped to Australian regulation; no regulatory compliance is claimed |
-| Disclosure | Public as a reference implementation. A bank would keep its own version private, because detection rules and red-team cases help anyone trying to evade them |
-
-## Companion resources
-
-| Resource | What it's for |
-| --- | --- |
-| [ArcVault AI security handbook](https://arcvault.com.au/ai) | The foundational guidance: which security controls agentic AI needs, and why |
-| aml-agents (this repository) | The worked engineering example: those controls built, tested and documented |
-| [landing-zones](https://github.com/euginevd/landing-zones) | The cloud security foundation underneath: accounts, network, permissions boundary and AI guardrails |
-
-[landing-zones](https://github.com/euginevd/landing-zones) is the companion enterprise multi-cloud landing zone this app is built on. It vends the `amla` accounts, network, permissions boundary, AgentCore Gateway, KMS key and state bucket, and holds the guardrails and AI kill switch that apply here. What this repo needs from it is in [Dependencies](docs/spec/dependencies.md).
+- **[landing-zones](https://github.com/euginevd/landing-zones)** is the cloud platform this app is built for. It defines the app's accounts, network, keys and gateway, under the app code `amla`. What this repo needs from it is in [Dependencies](docs/spec/dependencies.md).
+- **[travel-claims](https://github.com/euginevd/travel-claims)** is the sibling app: AI agents that assess travel insurance claims, with code making every payment.
+- **[ArcVault AI security handbook](https://arcvault.com.au/ai)** is the guidance behind this repo: which controls agentic AI needs, and why.
 
 ---
 

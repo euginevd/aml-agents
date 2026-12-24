@@ -14,7 +14,7 @@ The docs follow [Diátaxis](https://diataxis.fr/), as in [landing-zones](https:/
 - One template per type: [runbook](runbooks/template.md), [decision record](decisions/template.md) and [drill record](drills/README.md#record-format).
 - Intent and the spec started as exports of the spec document. The copies here are the ones kept current, so change them here, by pull request. A design change starts in the spec document, goes on its Changes tab, and reaches these files in the same pull request as the code.
 - Short kebab-case file names, plain Australian English, one idea per page. Link to the page that owns a fact instead of repeating it.
-- The root README follows the outline shared with landing-zones: title and pitch, the problem, a working example, Start here, architecture, security, how it works, operating model, run it locally, status and evidence, diagram library, repository map, companion project. Long reference tables sit in collapsible sections. Test and evaluation counts are written by `scripts/readme_counts.py` and checked by `just check`, never typed by hand.
+- The root README follows the outline shared with landing-zones: title and pitch, the problem, how it works, a working example, architecture, security, operations, run it locally, status and evidence, repository map, companion projects. It reads top to bottom, and long reference tables sit in collapsible sections. Test and evaluation counts are written by `scripts/readme_counts.py` and checked by `just check`, never typed by hand.
 
 ## Repo map
 
