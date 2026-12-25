@@ -1,6 +1,6 @@
 # Changelog
 
-One line per user-facing change, in [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) style, with [semantic versioning](https://semver.org/) for the repo as a whole. Fuller notes go in each pull request. How the first release was built, phase by phase, is in [decision 0038](docs/decisions/0038-build-order.md) and the phase pull requests (#2 to #14).
+One line per user-facing change, in [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) style, with [semantic versioning](https://semver.org/) for the repo as a whole. Fuller notes go in each pull request. How the first release was built, phase by phase, is in [decision 0038](docs/decisions/archive/0038-build-order.md) and the phase pull requests (#2 to #14).
 
 ## Unreleased
 

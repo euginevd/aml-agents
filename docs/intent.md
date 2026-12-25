@@ -72,8 +72,8 @@ Not in scope:
 ## Principles
 
 1. **Analysts decide.** The agents never lodge a report, close an alert or contact a customer on their own.
-2. **Code enforces.** A fixed workflow orders the steps; code does anything with a fixed answer, and the model only judgement and writing ([decision 0001](decisions/0001-workflow-pattern.md)).
-3. **Maker and checker.** Every draft is checked against the bank's records before an analyst sees it ([decision 0003](decisions/0003-maker-checker.md)).
+2. **Code enforces.** A fixed workflow orders the steps; code does anything with a fixed answer, and the model only judgement and writing ([decision 0105](decisions/0105-agents.md)).
+3. **Maker and checker.** Every draft is checked against the bank's records before an analyst sees it ([decision 0105](decisions/0105-agents.md)).
 4. **Least privilege per agent.** Each agent has its own identity and only its own tools.
 5. **Built on the landing zone.** Use what it vends, looked up by name, and never rebuild it here.
 6. **Nothing fails silently.** Whatever breaks, the alert reaches an analyst, and the deadline clock never waits for the agents.

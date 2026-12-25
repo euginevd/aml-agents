@@ -13,7 +13,7 @@ SymphonyAI SRI Agents may fit. Whether to build or buy is open, for the architec
 1. Cut the time analysts spend gathering evidence.
 2. Keep Restricted data under the bank's control: alerts, case notes and suspicious matter reports (SMRs).
 3. Work beside the monitoring and case systems the bank already has.
-4. Leave every decision to an analyst ([0004](decisions/0004-human-decision.md)).
+4. Leave every decision to an analyst ([0106](decisions/0106-human-decision.md)).
 
 ## Comparison
 

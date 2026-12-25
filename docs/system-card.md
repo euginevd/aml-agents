@@ -15,7 +15,7 @@ Six AI agents that gather evidence on an anti-money laundering alert and draft a
 | Drafter | Recommends an outcome and writes the narrative | Claude Sonnet 5.5 | None; policy retrieval |
 | Checker | Checks the draft against the records; judges completeness and tipping off | Claude Opus 5.5 | None |
 
-All through the app's own inference profile per model, copied from the Australian (au.) profiles so inference stays in Sydney and Melbourne ([decision 0092](decisions/0092-tenant-model-profiles.md)). The exact versions, prompt hashes and limits for a release are in its agent register.
+All through the app's own inference profile per model, copied from the Australian (au.) profiles so inference stays in Sydney and Melbourne ([decision 0108](decisions/0108-models.md)). The exact versions, prompt hashes and limits for a release are in its agent register.
 
 ## Intended use
 
@@ -34,14 +34,14 @@ Per-agent identity and tools, Cedar at the Gateway and in the tools Lambda, a ru
 
 ## Evaluation
 
-Each version is judged against signed acceptance criteria: the golden set of 500 labelled synthetic alerts on the Assurance 2 bars, and the red-team library, each case three times ([evaluation](guides/evaluation.md), [decision 0089](decisions/0089-criteria-first-three-tries.md)). Results on the model double prove the plumbing and code controls, not model quality; only a Bedrock run counts as release evidence.
+Each version is judged against signed acceptance criteria: the golden set of 500 labelled synthetic alerts on the Assurance 2 bars, and the red-team library, each case three times ([evaluation](guides/evaluation.md), [decision 0114](decisions/0114-releases.md)). Results on the model double prove the plumbing and code controls, not model quality; only a Bedrock run counts as release evidence.
 
 ## Known limits
 
 - Not deployed: no real-model results, no shadow run and no live drill yet ([production guide](guides/production.md)).
 - Synthetic data only; the golden set was written alongside the system, so a held-out analyst-written set is still needed before go-live.
-- The model can be wrong in ways a judge can't see; the Checker and the analyst are the backstop, and online evaluation watches for drift ([decision 0074](decisions/0074-online-evaluation.md)).
-- Lodging stays manual until AUSTRAC offers a submission API ([decision 0037](decisions/0037-austrac-submission-api.md)).
+- The model can be wrong in ways a judge can't see; the Checker and the analyst are the backstop, and online evaluation watches for drift ([decision 0113](decisions/0113-evaluation.md)).
+- Lodging stays manual until AUSTRAC offers a submission API ([decision 0121](decisions/0121-suspicious-matter-reports.md)).
 
 ## Owners
 

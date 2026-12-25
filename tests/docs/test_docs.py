@@ -5,19 +5,21 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 DECISIONS = ROOT / "docs" / "decisions"
-HEADINGS = ["## Context", "## Decision", "## Consequences"]
+HEADINGS = ["## Context", "## Risks", "## Decision", "## Rationale", "## Alternatives", "## Implications", "## Review"]
+LAST_OLD = 104  # these leave out a heading they never had an answer for
 
 
 def records() -> list[Path]:
-    return sorted(p for p in DECISIONS.glob("[0-9][0-9][0-9][0-9]-*.md"))
+    return sorted(DECISIONS.rglob("[0-9][0-9][0-9][0-9]-*.md"), key=lambda p: p.name)
 
 
 def test_records_have_their_headings_in_order() -> None:
     for path in records():
         text = path.read_text(encoding="utf-8")
-        positions = [text.find(h + "\n") for h in HEADINGS]
-        assert all(p >= 0 for p in positions), f"{path.name} is missing a heading"
-        assert positions == sorted(positions), f"{path.name} has headings out of order"
+        found = [line for line in text.splitlines() if line.startswith("## ")]
+        assert found == [h for h in HEADINGS if h in found], f"{path.name} has headings out of order"
+        must = ["## Decision"] if int(path.name[:4]) <= LAST_OLD else HEADINGS
+        assert all(h in found for h in must if h != "## Alternatives"), f"{path.name} is missing a heading"
 
 
 def test_records_are_numbered_without_gaps() -> None:
@@ -28,7 +30,7 @@ def test_records_are_numbered_without_gaps() -> None:
 def test_index_lists_every_record() -> None:
     index = (DECISIONS / "README.md").read_text(encoding="utf-8")
     for path in records():
-        assert f"]({path.name})" in index, f"{path.name} isn't in the index"
+        assert f"]({path.relative_to(DECISIONS).as_posix()})" in index, f"{path.name} isn't in the index"
 
 
 # The design doc's repo map (docs/context.md): where each tab lands.
