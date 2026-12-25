@@ -1,6 +1,6 @@
 # 0090. Drill records
 
-Dated 20 December 2026.
+**Status:** Accepted, 20 December 2026
 
 ## Context
 
@@ -14,7 +14,7 @@ Operations 5 says the kill switch is drilled quarterly and fail-over twice a yea
 4. Each drilled runbook links to its record and the record links back; the docs tests check both, and the format.
 5. A drill that misses its target is a finding against the runbook or the system. The target only moves by a new decision record.
 
-## Consequences
+## Implications
 
 - The records start as templates: nothing is deployed, so nothing has been drilled. The first live kill switch drill is the production guide's exit test.
 - Drill records go into the release evidence pack, so model risk sees them with each release.

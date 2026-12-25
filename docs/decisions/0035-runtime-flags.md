@@ -1,5 +1,7 @@
 # 0035. Runtime flags
 
+**Status:** Accepted, 19 December 2026
+
 ## Context
 
 The kill switch and limits must change in minutes, not a release.
@@ -8,8 +10,10 @@ The kill switch and limits must change in minutes, not a release.
 
 AWS AppConfig feature flags, read by the workflow and agents at run time.
 
+## Rationale
+
 Switch features on and off without a redeploy.
 
-## Consequences
+## Implications
 
 flags/ holds one AppConfig feature-flag file per environment, with types, defaults and ranges.

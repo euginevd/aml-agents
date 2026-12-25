@@ -1,8 +1,10 @@
 # 0098. Tripwires
 
-Dated 21 December 2026. Extends [0065](0065-monitoring.md).
+**Status:** Accepted, 21 December 2026
 
-> Prod's budget is now A$10,000 a month, not US$10,000 ([0104](0104-prod-budget.md)).
+Extends [0065](0065-monitoring.md).
+
+Prod's budget is now A$10,000 a month, not US$10,000 ([0104](0104-prod-budget.md)).
 
 ## Context
 
@@ -16,13 +18,13 @@ The spec's Operations 7.4 sets six tripwires, each with a limit, a severity and 
 4. A separate job, the tripwire monitor, runs hourly from the workflow image. It reads CloudWatch metrics, Cost Explorer and a Logs Insights count over the online evaluation results, and publishes one record per trip to the alarms topic, which pages on-call in prod. Quality and cost are checked once a day. No model is involved anywhere in the job.
 5. The monitor's role can read metrics, costs, evaluation results and its flags, publish to the alarms topic, use the key that topic needs, and write its own logs. Nothing else: no X-Ray or network-interface rights, so it runs outside the VPC (it handles no bank data). A Terraform test fails if any other non-read action is added.
 
-## Consequences
-
-Each tripwire opens an incident at its severity with the first move written down, and a person takes that move from the runbook, because the monitor can't change anything. The spec has a model write the note once a tripwire trips; here the note is a template, so the incident path has no model to fail, be injected or run up cost, and the record says exactly what was measured. A model-written summary can be added later in the incident tool, outside the monitor.
-
-Cost Explorer bills in US$, so the A$ cost limit uses an exchange rate flag (`tripwire_aud_per_usd`) that finance sets. Cost Explorer covers the whole account, which holds one environment. A tripwire that stays crossed pages again each hour (each day for quality and cost) until it's fixed; deduplication belongs to the paging tool. With no decisions or no alerts in the window, quality and cost per alert don't trip.
-
 ## Alternatives
 
 - CloudWatch alarms alone. They page, but can't carry a severity, first move and note per tripwire, and can't read Cost Explorer or the evaluation results.
 - A model writes the note, as the spec says. Left out so the monitor has no model access at all; the decided limits and first moves fit a template.
+
+## Implications
+
+Each tripwire opens an incident at its severity with the first move written down, and a person takes that move from the runbook, because the monitor can't change anything. The spec has a model write the note once a tripwire trips; here the note is a template, so the incident path has no model to fail, be injected or run up cost, and the record says exactly what was measured. A model-written summary can be added later in the incident tool, outside the monitor.
+
+Cost Explorer bills in US$, so the A$ cost limit uses an exchange rate flag (`tripwire_aud_per_usd`) that finance sets. Cost Explorer covers the whole account, which holds one environment. A tripwire that stays crossed pages again each hour (each day for quality and cost) until it's fixed; deduplication belongs to the paging tool. With no decisions or no alerts in the window, quality and cost per alert don't trip.

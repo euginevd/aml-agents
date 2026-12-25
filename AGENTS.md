@@ -76,7 +76,7 @@ just new-role <name> <service>  # scaffold an IAM role inside the vended boundar
 25. Prompts are the repo's master copy and only change by PR.
 26. Handoffs are fixed JSON schemas in `schemas/`. Change the schema, its examples and its tests together.
 27. Comments are one line, and only where the code can't say it.
-28. A design choice the spec doesn't settle, or reversing a decision, is a new record that supersedes the old one.
+28. A design choice the spec doesn't settle, or reversing a decision, is a new record that supersedes the old one. A new decision starts from [docs/decisions/template.md](docs/decisions/template.md), and its name is its topic in a word or two. When one replaces another, mark the old one Superseded and move it to `docs/decisions/archive/` in the same pull request.
 29. Diagrams follow the style spec in [scripts/diagrams/README.md](scripts/diagrams/README.md). Edit the generator in `scripts/diagrams/`, never the SVG, then rebuild and run `svg-for-github.py`. A lesson from a diagram review that applies to every image goes into that spec once.
 
 ## 7. Operational work

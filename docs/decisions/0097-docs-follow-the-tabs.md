@@ -1,6 +1,6 @@
 # 0097. Docs layout follows the spec's tabs
 
-Dated 21 December 2026.
+**Status:** Accepted, 21 December 2026
 
 ## Context
 
@@ -10,7 +10,7 @@ The spec document is now laid out as TOGAF tabs (Context, Vision, Business, Data
 
 docs/ follows the repo map one to one. `spec/agents.md` becomes `spec/application.md` and `spec/platform.md` becomes `spec/technology.md`; `context.md`, `delivery.md` and `spec/business.md` are new copies of their tabs. The map is in `context.md` and `docs/README.md`, and `tests/docs/test_docs.py` fails if a mapped file is missing or the two maps disagree. Repo-only pages (roadmap, system card, lessons, dependencies, guides, drills, releases) stay as they are.
 
-## Consequences
+## Implications
 
 - One name per area across the spec, the repo and reviews. Older records and code comments still say "Platform" and "Agents"; read them as Technology and Application.
 - A tab rename is now a docs change with a test, not a drift someone has to notice.

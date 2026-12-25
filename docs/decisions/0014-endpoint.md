@@ -1,5 +1,7 @@
 # 0014. Endpoint
 
+**Status:** Accepted, 19 December 2026
+
 ## Context
 
 Mantle adds OpenAI-compatible APIs and server-side tools such as web search, which this design doesn't want.
@@ -8,8 +10,10 @@ Mantle adds OpenAI-compatible APIs and server-side tools such as web search, whi
 
 bedrock-runtime, not bedrock-mantle.
 
+## Rationale
+
 AWS's recommendation for new apps; Mantle's extras aren't needed.
 
-## Consequences
+## Implications
 
 Agents use the Converse API. Revisit if a model the bank needs is only offered on Mantle.

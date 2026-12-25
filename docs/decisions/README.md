@@ -4,10 +4,10 @@ Architecture decision records (ADRs): one short file per decision, in the compac
 
 How they work:
 
-- Each record is Context, Decision (what, then why), Consequences, and Alternatives where there were real ones. Status, area and owner live in the table below, and a superseded or superseding record says so under its title.
-- Records change only by pull request. A reversed decision gets a new record that supersedes the old one; the old one stays, marked superseded, so the history is kept.
+- A record is Context, Risks, Decision, Rationale, Alternatives where there were real ones, Implications and Review. Older records leave out a heading they never had an answer for. Its status is under its title: Proposed, Accepted, Superseded or Withdrawn. Area and owner live in the table below.
+- Records change only by pull request. A reversed decision gets a new record that supersedes the old one; the old one is marked Superseded and moves to `archive/`, so the history is kept.
 - Wording fixes and new links are fine in place. A change of substance needs a new record.
-- Start a new record from [template.md](template.md), take the next number, and add a row below.
+- Start a new record from [template.md](template.md), take the next number, and add a row below. The format is the same in every repo, and [reef-architecture](https://github.com/euginevd/reef-architecture/blob/main/decisions/README.md#records-in-other-repos) explains it.
 
 All records are dated 19 December 2026; a later record gives its date under its title.
 
@@ -64,7 +64,7 @@ All records are dated 19 December 2026; a later record gives its date under its 
 | 0049 | [Run grants for the Gateway Lambda](0049-run-grants.md) | accepted | Tools | aml-agents team |
 | 0050 | [Guardrails profiles](0050-guardrails-profiles.md) | accepted | Security | security |
 | 0051 | [Tool shapes and results](0051-tool-shapes.md) | accepted | Tools | aml-agents team |
-| 0052 | [Models and inference profiles](0052-model-profiles.md) | superseded | Agents | aml-agents team |
+| 0052 | [Models and inference profiles](archive/0052-model-profiles.md) | superseded | Agents | aml-agents team |
 | 0053 | [Agent harness](0053-agent-harness.md) | accepted | Agents | aml-agents team |
 | 0054 | [Screening match strength](0054-match-strength.md) | accepted | Tools | aml-agents team |
 | 0055 | [Workflow shape](0055-workflow-shape.md) | accepted | Workflow | aml-agents team |

@@ -1,8 +1,8 @@
 # 0084. SMR deadline escalation follows reporting urgency
 
-> Partly superseded by [0086](0086-smr-deadlines-and-business-days.md): point 1's "no new field" gives way to a `terrorism_financing` flag; the window rule stays as a fallback.
+**Status:** Accepted, 20 December 2026
 
-Dated 20 December 2026.
+Partly superseded by [0086](0086-smr-deadlines-and-business-days.md): point 1's "no new field" gives way to a `terrorism_financing` flag; the window rule stays as a fallback.
 
 ## Context
 
@@ -15,8 +15,10 @@ The deadline watch (decision 0065) alarmed on any undecided alert within one bus
 3. 3-business-day clock: escalate once one business day or less remains, as before.
 4. Both go to the same `smr-deadline-near` alarm and the analyst's team leader. Each alert in the metric line carries its urgency, hours left and business days left.
 
+## Rationale
+
 Half the 24-hour window leaves the team leader a working day to reassign or decide. Reading the window rather than a new urgency field keeps the event schema stable and can't disagree with the deadline the case system set. An alert with no `raised_at` reads as urgent, so it escalates early, never late.
 
-## Consequences
+## Implications
 
 The watch runs hourly, so a 24-hour alert escalates with between 11 and 12 hours left. Setting the 24-hour deadline when a suspicion relates to terrorism financing stays with the bank's case system. Decision 0065's alarm wording is superseded by this record; the rest of 0065 stands.

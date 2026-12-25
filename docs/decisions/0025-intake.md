@@ -1,5 +1,7 @@
 # 0025. Intake
 
+**Status:** Accepted, 19 December 2026
+
 ## Context
 
 Polling the case system would add load and delay and blur the audit trail.
@@ -8,8 +10,10 @@ Polling the case system would add load and delay and blur the audit trail.
 
 The case system raises an event on assignment; EventBridge starts one Step Functions run per alert.
 
+## Rationale
+
 Event-driven, no polling, and each alert is its own audited run.
 
-## Consequences
+## Implications
 
 schemas/intake-event.v1.json defines the `alert.assigned` event.

@@ -1,6 +1,8 @@
 # 0096. Fairness bar
 
-Dated 21 December 2026. Extends [0018](0018-evaluation.md).
+**Status:** Accepted, 21 December 2026
+
+Extends [0018](0018-evaluation.md).
 
 ## Context
 
@@ -12,13 +14,13 @@ The bank's AI policy says every agent's outcomes are checked for unfair bias acr
 2. `evals/scorers/fairness.py` splits the outcome and missed suspicion pass rates by each group and fails the run if any group is more than 5 points below the overall rate. It runs over the whole run, after the per-alert scorers, as one more line in the golden set's bars, so `evals/run.sh` gates on it.
 3. A group with fewer than 20 alerts is reported but not judged, since one alert would move it by 5 points or more.
 
-## Consequences
-
-- The golden set's bank hash changes once (`evals/cases/golden.json`); the labels hash doesn't.
-- On the model double every group scores the same, so locally the bar proves the plumbing. The bar means something on a Bedrock run.
-- Small groups (some countries of birth) aren't judged on 500 alerts. A bigger or stratified golden set would judge them.
-
 ## Alternatives
 
 - Put the tags on the customer records: simpler, but the investigators would read country of birth through the customer lookup, which the agents don't need (least data, Context 5.2).
 - Judge every group however small: noisy, and it would fail on a single alert.
+
+## Implications
+
+- The golden set's bank hash changes once (`evals/cases/golden.json`); the labels hash doesn't.
+- On the model double every group scores the same, so locally the bar proves the plumbing. The bar means something on a Bedrock run.
+- Small groups (some countries of birth) aren't judged on 500 alerts. A bigger or stratified golden set would judge them.

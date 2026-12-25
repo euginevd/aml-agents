@@ -1,5 +1,7 @@
 # 0024. Stack
 
+**Status:** Accepted, 19 December 2026
+
 ## Context
 
 The platform team already runs Terraform and GitHub Actions.
@@ -8,8 +10,10 @@ The platform team already runs Terraform and GitHub Actions.
 
 Python, Terraform, GitHub Actions and the landing zone's service control policies.
 
+## Rationale
+
 One toolchain across platform and app.
 
-## Consequences
+## Implications
 
 Terraform 1.17 and the AWS provider pinned to the landing zone's versions.

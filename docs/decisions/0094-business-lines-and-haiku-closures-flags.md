@@ -1,8 +1,10 @@
 # 0094. Business-line and Haiku-closure flags
 
-Dated 21 December 2026. Extends [0044](0044-flag-names.md).
+**Status:** Accepted, 21 December 2026
 
-> Prod's budget is now A$10,000 a month, not US$10,000 ([0104](0104-prod-budget.md)).
+Extends [0044](0044-flag-names.md).
+
+Prod's budget is now A$10,000 a month, not US$10,000 ([0104](0104-prod-budget.md)).
 
 ## Context
 
@@ -17,7 +19,7 @@ Two runtime flags, in `flags/definitions.yaml` like the rest:
 
 `rollout_stage` stays shadow by default, but dev and test now default to assisted. `Flags.business_line_on` and `Flags.haiku_closures` read them; with either flag missing, every line is worked and Haiku closures are off, which is the behaviour before this record.
 
-## Consequences
+## Implications
 
 - The prod pilot's scope is a flag change, not a code change: adding business banking is a pull request on `business_lines`.
 - Tests that need shadow in dev set it explicitly.

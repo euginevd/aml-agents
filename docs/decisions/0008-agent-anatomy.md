@@ -1,5 +1,7 @@
 # 0008. Agent anatomy
 
+**Status:** Accepted, 19 December 2026
+
 ## Context
 
 An agent's behaviour comes from its prompt, its settings, its tools and its code. If any lives outside Git, a review misses it.
@@ -8,8 +10,10 @@ An agent's behaviour comes from its prompt, its settings, its tools and its code
 
 Prompt, config, tools and code per agent, all in the repo.
 
+## Rationale
+
 One place to review, test and audit.
 
-## Consequences
+## Implications
 
 Each agent is a folder under app/agents/<name>/ with prompt.md, agent.yaml and src/. Tools live in app/tools/ and policies in policies/.

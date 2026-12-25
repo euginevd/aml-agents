@@ -1,6 +1,6 @@
 # 0087. Setup hash: one fingerprint per release version
 
-Dated 20 December 2026.
+**Status:** Accepted, 20 December 2026
 
 ## Context
 
@@ -14,13 +14,13 @@ Prompts carry a hash in agent.yaml, but the agents' behaviour also depends on th
 4. The pipeline stamps the release on the workflow (`AML_SETUP`: the released hash, the digest of every input but the limits, and the limits table) and tags every resource `setup-hash`. Plan and deploy refuse a checkout that fails the check.
 5. On every run the package step recomputes the setup hash from the stamp and the limits AppConfig serves now, and emits `SetupDrift`. Any drift in five minutes raises the `setup-drift` alarm to the alarms topic.
 
-## Consequences
-
-- Every behaviour change, however small, is a version bump, a `uv lock`, a pin and a CHANGELOG line. Two pull requests that both bump the version conflict in the pin file, which is the point.
-- The drift alarm catches a limit changed in AppConfig outside a release and a workflow stamped from another release. It can't see a console edit to a guardrail, a Cedar policy or a runtime: those show as Terraform drift in the next plan.
-- The kill switch and other boolean flags aren't in the hash, so switching agents off is never drift.
-
 ## Alternatives
 
 - Hash the files' bytes in Terraform with `filesha256`: no Python in the deploy job, but a comment edit would need a version bump, and the workflow couldn't recompute the limits part at run time.
 - A version per agent in agent.yaml: shared inputs like the Cedar policies would need all six bumped together, and a release is approved as one system.
+
+## Implications
+
+- Every behaviour change, however small, is a version bump, a `uv lock`, a pin and a CHANGELOG line. Two pull requests that both bump the version conflict in the pin file, which is the point.
+- The drift alarm catches a limit changed in AppConfig outside a release and a workflow stamped from another release. It can't see a console edit to a guardrail, a Cedar policy or a runtime: those show as Terraform drift in the next plan.
+- The kill switch and other boolean flags aren't in the hash, so switching agents off is never drift.

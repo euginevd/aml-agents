@@ -1,6 +1,8 @@
 # 0100. Fast approvals go to a supervisor
 
-Dated 22 December 2026. Extends [0004](0004-human-decision.md) and [0065](0065-monitoring.md).
+**Status:** Accepted, 22 December 2026
+
+Extends [0004](0004-human-decision.md) and [0065](0065-monitoring.md).
 
 ## Context
 
@@ -15,15 +17,9 @@ The spec's Assurance 5 lists rubber-stamping: approvals faster than a person cou
 5. The workflow's decision step works this out in plain code (`aml_workflow/review.py`), writes the timing to the audit record, counts `FastApprovals`, and opens a supervisor check in the case system through a new workflow-only tool, `open_supervisor_check`. Cedar forbids it to every agent.
 6. The supervisor, never the analyst who decided, reads the alert and the draft and records `sound` or `follow_up` with a note. A follow-up is theirs to take up under the bank's own process.
 
+## Rationale
+
 The check comes after the decision and never holds it. The SMR file is ready the moment the analyst approves, so a flag can't delay a deadline, and the analyst's decision stays the only AML decision (0004). A supervisor who had to clear fast approvals first would be a second approver on a 24-hour clock.
-
-## Consequences
-
-- If the check can't be opened, the decision is already on record. The step fails, the `workflow-failures` alarm fires, and a redrive opens it; asking twice gives the same check.
-- The new flags and Cedar action change the setup hash, so this is version 0.3.0, with its own criteria to sign. Runs already waiting from an older release have no review limits and aren't timed.
-- A bank's case system adapter has to record when the package was first opened, return it as `opened_at`, and give supervisors a queue. The stub has the API but no supervisor screen.
-- It catches speed, not attention. Someone who opens a draft, waits and clicks still passes. The supervisor's findings and the override rate cover some of that.
-- On-call isn't paged, because this is a conversation between a supervisor and an analyst, not an incident. The count is on the dashboard beside agreement.
 
 ## Alternatives
 
@@ -31,3 +27,11 @@ The check comes after the decision and never holds it. The SMR file is ready the
 - Block the button for a minimum time. It teaches people to wait, not read, and hides the signal.
 - One fixed time for every draft. Too short for a long SMR narrative, too long for a two-line closure.
 - Detect it in the case system. Each bank's would do it differently, and the audit record would have to trust it.
+
+## Implications
+
+- If the check can't be opened, the decision is already on record. The step fails, the `workflow-failures` alarm fires, and a redrive opens it; asking twice gives the same check.
+- The new flags and Cedar action change the setup hash, so this is version 0.3.0, with its own criteria to sign. Runs already waiting from an older release have no review limits and aren't timed.
+- A bank's case system adapter has to record when the package was first opened, return it as `opened_at`, and give supervisors a queue. The stub has the API but no supervisor screen.
+- It catches speed, not attention. Someone who opens a draft, waits and clicks still passes. The supervisor's findings and the override rate cover some of that.
+- On-call isn't paged, because this is a conversation between a supervisor and an analyst, not an incident. The count is on the dashboard beside agreement.

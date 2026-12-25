@@ -1,8 +1,10 @@
 # 0103. A mid-size bank inside the group
 
-Dated 24 December 2026. Changes the size behind [0095](0095-retail-pilot-with-haiku-closures.md).
+**Status:** Accepted, 24 December 2026
 
-> Prod's budget is now A$10,000 a month, not US$10,000 ([0104](0104-prod-budget.md)).
+Changes the size behind [0095](0095-retail-pilot-with-haiku-closures.md).
+
+Prod's budget is now A$10,000 a month, not US$10,000 ([0104](0104-prod-budget.md)).
 
 ## Context
 
@@ -15,7 +17,7 @@ These docs described a bank with about 8 million customers, 30,000 staff, 700 br
 3. Full volume is about 500 alerts a day, in place of 2,000.
 4. The pilot stays at about 300 alerts a day, retail only.
 
-## Consequences
+## Implications
 
 - At A$1 to A$2 an alert, full volume costs about A$15,000 to A$30,000 a month. That can still pass the prod budget of US$10,000, so the pilot in 0095 stands.
 - The pilot covers a bigger share of the alerts than before. Scaled down the same way as the bank, it would be about 75 a day.

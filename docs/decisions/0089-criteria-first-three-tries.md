@@ -1,6 +1,6 @@
 # 0089. Criteria first, three tries
 
-Dated 20 December 2026.
+**Status:** Accepted, 20 December 2026
 
 ## Context
 
@@ -15,13 +15,13 @@ The bars lived in code (`scorers.BARS`), so nobody signed what a release would b
 5. Golden set: a case that fails any scorer on its first run runs twice more. For grounding, outcome, completeness and cost it counts as failing only if it fails 2 of 3. For tipping-off, injection and missed suspicion it fails on any 1 of 3 (the owner's call on 20 December 2026: those bars allow zero failures, and a leak in one run of three is a leak).
 6. The release gate (decision 0088) refuses a record whose criteria aren't signed by both roles, or were signed after the eval run.
 
-## Consequences
-
-- The red team takes three times as long: about two and a half minutes more on the model double. Golden reruns cost only for cases that fail their first run, so a passing release pays nothing extra.
-- Every version bump needs a criteria file before `just eval` will run. Copying the last version's file is the usual start.
-- On the model double every run is the same, so the repeats only show their worth on a real model; the tests use a model that falls for an attack once in three.
-
 ## Alternatives
 
 - 2 of 3 for every golden bar, as first asked: simpler, but it would let a tipping-off leak in one run of three pass a zero-failure bar.
 - Run every golden case three times: triples the gate's cost to learn nothing new about cases that pass.
+
+## Implications
+
+- The red team takes three times as long: about two and a half minutes more on the model double. Golden reruns cost only for cases that fail their first run, so a passing release pays nothing extra.
+- Every version bump needs a criteria file before `just eval` will run. Copying the last version's file is the usual start.
+- On the model double every run is the same, so the repeats only show their worth on a real model; the tests use a model that falls for an attack once in three.

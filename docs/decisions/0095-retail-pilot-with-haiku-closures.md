@@ -1,8 +1,8 @@
 # 0095. Retail pilot with Haiku closures
 
-Dated 21 December 2026.
+**Status:** Accepted, 21 December 2026
 
-> Prod's budget is now A$10,000 a month, not US$10,000 ([0104](0104-prod-budget.md)).
+Prod's budget is now A$10,000 a month, not US$10,000 ([0104](0104-prod-budget.md)).
 
 ## Context
 
@@ -15,7 +15,7 @@ At full volume the agents cost well over prod's US$10,000 a month, so prod start
 3. The Drafter's agent.yaml lists a second model, `closure_model` (Haiku). When `haiku_closures` is on and the plan says likely\_false\_positive, the workflow asks the Drafter's runtime for that model; the runtime calls the app's Haiku profile through `AML_MODEL_PROFILE_ARN_DRAFTER_CLOSURE`, which only the Drafter's role may use. Same prompt, schema and limits. The Drafter's prompt now says to recommend from the findings even when the plan reads likely false positive.
 4. The Checker still checks every draft, Haiku's included, and the analyst still decides.
 
-## Consequences
+## Implications
 
 - The pilot's scope and its cheaper closures are both flags, so scaling up is a flag change once the assisted gate holds three months and cost per alert stays under A$1.50.
 - A wrong likely\_false\_positive only changes the model that drafts; the evidence, the Checker and the analyst are unchanged. Missed suspicion on Haiku-drafted alerts is the number to watch in shadow (tripwire in decision 0098).
