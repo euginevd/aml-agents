@@ -1,6 +1,6 @@
 # 0052. Models and inference profiles
 
-**Status:** Superseded by [0092](../0092-tenant-model-profiles.md): the app builds a profile for every model it uses, Sonnet included. Decided 19 December 2026
+**Status:** Superseded by [0092](0092-tenant-model-profiles.md): the app builds a profile for every model it uses, Sonnet included. Decided 19 December 2026
 
 ## Context
 

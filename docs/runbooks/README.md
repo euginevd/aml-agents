@@ -17,7 +17,7 @@ One page each, all on [the template](template.md) (spec Operations 6). Commands 
 
 ## Tripwires
 
-Six limits from spec Operations 7.4 ([decision 0098](../decisions/0098-tripwires.md)). A monitor with no model checks them every hour (quality and cost once a day) and, for each one crossed, publishes an incident record to the alarms topic, which pages on-call in prod. The record holds the tripwire, severity, first move and runbook. The monitor can't change anything, so a person takes the first move. The limits are `tripwire_*` number flags in `flags/definitions.yaml`, so changing one is a release.
+Six limits from spec Operations 7.4 ([decision 0120](../decisions/0120-monitoring-and-cost.md)). A monitor with no model checks them every hour (quality and cost once a day) and, for each one crossed, publishes an incident record to the alarms topic, which pages on-call in prod. The record holds the tripwire, severity, first move and runbook. The monitor can't change anything, so a person takes the first move. The limits are `tripwire_*` number flags in `flags/definitions.yaml`, so changing one is a release.
 
 | Tripwire | Trips when | Severity and first move | Runbook |
 | --- | --- | --- | --- |

@@ -40,4 +40,4 @@ Claude Code builds the repo in this order, about one pull request every two hour
 
 Before phase 1, the landing-zones repo gets the five changes in [Dependencies 1](spec/dependencies.md#1-landing-zone), so the test account exists. Done means every phase's exit test passes and the code deploys to dev and test. The prod deploy job is wired but disabled, so prod stays code only in this repo.
 
-How each phase went is in [decision 0038](decisions/0038-build-order.md).
+How each phase went is in [decision 0038](decisions/archive/0038-build-order.md).
