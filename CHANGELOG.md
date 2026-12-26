@@ -5,6 +5,7 @@ One line per user-facing change, in [Keep a Changelog](https://keepachangelog.co
 ## Unreleased
 
 ### Added
+- A journey page (`docs/journey/README.md`): aml-agents as a new project at Reef, through all eight phases from the first idea to switching it off, with its people, dates, money and gates. The story is made up, and says what's real.
 - The agent images run on Debian 13, up from Debian 12, still pinned by digest.
 - Prod's budget is A$10,000 a month in these docs, the same as its landing-zones request. The pilot of about 300 alerts a day only fits it at about A$1.11 an alert or less (decision 0104).
 - A line under the README title says where this repo sits in the group.

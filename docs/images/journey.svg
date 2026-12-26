@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="760" viewBox="0 0 1800 760" role="img" aria-labelledby="t d">
+<title id="t">AML agents: eight phases, and where it’s up to</title><desc id="d">Initiate, Business case, Mobilise and Design are done. Build and test is under way. Transition, Operate and Retire come later. Each box shows what comes out, and who says yes.</desc>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#0B6B74"/></marker></defs>
+<rect width="1800" height="760" fill="#F6F7F5"/>
+<text x="56" y="88" font-family="Geist, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="48" font-weight="700" fill="#111716" text-anchor="start">AML agents: eight phases, and where it’s up to</text>
+<text x="56" y="140" font-family="Geist, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="30" font-weight="400" fill="#46524F" text-anchor="start">Each box shows what comes out, and who says yes</text>
+<rect x="56" y="188" width="388" height="176" rx="20" fill="#DDEBEA" stroke="#0B6B74" stroke-width="2.4"/>
+<text x="250.0" y="246" font-family="Geist, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="34" font-weight="600" fill="#111716" text-anchor="middle">1. Initiate</text>
+<text x="250.0" y="290" font-family="Geist, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="26" font-weight="400" fill="#111716" text-anchor="middle">A request</text>
+<text x="250.0" y="328" font-family="Geist, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="26" font-weight="400" fill="#46524F" text-anchor="middle">Sponsor</text>
+<path d="M444 276.0H488" fill="none" stroke="#0B6B74" stroke-width="3" marker-end="url(#a)"/>
+<rect x="490" y="188" width="388" height="176" rx="20" fill="#DDEBEA" stroke="#0B6B74" stroke-width="2.4"/>
+<text x="684.0" y="246" font-family="Geist, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="34" font-weight="600" fill="#111716" text-anchor="middle">2. Business case</text>
+<text x="684.0" y="290" font-family="Geist, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="26" font-weight="400" fill="#111716" text-anchor="middle">Signed needs, a budget</text>
+<text x="684.0" y="328" font-family="Geist, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="26" font-weight="400" fill="#46524F" text-anchor="middle">Review board, committee</text>
+<path d="M878 276.0H922" fill="none" stroke="#0B6B74" stroke-width="3" marker-end="url(#a)"/>
+<rect x="924" y="188" width="388" height="176" rx="20" fill="#DDEBEA" stroke="#0B6B74" stroke-width="2.4"/>
+<text x="1118.0" y="246" font-family="Geist, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="34" font-weight="600" fill="#111716" text-anchor="middle">3. Mobilise</text>
+<text x="1118.0" y="290" font-family="Geist, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="26" font-weight="400" fill="#111716" text-anchor="middle">A plan and a team</text>
+<text x="1118.0" y="328" font-family="Geist, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="26" font-weight="400" fill="#46524F" text-anchor="middle">Finance, sponsor</text>
+<path d="M1312 276.0H1356" fill="none" stroke="#0B6B74" stroke-width="3" marker-end="url(#a)"/>
+<rect x="1358" y="188" width="388" height="176" rx="20" fill="#DDEBEA" stroke="#0B6B74" stroke-width="2.4"/>
+<text x="1552.0" y="246" font-family="Geist, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="34" font-weight="600" fill="#111716" text-anchor="middle">4. Design</text>
+<text x="1552.0" y="290" font-family="Geist, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="26" font-weight="400" fill="#111716" text-anchor="middle">A signed design pack</text>
+<text x="1552.0" y="328" font-family="Geist, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="26" font-weight="400" fill="#46524F" text-anchor="middle">Model risk, review board</text>
+<rect x="56" y="452" width="388" height="176" rx="20" fill="#FFFFFF" stroke="#0B6B74" stroke-width="6"/>
+<text x="250.0" y="510" font-family="Geist, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="34" font-weight="600" fill="#111716" text-anchor="middle">5. Build and test</text>
+<text x="250.0" y="554" font-family="Geist, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="26" font-weight="400" fill="#111716" text-anchor="middle">A tested system</text>
+<text x="250.0" y="592" font-family="Geist, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="26" font-weight="400" fill="#46524F" text-anchor="middle">Sponsor</text>
+<path d="M444 540.0H488" fill="none" stroke="#0B6B74" stroke-width="3" marker-end="url(#a)"/>
+<rect x="490" y="452" width="388" height="176" rx="20" fill="#FFFFFF" stroke="#8FA09C" stroke-width="2.4" stroke-dasharray="10 8"/>
+<text x="684.0" y="510" font-family="Geist, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="34" font-weight="600" fill="#111716" text-anchor="middle">6. Transition</text>
+<text x="684.0" y="554" font-family="Geist, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="26" font-weight="400" fill="#111716" text-anchor="middle">Live, first in shadow</text>
+<text x="684.0" y="592" font-family="Geist, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="26" font-weight="400" fill="#46524F" text-anchor="middle">Boards, compliance</text>
+<path d="M878 540.0H922" fill="none" stroke="#0B6B74" stroke-width="3" marker-end="url(#a)"/>
+<rect x="924" y="452" width="388" height="176" rx="20" fill="#FFFFFF" stroke="#8FA09C" stroke-width="2.4" stroke-dasharray="10 8"/>
+<text x="1118.0" y="510" font-family="Geist, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="34" font-weight="600" fill="#111716" text-anchor="middle">7. Operate</text>
+<text x="1118.0" y="554" font-family="Geist, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="26" font-weight="400" fill="#111716" text-anchor="middle">Yearly reviews</text>
+<text x="1118.0" y="592" font-family="Geist, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="26" font-weight="400" fill="#46524F" text-anchor="middle">System’s owner</text>
+<path d="M1312 540.0H1356" fill="none" stroke="#0B6B74" stroke-width="3" marker-end="url(#a)"/>
+<rect x="1358" y="452" width="388" height="176" rx="20" fill="#FFFFFF" stroke="#8FA09C" stroke-width="2.4" stroke-dasharray="10 8"/>
+<text x="1552.0" y="510" font-family="Geist, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="34" font-weight="600" fill="#111716" text-anchor="middle">8. Retire</text>
+<text x="1552.0" y="554" font-family="Geist, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="26" font-weight="400" fill="#111716" text-anchor="middle">Proof it’s gone</text>
+<text x="1552.0" y="592" font-family="Geist, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="26" font-weight="400" fill="#46524F" text-anchor="middle">Owner, change board</text>
+<path d="M1552 364V398Q1552 408 1542 408H260Q250 408 250 418V449" fill="none" stroke="#0B6B74" stroke-width="3" marker-end="url(#a)"/>
+<rect x="56" y="676" width="32" height="32" rx="8" fill="#DDEBEA" stroke="#0B6B74" stroke-width="2.4"/>
+<text x="104" y="702" font-family="Geist, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="26" font-weight="400" fill="#46524F" text-anchor="start">Done</text>
+<rect x="220" y="676" width="32" height="32" rx="8" fill="#FFFFFF" stroke="#0B6B74" stroke-width="6"/>
+<text x="268" y="702" font-family="Geist, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="26" font-weight="400" fill="#46524F" text-anchor="start">Under way</text>
+<rect x="444" y="676" width="32" height="32" rx="8" fill="#FFFFFF" stroke="#8FA09C" stroke-width="2.4" stroke-dasharray="8 6"/>
+<text x="492" y="702" font-family="Geist, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="26" font-weight="400" fill="#46524F" text-anchor="start">Later</text>
+<text x="1746" y="700" font-family="'Geist Mono', ui-monospace, Menlo, Consolas, monospace" font-size="22" font-weight="400" fill="#0B6B74" text-anchor="end">github.com/euginevd/aml-agents</text>
+</svg>

@@ -421,6 +421,7 @@ The control-by-control table is in [assurance status](docs/guides/assurance-stat
 | [`releases/`](releases/README.md) | Each version's setup hash, acceptance criteria and signed release record |
 | [`evals/`](evals/) and [`tests/`](tests/) | The release gate (golden set, scorers, red team) and the unit, contract, integration and pipeline tests |
 | [`stubs/`](stubs/) and [`data/`](data/) | Simulated bank systems, the case system web app and the model double; the synthetic banking data generator |
+| [Journey](docs/journey/README.md) | This project at Reef, from the first idea to switching it off: the people, dates, money and who said yes. A made-up example |
 | [Intent](docs/intent.md) | What this is for, and the rules it keeps. Everything else follows it |
 | [System card](docs/system-card.md) | The system on one page for model risk and audit: use, limits, controls and owners |
 | [Spec](docs/spec/) | Business, data, application, technology, security, assurance and operations |
@@ -433,7 +434,7 @@ The control-by-control table is in [assurance status](docs/guides/assurance-stat
 </details>
 
 <details>
-<summary><b>All seven diagrams</b> and what each one shows</summary>
+<summary><b>All eight diagrams</b> and what each one shows</summary>
 
 | Diagram | Shows |
 | --- | --- |
@@ -444,6 +445,7 @@ The control-by-control table is in [assurance status](docs/guides/assurance-stat
 | [Alert workflow](docs/images/workflow.svg) | Steps, agents, tools, the analyst's decision and the records |
 | [Trust boundaries](docs/images/trust.svg) | Each boundary untrusted data crosses, its controls and residual risk |
 | [Assurance](docs/images/assurance.svg) | Tests, evaluations, red team, release stages, monitoring and control mapping |
+| [Journey](docs/images/journey.svg) | The project's eight phases, and where the made-up story is up to |
 
 Each one is drawn from a script in [`scripts/diagrams/`](scripts/diagrams/README.md), which also has the style spec.
 
